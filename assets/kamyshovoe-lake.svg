@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7eaaa9"/><stop offset=".42" stop-color="#b8c7b7"/><stop offset=".76" stop-color="#e6d3ae"/><stop offset="1" stop-color="#d7c69f"/></linearGradient>
+ <linearGradient id="haze" x2="0" y2="1"><stop stop-color="#f3dfb6" stop-opacity="0"/><stop offset=".5" stop-color="#f5e4c1" stop-opacity=".7"/><stop offset="1" stop-color="#f5e4c1" stop-opacity="0"/></linearGradient>
+ <linearGradient id="distantHill" x2="0" y2="1"><stop stop-color="#82977c"/><stop offset="1" stop-color="#536e58"/></linearGradient>
+ <linearGradient id="nearHill" x2="0" y2="1"><stop stop-color="#536e51"/><stop offset="1" stop-color="#294a39"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#789f91"/><stop offset=".18" stop-color="#58877f"/><stop offset=".52" stop-color="#326b69"/><stop offset="1" stop-color="#17454d"/></linearGradient>
+ <linearGradient id="waterLight" x2="0" y2="1"><stop stop-color="#e9d7ad" stop-opacity=".5"/><stop offset="1" stop-color="#e9d7ad" stop-opacity="0"/></linearGradient>
+ <linearGradient id="bank" x2="0" y2="1"><stop stop-color="#9b9865"/><stop offset=".28" stop-color="#566342"/><stop offset="1" stop-color="#263b2d"/></linearGradient>
+ <linearGradient id="reed" x2="1" y2="0"><stop stop-color="#314b35"/><stop offset=".48" stop-color="#b3a16b"/><stop offset=".7" stop-color="#6e774a"/><stop offset="1" stop-color="#263e30"/></linearGradient>
+ <radialGradient id="sunGlow"><stop stop-color="#fff2d1" stop-opacity=".92"/><stop offset=".28" stop-color="#f5dfb6" stop-opacity=".5"/><stop offset="1" stop-color="#f5dfb6" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vignette"><stop offset=".48" stop-color="#102c2a" stop-opacity="0"/><stop offset="1" stop-color="#10251f" stop-opacity=".38"/></radialGradient>
+ <filter id="blur20"><feGaussianBlur stdDeviation="20"/></filter>
+ <filter id="blur7"><feGaussianBlur stdDeviation="7"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="17"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .48 0 0 0 0 .4 0 0 0 .12 0"/></filter>
+ <g id="pine">
+  <path d="M0 0V-105" stroke="#3b4430" stroke-width="7"/>
+  <path d="M0-112L-34-57H-17L-48-27H-20L-58 8H58L20-27H48L17-57H34Z" fill="#294735"/>
+  <path d="M0-102L-24-62H-11L-37-32H-13L-44 2H0Z" fill="#52704a" opacity=".72"/>
+  <path d="M0-80L24-42H11L37-12H13L44 2H0Z" fill="#1d3c31" opacity=".7"/>
+ </g>
+ <g id="bush">
+  <path d="M-55 0q-25-45 12-60 12-46 52-21 32-36 56 4 47 2 33 48 23 30-12 42H-43Z" fill="#34543b"/>
+  <path d="M-38-9q-10-35 21-46 21-18 38 5 25-22 43 8 15 24-8 42H-40Z" fill="#58764a" opacity=".72"/>
+  <path d="M-18-8q-4-24 16-30 21-8 30 12 18-7 25 18Z" fill="#78905a" opacity=".45"/>
+ </g>
+</defs>
+<!-- Quiet late-afternoon sky -->
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="1450" cy="215" rx="390" ry="260" fill="url(#sunGlow)"/>
+<circle cx="1450" cy="205" r="64" fill="#fff0d0" opacity=".62"/>
+<circle cx="1450" cy="205" r="43" fill="#fff4dc" opacity=".48" filter="url(#blur7)"/>
+<g fill="#f7ecd5" opacity=".18">
+ <path d="M150 210q70-42 145-3 58-30 112 10-18 28-76 21H202q-55 3-52-28Z"/>
+ <path d="M710 145q48-30 92-2 38-23 76 7-14 22-60 19h-70q-42 0-38-24Z"/>
+ <path d="M1640 315q45-28 88-4 40-22 74 8-12 20-54 18h-72q-38 0-36-22Z"/>
+</g>
+<path d="M0 385Q230 322 435 360T845 346T1245 365T1640 337T1920 365V600H0Z" fill="#d2c9a8" opacity=".28" filter="url(#blur20)"/>
+<!-- Far wooded ridges -->
+<path d="M0 435Q180 380 355 415T705 392T1050 420T1430 382T1920 418V630H0Z" fill="#84947a"/>
+<path d="M0 470Q180 407 365 448T720 421T1080 453T1460 414T1920 452V630H0Z" fill="url(#distantHill)"/>
+<path d="M0 502Q220 442 430 476T840 455T1240 475T1630 447T1920 476V650H0Z" fill="#49674b"/>
+<!-- Forest canopy silhouettes, with individual tree crowns -->
+<g opacity=".96">
+ <use xlink:href="#pine" transform="translate(40 520) scale(1.8 1.45)"/>
+ <use xlink:href="#pine" transform="translate(130 520) scale(1.25 1.18)"/>
+ <use xlink:href="#pine" transform="translate(235 520) scale(1.65 1.35)"/>
+ <use xlink:href="#pine" transform="translate(355 520) scale(1.08 1.05)"/>
+ <use xlink:href="#pine" transform="translate(475 520) scale(1.42 1.22)"/>
+ <use xlink:href="#pine" transform="translate(600 520) scale(1.05 .98)"/>
+ <use xlink:href="#pine" transform="translate(1310 510) scale(1.1 1.02)"/>
+ <use xlink:href="#pine" transform="translate(1430 510) scale(1.55 1.3)"/>
+ <use xlink:href="#pine" transform="translate(1560 515) scale(1.18 1.12)"/>
+ <use xlink:href="#pine" transform="translate(1680 510) scale(1.7 1.4)"/>
+ <use xlink:href="#pine" transform="translate(1810 520) scale(1.28 1.2)"/>
+ <use xlink:href="#pine" transform="translate(1900 525) scale(1.7 1.35)"/>
+</g>
+<g opacity=".88">
+ <use xlink:href="#bush" transform="translate(270 520) scale(1.4 .8)"/>
+ <use xlink:href="#bush" transform="translate(520 535) scale(1.25 .75)"/>
+ <use xlink:href="#bush" transform="translate(1380 530) scale(1.2 .8)"/>
+ <use xlink:href="#bush" transform="translate(1740 535) scale(1.45 .8)"/>
+</g>
+<path d="M0 522Q230 490 455 520T900 511T1360 518T1920 510V1080H0Z" fill="url(#water)"/>
+<path d="M0 520Q240 492 470 521T930 511T1390 516T1920 507" fill="none" stroke="#d2d0a8" stroke-width="13" opacity=".5"/>
+<path d="M0 535Q260 510 470 538T930 526T1390 531T1920 524" fill="none" stroke="#c3d0b0" stroke-width="3" opacity=".34"/>
+<!-- Sunlit reflection, broken into water bands -->
+<path d="M1260 525Q1450 514 1645 530Q1540 700 1660 1080H1120Q1325 820 1260 525Z" fill="url(#waterLight)" opacity=".7"/>
+<g fill="none" stroke-linecap="round">
+ <g stroke="#d9e4cf" opacity=".24">
+  <path d="M130 585q85-9 170 0m92 19q105-8 185 0m260-36q92-7 168 0m310 18q118-8 225 0m140 31q90-7 170 0" stroke-width="4"/>
+  <path d="M70 690q115-10 218 0m270-30q75-7 140 0m250 50q120-8 235 0m300-34q88-7 180 0m-1110 115q100-8 190 0m530 30q135-9 250 0" stroke-width="3"/>
+  <path d="M170 870q120-8 230 0m320-50q90-7 180 0m270 75q110-8 210 0m-930 100q130-8 260 0m470-35q100-7 190 0" stroke-width="2.5"/>
+ </g>
+ <g stroke="#e6cfa2" opacity=".22">
+  <path d="M1370 560q70-7 145 0m-205 54q95-7 180 0m-150 61q70-6 150 0m-90 62q80-7 165 0m-125 72q90-7 190 0m-210 80q110-8 220 0m-170 82q100-7 185 0" stroke-width="7"/>
+ </g>
+ <g stroke="#173f45" opacity=".24">
+  <path d="M50 630q160 9 270 0m210 95q130 8 230 0m420 65q170 10 280 0m-960 155q150 8 250 0m600-80q140 8 250 0" stroke-width="2"/>
+ </g>
+</g>
+<!-- Distant reeds and low shore line -->
+<path d="M0 810Q170 760 325 823Q410 861 510 1080H0Z" fill="url(#bank)"/>
+<path d="M1920 770Q1740 752 1590 823Q1495 875 1400 1080H1920Z" fill="url(#bank)"/>
+<path d="M0 820Q155 770 340 830" fill="none" stroke="#b2a16c" stroke-width="18" opacity=".48"/>
+<path d="M1920 782Q1740 760 1595 830" fill="none" stroke="#b7a56e" stroke-width="17" opacity=".44"/>
+<g opacity=".92">
+ <use xlink:href="#bush" transform="translate(100 875) scale(1.35 1.05)"/>
+ <use xlink:href="#bush" transform="translate(245 905) scale(1.12 .82)"/>
+ <use xlink:href="#bush" transform="translate(1800 865) scale(1.35 .95)"/>
+ <use xlink:href="#bush" transform="translate(1645 900) scale(1.1 .8)"/>
+</g>
+<!-- Reed stems on both banks -->
+<g fill="none" stroke="url(#reed)" stroke-linecap="round">
+ <path d="M35 1080Q80 850 35 605M86 1080Q125 865 118 665M150 1080Q130 850 184 620M225 1080Q248 875 238 710M305 1080Q270 860 330 680M380 1080Q410 900 385 765M455 1080Q445 900 478 790" stroke-width="9"/>
+ <path d="M1885 1080Q1830 830 1880 590M1815 1080Q1780 870 1735 665M1685 1080Q1710 870 1660 645M1595 1080Q1540 880 1570 730M1510 1080Q1490 900 1450 775M1450 1080Q1410 930 1390 820" stroke-width="8"/>
+</g>
+<g fill="#8d8250" stroke="#655f3e" stroke-width="2">
+ <g transform="translate(35 605)"><path d="M-15 0Q0-42 15 0Q0 13-15 0Z"/><path d="M0 0V-39" fill="none" stroke-width="4"/></g>
+ <g transform="translate(118 665)"><path d="M-14 0Q0-38 14 0Q0 12-14 0Z"/><path d="M0 0V-35" fill="none" stroke-width="4"/></g>
+ <g transform="translate(184 620)"><path d="M-15 0Q0-42 15 0Q0 13-15 0Z"/><path d="M0 0V-39" fill="none" stroke-width="4"/></g>
+ <g transform="translate(330 680)"><path d="M-14 0Q0-38 14 0Q0 12-14 0Z"/><path d="M0 0V-35" fill="none" stroke-width="4"/></g>
+ <g transform="translate(1880 590)"><path d="M-15 0Q0-42 15 0Q0 13-15 0Z"/><path d="M0 0V-39" fill="none" stroke-width="4"/></g>
+ <g transform="translate(1735 665)"><path d="M-14 0Q0-38 14 0Q0 12-14 0Z"/><path d="M0 0V-35" fill="none" stroke-width="4"/></g>
+ <g transform="translate(1660 645)"><path d="M-15 0Q0-42 15 0Q0 13-15 0Z"/><path d="M0 0V-39" fill="none" stroke-width="4"/></g>
+</g>
+<!-- Foreground grass and shoreline stones -->
+<g fill="none" stroke-linecap="round">
+ <g stroke="#a7a16b" stroke-width="5"><path d="M15 1080q25-95 5-160m38 160q-5-90 38-155m-3 155q35-105 80-145m1665 145q-35-105-70-150m125 150q-5-90-50-155m105 155q25-105 5-175"/></g>
+ <g stroke="#526b40" stroke-width="7"><path d="M0 1050q65-120 110-150m-80 180q45-100 55-170m1705 170q-20-100-75-145m160 145q-25-110-25-170m70 170q-10-90 20-145"/></g>
+</g>
+<g fill="#879078" stroke="#435342" stroke-width="4" opacity=".82">
+ <ellipse cx="360" cy="1010" rx="42" ry="18"/><ellipse cx="430" cy="1045" rx="26" ry="13"/>
+ <ellipse cx="1550" cy="1018" rx="38" ry="17"/><ellipse cx="1485" cy="1050" rx="24" ry="12"/>
+</g>
+
+<!-- A small timber fishing hut on the far bank gives the location a lived-in game-world landmark. -->
+<g id="far-bank-hut" transform="translate(690 405)">
+ <ellipse cx="86" cy="83" rx="112" ry="17" fill="#203b2d" opacity=".28"/>
+ <path d="M20 44L83 4l69 40v48H20Z" fill="#8a7049" stroke="#3d4935" stroke-width="5"/>
+ <path d="M8 46L83-4l82 50-10 9L83 13 18 55Z" fill="#5b4934" stroke="#3d4030" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M29 50h108v7H29Z" fill="#c19b66" opacity=".8"/>
+ <path d="M37 57v32m15-32v32m15-32v32m15-32v32m15-32v32m15-32v32m15-32v32" stroke="#604a32" stroke-width="3" opacity=".65"/>
+ <rect x="73" y="58" width="28" height="34" rx="2" fill="#3b493c" stroke="#d1b27b" stroke-width="3"/>
+ <path d="M77 62h20v27H77Z" fill="#263d3b"/>
+ <rect x="111" y="58" width="18" height="18" fill="#8eb2a9" stroke="#574833" stroke-width="3"/>
+ <path d="M120 58v18m-9-9h18" stroke="#e4d3a9" stroke-width="2"/>
+ <path d="M26 91h126" stroke="#d1b27b" stroke-width="4"/>
+</g>
+<!-- A weathered wooden landing on the near-left bank, leaving the casting area open. -->
+<g id="near-bank-pier">
+ <path d="M0 830L90 806 520 936 465 1005 0 900Z" fill="#263d31" opacity=".45"/>
+ <path d="M0 790L115 765 540 895 478 968 0 850Z" fill="#71583b" stroke="#3d4934" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M0 800L112 777 523 900M0 820L98 799 507 921M0 840L83 821 490 943" fill="none" stroke="#c39a62" stroke-width="9" opacity=".9"/>
+ <path d="M35 786L0 846M100 771L55 866M175 790L130 890M255 813L210 913M335 836L290 937M415 860L370 960" stroke="#493c2c" stroke-width="5" opacity=".85"/>
+ <path d="M80 785L65 965M430 895L410 1030" stroke="#3e4937" stroke-width="15" stroke-linecap="round"/>
+ <path d="M80 785L65 965M430 895L410 1030" stroke="#a27d4f" stroke-width="9" stroke-linecap="round"/>
+ <path d="M0 790L115 765 540 895" fill="none" stroke="#e0bd83" stroke-width="4" opacity=".8"/>
+</g>
+<!-- Layered shoreline stones and small tufts of grass add scale to the foreground. -->
+<g id="shoreline-detail">
+ <g fill="#8c927c" stroke="#455641" stroke-width="4">
+  <path d="M520 1015q18-34 55-25 28 5 31 31-18 23-59 17-28-5-27-23Z"/>
+  <path d="M590 1046q13-24 39-19 22 4 24 23-17 18-43 13-20-3-20-17Z"/>
+  <path d="M1350 1008q19-32 53-25 30 6 34 31-18 24-57 17-28-5-30-23Z"/>
+  <path d="M1430 1044q12-22 36-18 21 3 23 21-14 18-39 14-20-3-20-17Z"/>
+ </g>
+ <g fill="none" stroke-linecap="round">
+  <path d="M550 1080q-8-92 36-154m-2 154q38-84 81-116m-25 116q-3-91 37-151m710 151q-30-100-8-174m47 174q30-91 68-128m-18 128q0-84 35-145" stroke="#8d9b5c" stroke-width="7"/>
+  <path d="M570 1080q35-100 78-128m1205 128q-13-82 28-132" stroke="#b5a36a" stroke-width="4"/>
+ </g>
+</g>
+
+<!-- Subtle natural film grain and edge depth -->
+<rect width="1920" height="1080" filter="url(#grain)" opacity=".12"/>
+<rect width="1920" height="1080" fill="url(#vignette)"/>
+</svg>
