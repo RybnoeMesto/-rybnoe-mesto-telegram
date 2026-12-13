@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
   });
 });
 
@@ -34,7 +34,7 @@ test("invalid inventory entries are discarded and numeric values are bounded", (
     stats: { casts: -4, bestWeight: "bad" }
   });
   assert.equal(save.coins, 12);
-  assert.deepEqual(save.inventory, [{ name: "Окунь", weight: 0, reward: 0, at: 0 }]);
+  assert.deepEqual(save.inventory, [{ name: "Окунь", weight: 0, reward: 0, at: 0, sold: true }]);
   assert.deepEqual(save.stats, { casts: 0, bestWeight: 0 });
 });
 
@@ -66,4 +66,11 @@ test("equipped rod must be owned and catch history is capped", () => {
   assert.equal(save.inventory.length, 500);
   assert.equal(save.inventory[0].at, 20);
   assert.equal(save.inventory.at(-1).at, 519);
+});
+
+test("market order is persisted and safely normalized", () => {
+  const save = normalizeSaveData({ marketOrder: { date: "2026-12-13", fishId: "leshch", claimed: true } });
+  assert.deepEqual(save.marketOrder, { date: "2026-12-13", fishId: "leshch", claimed: true });
+  const invalid = normalizeSaveData({ marketOrder: { date: "today", fishId: 42, claimed: "yes" } });
+  assert.deepEqual(invalid.marketOrder, { date: "", fishId: "karas", claimed: false });
 });
