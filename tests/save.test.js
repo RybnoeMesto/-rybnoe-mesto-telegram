@@ -41,3 +41,10 @@ test("invalid inventory entries are discarded and numeric values are bounded", (
 test("save key remains compatible with existing player profiles", () => {
   assert.equal(SAVE_KEY, "rybnoe_mesto_save_v1");
 });
+
+test("daily quest progress is normalized and invalid dates are discarded", () => {
+  const save = normalizeSaveData({ daily: { date: "2026-12-13", caught: 2, claimed: true } });
+  assert.deepEqual(save.daily, { date: "2026-12-13", caught: 2, claimed: true });
+  const invalid = normalizeSaveData({ daily: { date: "yesterday", caught: -5, claimed: "yes" } });
+  assert.deepEqual(invalid.daily, { date: "", caught: 0, claimed: false });
+});

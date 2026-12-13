@@ -19,3 +19,10 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @media(orientation:portrait){body{background-position:48% 52%}}
 @media(max-width:380px){.brand strong{font-size:15px}.tool{width:50px;height:50px}.tools{gap:7px}.action{min-width:195px}.location{font-size:9px}}
 @media(orientation:landscape) and (max-height:520px){.tools{bottom:76px}.tool{width:48px;height:48px}.bottom{gap:6px}.hint{font-size:11px;padding:5px 10px}.action{min-height:45px;padding:8px 18px}.brand{padding:6px 10px}}
+
+.task-progress{height:7px;margin:10px 0 8px;border-radius:9px;background:#ffffff20;overflow:hidden}
+.task-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8abf76,#e9d18f);transition:width .2s}
+.task-claim{width:100%;min-height:38px;margin-top:4px;border:1px solid #f3dca4;border-radius:10px;background:linear-gradient(145deg,#f2d59a,#bd9257);color:#263a2e;font-weight:850}
+.task-claim:disabled{opacity:.52;filter:saturate(.5)}
+.daily-task{grid-column:1/-1}
+@media(max-width:390px){.tools{gap:5px}.tool{width:48px;height:51px;font-size:20px}.tool span{font-size:8px}}

@@ -5,7 +5,8 @@ export function createDefaultSave() {
     coins: 250,
     caught: 0,
     inventory: [],
-    stats: { casts: 0, bestWeight: 0 }
+    stats: { casts: 0, bestWeight: 0 },
+    daily: { date: "", caught: 0, claimed: false }
   };
 }
 
