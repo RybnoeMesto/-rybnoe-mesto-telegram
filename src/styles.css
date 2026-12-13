@@ -73,3 +73,20 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .record-detail b{font-size:12px}
 .record-detail small{color:#d2d8ca;font-size:9px}
 .record-entry>strong{color:#f3d79f;font-size:12px;white-space:nowrap}
+
+
+/* Рыбацкий садок и продажа улова */
+.inventory-banner{background:linear-gradient(135deg,#6a5936aa,#183c31)}
+.inventory-row{display:flex;align-items:center;gap:9px;grid-column:1/-1;min-width:0;padding:10px;border:1px solid #e8d3a12e;border-radius:14px;background:linear-gradient(130deg,#ffffff13,#ffffff08)}
+.inventory-fish{display:grid;place-items:center;flex:0 0 64px;height:48px;border-radius:10px;background:#071e1838}
+.inventory-fish .fish-thumb{width:62px;height:43px}
+.inventory-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.inventory-copy b{font-size:13px}
+.inventory-copy small{color:#d5d9ca;font-size:10px}
+.sell-button,.sell-catch{border:1px solid #f3dca4;border-radius:10px;background:linear-gradient(145deg,#f4d99f,#c49351);color:#263a2e;font-weight:850}
+.sell-button{padding:8px 9px;font-size:10px;white-space:nowrap}
+.sold-label{color:#b9c9b4;font-size:10px}
+.result .sell-catch{width:100%;min-height:45px;margin-top:9px;background:linear-gradient(145deg,#d9edbb,#86ad6e);border-color:#e4f1cb}
+.result #keep{margin-top:8px}
+.sell-button:active,.sell-catch:active{transform:scale(.98);filter:brightness(1.08)}
+@media(max-width:370px){.inventory-fish{flex-basis:48px}.inventory-fish .fish-thumb{width:47px}.sell-button{padding:7px 6px;font-size:9px}}

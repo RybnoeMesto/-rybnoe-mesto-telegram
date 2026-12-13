@@ -16,7 +16,7 @@
 </main>
 <nav class="tools" id="tools" aria-label="Игровое меню"><button class="tool" data-panel="Рюкзак">🎒<span>Рюкзак</span></button><button class="tool" data-panel="Магазин">🏪<span>Магазин</span></button><button class="tool" data-panel="Рыбы">🐟<span>Рыбы</span></button><button class="tool" data-panel="Профиль">👤<span>Профиль</span></button><button class="tool" data-panel="Задания">📜<span>Задания</span></button></nav>
 <div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><section class="panel"><div class="panel-head"><h2 id="panelTitle">Меню</h2><button class="close" id="close" aria-label="Закрыть">✕</button></div><div class="panel-grid" id="panelGrid"></div></section></div>
-<div class="overlay" id="catch" role="dialog" aria-modal="true" aria-labelledby="fishName"><section class="result"><div class="result-art" id="fishArt">🐟</div><h2 id="fishName">Карась</h2><p id="fishInfo">Улов добавлен в рюкзак.</p><button id="keep">Забрать улов</button></section></div>
+<div class="overlay" id="catch" role="dialog" aria-modal="true" aria-labelledby="fishName"><section class="result"><div class="result-art" id="fishArt">🐟</div><h2 id="fishName">Карась</h2><p id="fishInfo">Улов добавлен в рюкзак.</p><button id="keep">Оставить в садке</button><button id="sellCatch" class="sell-catch">Продать рыбу</button></section></div>
 <script type="module" src="./src/game.js"></script>
 <script>
 (()=>{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#183a35");tg.setBackgroundColor("#183a35")}catch{}}})();

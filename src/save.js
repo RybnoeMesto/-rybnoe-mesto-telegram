@@ -24,7 +24,8 @@ export function normalizeSaveData(value) {
         name: item.name.slice(0, 40),
         weight: Math.max(0, finiteNumber(item.weight)),
         reward: Math.max(0, Math.floor(finiteNumber(item.reward))),
-        at: Math.max(0, finiteNumber(item.at))
+        at: Math.max(0, finiteNumber(item.at)),
+        sold: item.sold !== false
       }))
     : [];
 
