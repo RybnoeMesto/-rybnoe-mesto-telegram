@@ -36,7 +36,7 @@ export function normalizeSaveData(value) {
       bestWeight: Math.max(0, finiteNumber(stats.bestWeight))
     },
     daily: {
-      date: typeof value.daily?.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value.daily.date) ? value.daily.date : "",
+      date: typeof value.daily?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.date) ? value.daily.date : "",
       caught: Math.max(0, Math.floor(finiteNumber(value.daily?.caught))),
       claimed: value.daily?.claimed === true
     }
