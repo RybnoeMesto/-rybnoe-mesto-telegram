@@ -47,3 +47,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .hint{min-height:34px;display:flex;align-items:center;justify-content:center}
 .task-claim:focus-visible,.result button:focus-visible{outline:2px solid #fff0c4;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.angler-chip{pointer-events:auto;display:flex;align-items:center;gap:8px;margin:10px auto 0;padding:6px 10px 6px 6px;min-width:176px;max-width:82vw;border:1px solid rgba(244,222,177,.38);border-radius:28px;background:rgba(12,34,30,.76);color:var(--ink);backdrop-filter:blur(10px);box-shadow:0 5px 18px #06171466;text-align:left}
+.angler-avatar,.profile-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;background:linear-gradient(145deg,#e6c58c,#8b6943);color:#26382d;font-family:Georgia,serif;font-weight:800}
+.angler-avatar{width:34px;height:34px;font-size:15px;border:1px solid #fff0c4}.angler-meta{display:flex;min-width:0;flex:1;flex-direction:column;gap:1px}.angler-meta b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45vw}.angler-meta small{font-size:9px;color:#d9cba9;white-space:nowrap}.angler-level{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid #f1d49c;color:#f4dba9;font-size:11px;font-weight:850}
+@media(max-width:360px){.angler-chip{min-width:150px;gap:6px;padding-right:7px}.angler-meta b{max-width:38vw}.angler-meta small{font-size:8px}}
