@@ -1,3 +1,10 @@
+export function rodBendTarget(state, progress = 1, holding = false) {
+  if (state === "bite") return 0.58;
+  if (state !== "reeling") return 0;
+  const pull = 1 - Math.max(0, Math.min(1, progress));
+  return holding ? 0.28 + pull * 0.72 : 0.12 + pull * 0.18;
+}
+
 export class FishingScene {
   constructor(canvas) {
     this.canvas = canvas;
@@ -11,6 +18,8 @@ export class FishingScene {
     this.lineVisible = false;
     this.floatVisible = false;
     this.floatDip = 0;
+    this.floatSway = 0;
+    this.lineTension = 0;
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
@@ -32,12 +41,17 @@ export class FishingScene {
     this.floatVisible = ["waiting", "bite"].includes(state);
   }
 
-  update(dt, time) {
+  update(dt, time, progress = 1, holding = false) {
     this.time = time;
-    const target = this.state === "reeling" ? 1 : this.state === "bite" ? 0.62 : 0;
-    this.bend += (target - this.bend) * Math.min(1, dt * 3.4);
-    const biteWave = (Math.sin(time / 105) + 1) / 2;
-    this.floatDip = this.state === "bite" ? 0.3 + biteWave * 0.7 : 0;
+    const target = rodBendTarget(this.state, progress, holding);
+    const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" ? 7.5 : 4.8));
+    this.bend += (target - this.bend) * smoothing;
+    const biteWave = (Math.sin(time / 118) + 1) / 2;
+    const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
+    this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.1 : 0;
+    this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.3 : 0;
+    const tensionTarget = this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.76 : this.state === "waiting" ? 0.16 : 0;
+    this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * 5.5));
   }
 
   draw() {
@@ -175,7 +189,7 @@ export class FishingScene {
 
     // The line always starts at the very tip; it slackens gently while waiting.
     if (this.lineVisible) {
-      const fx = w * 0.685;
+      const fx = w * 0.685 + this.floatSway;
       const fy = h * (0.588 + this.floatDip * 0.028);
       c.strokeStyle = "rgba(249, 244, 220, .92)";
       c.lineWidth = 0.85;
@@ -184,9 +198,11 @@ export class FishingScene {
       c.beginPath();
       c.moveTo(tip.x, tip.y);
       if (this.state === "reeling") {
-        c.quadraticCurveTo(w * 0.57, h * 0.60, w * 0.62, h * 0.69);
+        const slack = 1 - this.lineTension;
+        c.bezierCurveTo(w * (0.53 + slack * 0.035), h * (0.55 + slack * 0.08), w * 0.60, h * 0.64, w * 0.625, h * 0.705);
       } else {
-        c.bezierCurveTo(w * 0.535, h * (0.49 + this.bend * 0.045), w * 0.61, h * 0.55, fx, fy);
+        const slack = 1 - this.lineTension;
+        c.bezierCurveTo(w * 0.535, h * (0.49 + slack * 0.085), w * 0.61, h * (0.55 + slack * 0.07), fx, fy);
       }
       c.stroke();
       c.shadowBlur = 0;
@@ -196,17 +212,17 @@ export class FishingScene {
 
   drawFloat() {
     const c = this.ctx;
-    const x = this.width * 0.685;
+    const x = this.width * 0.685 + this.floatSway;
     const y = this.height * (0.588 + this.floatDip * 0.028);
     const pulse = (Math.sin(this.time / 420) + 1) / 2;
     c.save();
 
     // Gentle rings on the water; stronger and tighter at the bite.
-    c.globalAlpha = this.state === "bite" ? 0.2 + pulse * 0.12 : 0.1 + pulse * 0.08;
+    c.globalAlpha = this.state === "bite" ? 0.3 + pulse * 0.18 : 0.1 + pulse * 0.08;
     c.strokeStyle = "#e8e4c9";
     c.lineWidth = 1;
     c.beginPath();
-    c.ellipse(x, y + 8, 7 + pulse * 5, 1.8 + pulse, 0, 0, Math.PI * 2);
+    c.ellipse(x, y + 8, 7 + pulse * (this.state === "bite" ? 9 : 5), 1.8 + pulse * 1.2, 0, 0, Math.PI * 2);
     c.stroke();
 
     c.globalAlpha = 1;
