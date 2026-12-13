@@ -1,8 +1,8 @@
 import {FishingScene} from "./scene.js";
 import {loadSave, SAVE_KEY} from "./save.js";
+import {FISH} from "./fish.js";
 const $=id=>document.getElementById(id);
 const RODS=[{id:"starter",name:"Поплавочное удилище",price:0,speed:0.34,description:"Надёжная снасть для первых уловов."},{id:"carbon",name:"Лёгкое карбоновое",price:600,speed:0.42,description:"Лёгкое и отзывчивое удилище."},{id:"master",name:"Мастерское удилище",price:1400,speed:0.5,description:"Премиальная снасть для опытного рыбака."}];
-const FISH=[{name:"Карась",icon:"🐟",min:.25,max:1.8,coins:75,rarity:"Обычная"},{name:"Плотва",icon:"🐟",min:.15,max:.8,coins:55,rarity:"Обычная"},{name:"Окунь",icon:"🐠",min:.3,max:1.4,coins:95,rarity:"Необычная"},{name:"Лещ",icon:"🐟",min:.7,max:3.2,coins:115,rarity:"Редкая"}];
 
 class Game{
  constructor(){this.data=loadSave();this.resetDaily();this.scene=new FishingScene($("fx"));this.state="idle";this.biteTimer=null;this.progress=0;this.holding=false;this.last=0;this.activeCatch=null;this.bind();this.updateWallet();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);}
@@ -19,11 +19,12 @@ class Game{
  cast(){this.data.stats.casts++;this.persist();this.setState("waiting");$("action").textContent="Ожидание поклёвки";this.say("Поплавок лёг на воду. Вокруг тихо…");clearTimeout(this.biteTimer);const baitUsed=this.data.equipment.bait>0;if(baitUsed){this.data.equipment.bait--;this.persist();}this.biteTimer=setTimeout(()=>{if(this.state!=="waiting")return;this.setState("bite");$("action").textContent="Подсечь и тянуть";this.say("Поклёвка! Нажмите кнопку, чтобы начать вытягивать улов.");},baitUsed?3000+Math.random()*2500:4500+Math.random()*4500);}
  startReel(){this.progress=1;this.holding=false;$("marker").style.left="100%";this.setState("reeling");$("action").textContent="Удерживайте, чтобы тянуть";this.say("Удерживайте кнопку — удочка плавно сгибается, улов приближается.");}
  loop(time){const dt=this.last?Math.min((time-this.last)/1000,.05):0;this.last=time;if(this.state==="reeling"&&this.holding){const rod=RODS.find(item=>item.id===this.data.equipment.rod)||RODS[0];this.progress=Math.max(0,this.progress-dt*rod.speed);$("marker").style.left=(this.progress*100)+"%";if(this.progress<=0)this.landFish();}this.scene.update(dt,time);this.scene.draw();requestAnimationFrame(this.loop);}
- landFish(){if(this.state!=="reeling")return;this.holding=false;const fish=FISH[Math.floor(Math.random()*FISH.length)];const weight=+(fish.min+Math.random()*(fish.max-fish.min)).toFixed(2);const reward=Math.round(weight*fish.coins);this.activeCatch={...fish,weight,reward};this.data.caught++;this.resetDaily();this.data.daily.caught++;this.data.coins+=reward;this.data.stats.bestWeight=Math.max(this.data.stats.bestWeight,weight);this.data.inventory.push({name:fish.name,weight,reward,at:Date.now()});this.persist();this.updateWallet();this.setState("result");$("action").textContent="Забросить удочку";$("fishName").textContent=fish.name;$("fishArt").textContent=fish.icon;$("fishInfo").textContent="Вес: "+weight.toFixed(2)+" кг · Награда: "+reward+" монет";$("catch").classList.add("open");this.say("Отличный улов!");}
+ landFish(){if(this.state!=="reeling")return;this.holding=false;const fish=FISH[Math.floor(Math.random()*FISH.length)];const weight=+(fish.min+Math.random()*(fish.max-fish.min)).toFixed(2);const reward=Math.round(weight*fish.coins);this.activeCatch={...fish,weight,reward};this.data.caught++;this.resetDaily();this.data.daily.caught++;this.data.coins+=reward;this.data.stats.bestWeight=Math.max(this.data.stats.bestWeight,weight);this.data.inventory.push({name:fish.name,weight,reward,at:Date.now()});this.persist();this.updateWallet();this.setState("result");$("action").textContent="Забросить удочку";$("fishName").textContent=fish.name;$("fishArt").innerHTML=fishImage(fish,"fish-result-image");$("fishInfo").textContent="Вес: "+weight.toFixed(2)+" кг · Награда: "+reward+" монет";$("catch").classList.add("open");this.say("Отличный улов!");}
  openPanel(title){const content=this.panelContent(title);$("panelTitle").textContent=title;$("panelGrid").innerHTML=content;$("modal").classList.add("open");}
  closePanel(){$("modal").classList.remove("open");}
  panelContent(title){
-  const tile=(icon,name,desc)=>'<div class="tile"><div class="art">'+icon+'</div><b>'+name+'</b><small>'+desc+'</small></div>';
+  const tile=(art,name,desc)=>'<div class="tile"><div class="art">'+art+'</div><b>'+name+'</b><small>'+desc+'</small></div>';
+  const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
   const records=this.data.inventory;
   const totalWeight=records.reduce((sum,item)=>sum+item.weight,0);
   const counts=Object.fromEntries(FISH.map(f=>[f.name,records.filter(item=>item.name===f.name)]));
@@ -34,7 +35,7 @@ class Game{
   if(title==="Рюкзак"){
    const recent=records.slice(-20).reverse();
    const summary='<div class="tile daily-task"><div class="art">🎒</div><b>Ваш улов</b><small>Поймано: '+records.length+' рыб<br>Общий вес: '+totalWeight.toFixed(2)+' кг<br>Наживка: '+this.data.equipment.bait+' порц.</small></div>';
-   const history=recent.length?recent.map(f=>tile("🐟",f.name,f.weight.toFixed(2)+" кг · "+f.reward+" монет · "+new Date(f.at).toLocaleDateString("ru-RU"))).join(""):tile("🎣","Пока пусто","Здесь появится история ваших уловов.");
+   const history=recent.length?recent.map(f=>{const species=FISH.find(item=>item.name===f.name);return tile(species?fishImage(species):"🐟",f.name,f.weight.toFixed(2)+" кг · "+f.reward+" монет · "+new Date(f.at).toLocaleDateString("ru-RU"));}).join(""):tile("🎣","Пока пусто","Здесь появится история ваших уловов.");
    return summary+history;
   }
   if(title==="Магазин"){
@@ -44,7 +45,7 @@ class Game{
   }
   if(title==="Рыбы"){
    const discovered=FISH.filter(f=>counts[f.name].length).length;
-   const cards=FISH.map(f=>{const caught=counts[f.name],best=caught.reduce((max,item)=>Math.max(max,item.weight),0),sum=caught.reduce((n,item)=>n+item.weight,0);const detail=caught.length?('Поймано: '+caught.length+' · рекорд: '+best.toFixed(2)+' кг · общий вес: '+sum.toFixed(2)+' кг'):('Пока не встречалась · возможный вес '+f.min.toFixed(2)+'–'+f.max.toFixed(2)+' кг');return '<div class="tile"><div class="art">'+(caught.length?f.icon:'❔')+'</div><b>'+(caught.length?f.name:'Неизвестная рыба')+'</b><small>'+f.rarity+'<br>'+detail+'</small></div>';}).join("");
+   const cards=FISH.map(f=>{const caught=counts[f.name],best=caught.reduce((max,item)=>Math.max(max,item.weight),0),sum=caught.reduce((n,item)=>n+item.weight,0);const detail=caught.length?('Поймано: '+caught.length+' · рекорд: '+best.toFixed(2)+' кг · общий вес: '+sum.toFixed(2)+' кг'):('Пока не встречалась · возможный вес '+f.min.toFixed(2)+'–'+f.max.toFixed(2)+' кг');return '<div class="tile fish-entry"><div class="art">'+(caught.length?fishImage(f):'<span class="unknown-fish">?</span>')+'</div><b>'+(caught.length?f.name:'Неизвестная рыба')+'</b><small>'+f.rarity+'<br>'+detail+'</small></div>';}).join("");
    return '<div class="tile daily-task"><div class="art">📖</div><b>Энциклопедия рыб</b><small>Открыто видов: '+discovered+' / '+FISH.length+'</small><div class="task-progress"><i style="width:'+(discovered/FISH.length*100)+'%"></i></div></div>'+cards;
   }
   if(title==="Профиль")return '<div class="tile daily-task"><div class="art">🎣</div><b>Начинающий рыбак</b><small>Камышовое озеро · '+(RODS.find(r=>r.id===this.data.equipment.rod)?.name||RODS[0].name)+'</small></div>'+tile("🏆",this.data.caught,"Всего поймано")+tile("⚖️",this.data.stats.bestWeight.toFixed(2)+" кг","Самый крупный улов")+tile("🪝",this.data.stats.casts,"Забросов сделано")+tile("📚",FISH.filter(f=>counts[f.name].length).length+" / "+FISH.length,"Открыто видов рыб")+tile("📅",this.data.daily.caught+" / 3","Ежедневное задание")+tile("◈",this.data.coins.toLocaleString("ru-RU"),"Монеты");
