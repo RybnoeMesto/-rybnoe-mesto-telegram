@@ -1,5 +1,5 @@
 import {FishingScene} from "./scene.js";
-import {loadSave} from "./save.js";
+import {loadSave, SAVE_KEY} from "./save.js";
 const $=id=>document.getElementById(id);
 const FISH=[{name:"Карась",icon:"🐟",min:.25,max:1.8,coins:75,rarity:"Обычная"},{name:"Плотва",icon:"🐟",min:.15,max:.8,coins:55,rarity:"Обычная"},{name:"Окунь",icon:"🐠",min:.3,max:1.4,coins:95,rarity:"Необычная"},{name:"Лещ",icon:"🐟",min:.7,max:3.2,coins:115,rarity:"Редкая"}];
 
