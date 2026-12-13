@@ -16,6 +16,6 @@ test("missing Telegram profile has a safe fallback", () => {
 });
 
 test("player name is bounded and HTML escaped before insertion into a template", () => {
-  assert.equal(getTelegramPlayerName({ first_name: "A".repeat(60 }).length, 40);
+  assert.equal(getTelegramPlayerName({ first_name: "A".repeat(60) }).length, 40);
   assert.equal(escapeHtml('<img src=x onerror="bad">'), "&lt;img src=x onerror=&quot;bad&quot;&gt;");
 });
