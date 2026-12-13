@@ -1,25 +1,241 @@
 export class FishingScene {
-  constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext("2d");this.width=0;this.height=0;this.dpr=1;this.time=0;this.state="idle";this.bend=0;this.lineVisible=false;this.floatVisible=false;this.floatDip=0;this.resize();window.addEventListener("resize",()=>this.resize());}
-  resize(){this.width=window.innerWidth;this.height=window.innerHeight;this.dpr=Math.min(window.devicePixelRatio||1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.canvas.style.width=this.width+"px";this.canvas.style.height=this.height+"px";this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);}
-  setState(state){this.state=state;this.lineVisible=["waiting","bite","reeling"].includes(state);this.floatVisible=["waiting","bite"].includes(state);}
-  update(dt,time){this.time=time;const target=this.state==="reeling"?.95:this.state==="bite"?.55:0;this.bend+=(target-this.bend)*Math.min(1,dt*3.2);this.floatDip=this.state==="bite"?(Math.sin(time/82)*.5+.5):0;}
-  draw(){const c=this.ctx,w=this.width,h=this.height;c.clearRect(0,0,w,h);this.drawWaterLight();this.drawRod();if(this.floatVisible)this.drawFloat();}
-  drawWaterLight(){const c=this.ctx,w=this.width,h=this.height;c.save();c.globalAlpha=.12;for(let i=0;i<9;i++){const x=(i*137+this.time*.018)%(w+100)-50;const y=h*(.58+(i%5)*.055);c.strokeStyle="#e5e2bd";c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+18,y-2,x+45,y);c.stroke();}c.restore();}
-  drawRod(){const c=this.ctx,w=this.width,h=this.height;const sx=w*.105,sy=h*.93,gripX=sx+w*.045,gripY=sy-h*.12,tipX=w*.46,tipY=h*(.54+this.bend*.105);c.save();c.lineCap="round";c.lineJoin="round";
-    // Handle and cork grip
-    c.strokeStyle="#352b20";c.lineWidth=Math.max(7,w*.012);c.beginPath();c.moveTo(sx,sy);c.lineTo(gripX,gripY);c.stroke();
-    c.strokeStyle="#a57a4c";c.lineWidth=Math.max(4,w*.007);c.beginPath();c.moveTo(sx+w*.012,sy-h*.035);c.lineTo(gripX-w*.002,gripY+h*.012);c.stroke();
-    // Reel seat and spool
-    const rx=gripX+w*.018,ry=gripY-h*.014;c.strokeStyle="#b08b53";c.lineWidth=3;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx+w*.018,ry+h*.032);c.stroke();c.fillStyle="#b38c51";c.beginPath();c.ellipse(rx+w*.018,ry+h*.037,w*.019,h*.014,-.25,0,Math.PI*2);c.fill();c.fillStyle="#243a35";c.beginPath();c.ellipse(rx+w*.018,ry+h*.037,w*.011,h*.008,-.25,0,Math.PI*2);c.fill();c.strokeStyle="#d6bd8c";c.lineWidth=1.4;c.beginPath();c.moveTo(rx+w*.018,ry+h*.037);c.lineTo(rx+w*.035,ry+h*.052);c.stroke();
-    // Tapered blank, gently curved when a fish is on
-    const grad=c.createLinearGradient(sx,sy,tipX,tipY);grad.addColorStop(0,"#65452e");grad.addColorStop(.45,"#b78d58");grad.addColorStop(1,"#ead2a0");c.strokeStyle=grad;c.lineWidth=Math.max(2,w*.0035);c.beginPath();c.moveTo(gripX,gripY);c.bezierCurveTo(w*.22,h*.78,w*.31,h*(.65+this.bend*.06),tipX,tipY);c.stroke();
-    // Fine line, connected from the tip to the float
-    if(this.lineVisible){const fx=w*.68,fy=h*(.585+this.floatDip*.035);c.strokeStyle="rgba(247,239,207,.9)";c.lineWidth=1;c.beginPath();c.moveTo(tipX,tipY);c.bezierCurveTo(w*.53,h*(.49+this.bend*.045),w*.61,h*(.54+this.bend*.035),fx,fy);c.stroke();}
-    c.restore();}
-  drawFloat(){const c=this.ctx,x=this.width*.68,y=this.height*(.585+this.floatDip*.035);c.save();
-    const pulse=(Math.sin(this.time/360)+1)/2;
-    c.globalAlpha=.12+.12*pulse;c.strokeStyle="#e8e4c9";c.lineWidth=1;c.beginPath();c.ellipse(x,y+7,8+pulse*5,2+pulse,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
-    c.shadowColor="#071a18";c.shadowBlur=6;c.fillStyle="#e8dfc6";c.beginPath();c.moveTo(x,y-8);c.quadraticCurveTo(x+3.5,y-3,x+3,y+5);c.quadraticCurveTo(x+2,y+11,x,y+12);c.quadraticCurveTo(x-2,y+11,x-3,y+5);c.quadraticCurveTo(x-3.5,y-3,x,y-8);c.fill();
-    c.shadowBlur=0;c.fillStyle="#c84c3b";c.beginPath();c.moveTo(x,y-10);c.quadraticCurveTo(x+2.4,y-7,x+2,y-3);c.lineTo(x-2,y-3);c.quadraticCurveTo(x-2.4,y-7,x,y-10);c.fill();
-    c.strokeStyle="#f4e7c9";c.lineWidth=1;c.beginPath();c.moveTo(x,y+11);c.lineTo(x,y+15);c.stroke();c.restore();}
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.width = 0;
+    this.height = 0;
+    this.dpr = 1;
+    this.time = 0;
+    this.state = "idle";
+    this.bend = 0;
+    this.lineVisible = false;
+    this.floatVisible = false;
+    this.floatDip = 0;
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  }
+
+  resize() {
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(this.width * this.dpr);
+    this.canvas.height = Math.round(this.height * this.dpr);
+    this.canvas.style.width = this.width + "px";
+    this.canvas.style.height = this.height + "px";
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  setState(state) {
+    this.state = state;
+    this.lineVisible = ["waiting", "bite", "reeling"].includes(state);
+    this.floatVisible = ["waiting", "bite"].includes(state);
+  }
+
+  update(dt, time) {
+    this.time = time;
+    const target = this.state === "reeling" ? 1 : this.state === "bite" ? 0.62 : 0;
+    this.bend += (target - this.bend) * Math.min(1, dt * 3.4);
+    const biteWave = (Math.sin(time / 105) + 1) / 2;
+    this.floatDip = this.state === "bite" ? 0.3 + biteWave * 0.7 : 0;
+  }
+
+  draw() {
+    const c = this.ctx;
+    c.clearRect(0, 0, this.width, this.height);
+    this.drawWaterLight();
+    this.drawRod();
+    if (this.floatVisible) this.drawFloat();
+  }
+
+  drawWaterLight() {
+    const c = this.ctx, w = this.width, h = this.height;
+    c.save();
+    for (let i = 0; i < 13; i++) {
+      const x = (i * 113 + this.time * (0.012 + (i % 3) * 0.004)) % (w + 100) - 50;
+      const y = h * (0.555 + (i % 6) * 0.052);
+      const length = 20 + (i % 4) * 12;
+      c.globalAlpha = 0.07 + (Math.sin(this.time / 650 + i) + 1) * 0.035;
+      c.strokeStyle = i % 3 === 0 ? "#f2dfb7" : "#d7e5d2";
+      c.lineWidth = i % 4 === 0 ? 1.8 : 1;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + length * 0.45, y - 1.8, x + length, y);
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  rodPoint(t, p) {
+    const u = 1 - t;
+    return {
+      x: u*u*u*p.x0 + 3*u*u*t*p.x1 + 3*u*t*t*p.x2 + t*t*t*p.x3,
+      y: u*u*u*p.y0 + 3*u*u*t*p.y1 + 3*u*t*t*p.y2 + t*t*t*p.y3
+    };
+  }
+
+  drawRod() {
+    const c = this.ctx, w = this.width, h = this.height;
+    const sx = w * 0.105, sy = h * 0.935;
+    const grip = { x: w * 0.151, y: h * 0.815 };
+    const tip = { x: w * 0.475, y: h * (0.535 + this.bend * 0.105) };
+    const curve = {
+      x0: grip.x, y0: grip.y,
+      x1: w * 0.245, y1: h * (0.765 + this.bend * 0.018),
+      x2: w * 0.355, y2: h * (0.605 + this.bend * 0.085),
+      x3: tip.x, y3: tip.y
+    };
+
+    c.save();
+    c.lineCap = "round";
+    c.lineJoin = "round";
+
+    // A single slim rod: shadow, graphite blank and warm highlight.
+    c.shadowColor = "rgba(3, 15, 13, .55)";
+    c.shadowBlur = 7;
+    c.strokeStyle = "rgba(10, 23, 18, .72)";
+    c.lineWidth = Math.max(5, w * 0.008);
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.lineTo(grip.x, grip.y);
+    c.stroke();
+    c.shadowBlur = 0;
+
+    const cork = c.createLinearGradient(sx, sy, grip.x, grip.y);
+    cork.addColorStop(0, "#493a2b");
+    cork.addColorStop(0.45, "#c19a68");
+    cork.addColorStop(1, "#6f5338");
+    c.strokeStyle = cork;
+    c.lineWidth = Math.max(4, w * 0.006);
+    c.beginPath();
+    c.moveTo(sx + w * 0.006, sy - h * 0.018);
+    c.lineTo(grip.x - w * 0.002, grip.y + h * 0.012);
+    c.stroke();
+
+    // Reel foot, stem and compact spinning reel.
+    const reelX = w * 0.188, reelY = h * 0.842;
+    c.strokeStyle = "#d0b17b";
+    c.lineWidth = 2.4;
+    c.beginPath();
+    c.moveTo(reelX - 3, reelY - 8);
+    c.lineTo(reelX + 12, reelY + 9);
+    c.stroke();
+    c.fillStyle = "#172b27";
+    c.strokeStyle = "#b99a69";
+    c.lineWidth = 2;
+    c.beginPath();
+    c.ellipse(reelX + 17, reelY + 14, w * 0.019, h * 0.014, -0.22, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = "#a77c4d";
+    c.beginPath();
+    c.ellipse(reelX + 17, reelY + 14, w * 0.011, h * 0.008, -0.22, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "#e0c48f";
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.moveTo(reelX + 18, reelY + 14);
+    c.lineTo(reelX + 31, reelY + 25);
+    c.stroke();
+    c.fillStyle = "#d0b17b";
+    c.beginPath();
+    c.arc(reelX + 32, reelY + 26, 2.8, 0, Math.PI * 2);
+    c.fill();
+
+    // Tapered carbon blank with a narrow specular edge.
+    const blank = c.createLinearGradient(grip.x, grip.y, tip.x, tip.y);
+    blank.addColorStop(0, "#382f25");
+    blank.addColorStop(0.22, "#8d7049");
+    blank.addColorStop(0.58, "#c5a16b");
+    blank.addColorStop(1, "#f0dfb5");
+    c.strokeStyle = blank;
+    c.lineWidth = Math.max(2.1, w * 0.0032);
+    c.beginPath();
+    c.moveTo(curve.x0, curve.y0);
+    c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
+    c.stroke();
+
+    c.strokeStyle = "rgba(255, 239, 199, .72)";
+    c.lineWidth = Math.max(0.7, w * 0.0009);
+    c.beginPath();
+    c.moveTo(curve.x0, curve.y0 - 1.5);
+    c.bezierCurveTo(curve.x1, curve.y1 - 1.5, curve.x2, curve.y2 - 1.2, curve.x3, curve.y3 - 0.6);
+    c.stroke();
+
+    // Small metal line guides follow the same rod curve.
+    for (const t of [0.34, 0.57, 0.77, 0.91, 0.985]) {
+      const p = this.rodPoint(t, curve);
+      const r = 2.3 - t * 1.15;
+      c.strokeStyle = "rgba(224, 210, 174, .88)";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.ellipse(p.x, p.y, r, r * 1.45, -0.24, 0, Math.PI * 2);
+      c.stroke();
+    }
+
+    // The line always starts at the very tip; it slackens gently while waiting.
+    if (this.lineVisible) {
+      const fx = w * 0.685;
+      const fy = h * (0.588 + this.floatDip * 0.028);
+      c.strokeStyle = "rgba(249, 244, 220, .92)";
+      c.lineWidth = 0.85;
+      c.shadowColor = "rgba(10, 25, 22, .55)";
+      c.shadowBlur = 2;
+      c.beginPath();
+      c.moveTo(tip.x, tip.y);
+      if (this.state === "reeling") {
+        c.quadraticCurveTo(w * 0.57, h * 0.60, w * 0.62, h * 0.69);
+      } else {
+        c.bezierCurveTo(w * 0.535, h * (0.49 + this.bend * 0.045), w * 0.61, h * 0.55, fx, fy);
+      }
+      c.stroke();
+      c.shadowBlur = 0;
+    }
+    c.restore();
+  }
+
+  drawFloat() {
+    const c = this.ctx;
+    const x = this.width * 0.685;
+    const y = this.height * (0.588 + this.floatDip * 0.028);
+    const pulse = (Math.sin(this.time / 420) + 1) / 2;
+    c.save();
+
+    // Gentle rings on the water; stronger and tighter at the bite.
+    c.globalAlpha = this.state === "bite" ? 0.2 + pulse * 0.12 : 0.1 + pulse * 0.08;
+    c.strokeStyle = "#e8e4c9";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.ellipse(x, y + 8, 7 + pulse * 5, 1.8 + pulse, 0, 0, Math.PI * 2);
+    c.stroke();
+
+    c.globalAlpha = 1;
+    c.shadowColor = "rgba(4, 20, 17, .7)";
+    c.shadowBlur = 5;
+    c.fillStyle = "#eee5ce";
+    c.beginPath();
+    c.moveTo(x, y - 9);
+    c.quadraticCurveTo(x + 3.3, y - 4, x + 2.7, y + 4);
+    c.quadraticCurveTo(x + 2, y + 10, x, y + 12);
+    c.quadraticCurveTo(x - 2, y + 10, x - 2.7, y + 4);
+    c.quadraticCurveTo(x - 3.3, y - 4, x, y - 9);
+    c.fill();
+
+    c.shadowBlur = 0;
+    c.fillStyle = "#b83f32";
+    c.beginPath();
+    c.moveTo(x, y - 11);
+    c.quadraticCurveTo(x + 2.3, y - 8, x + 2, y - 3);
+    c.lineTo(x - 2, y - 3);
+    c.quadraticCurveTo(x - 2.3, y - 8, x, y - 11);
+    c.fill();
+
+    c.strokeStyle = "#f3e6c9";
+    c.lineWidth = 0.9;
+    c.beginPath();
+    c.moveTo(x, y + 11);
+    c.lineTo(x, y + 16);
+    c.stroke();
+    c.restore();
+  }
 }
