@@ -14,6 +14,7 @@ export class FishingScene {
     this.dpr = 1;
     this.time = 0;
     this.state = "idle";
+    this.castStarted = 0;
     this.bend = 0;
     this.lineVisible = false;
     this.floatVisible = false;
@@ -37,6 +38,7 @@ export class FishingScene {
 
   setState(state) {
     this.state = state;
+    if (state === "casting") this.castStarted = performance.now();
     this.lineVisible = ["waiting", "bite", "reeling"].includes(state);
     this.floatVisible = ["waiting", "bite"].includes(state);
   }
@@ -92,11 +94,13 @@ export class FishingScene {
     const c = this.ctx, w = this.width, h = this.height;
     const sx = w * 0.105, sy = h * 0.935;
     const grip = { x: w * 0.151, y: h * 0.815 };
-    const tip = { x: w * 0.475, y: h * (0.535 + this.bend * 0.105) };
+    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
+    const castKick = this.state === "casting" ? Math.sin(castProgress * Math.PI) : 0;
+    const tip = { x: w * (0.475 + castKick * 0.035), y: h * (0.535 + this.bend * 0.105 - castKick * 0.045) };
     const curve = {
       x0: grip.x, y0: grip.y,
-      x1: w * 0.245, y1: h * (0.765 + this.bend * 0.018),
-      x2: w * 0.355, y2: h * (0.605 + this.bend * 0.085),
+      x1: w * (0.245 + castKick * 0.012), y1: h * (0.765 - castKick * 0.012 + this.bend * 0.018),
+      x2: w * (0.355 + castKick * 0.024), y2: h * (0.605 - castKick * 0.028 + this.bend * 0.085),
       x3: tip.x, y3: tip.y
     };
 
@@ -128,6 +132,7 @@ export class FishingScene {
 
     // Reel foot, stem and compact spinning reel.
     const reelX = w * 0.188, reelY = h * 0.842;
+    const handleAngle = this.state === "reeling" ? this.time / 105 : this.state === "casting" ? this.time / 260 : 0;
     c.strokeStyle = "#d0b17b";
     c.lineWidth = 2.4;
     c.beginPath();
@@ -149,11 +154,11 @@ export class FishingScene {
     c.lineWidth = 1.6;
     c.beginPath();
     c.moveTo(reelX + 18, reelY + 14);
-    c.lineTo(reelX + 31, reelY + 25);
+    c.lineTo(reelX + 18 + Math.cos(handleAngle) * 13, reelY + 14 + Math.sin(handleAngle) * 11);
     c.stroke();
     c.fillStyle = "#d0b17b";
     c.beginPath();
-    c.arc(reelX + 32, reelY + 26, 2.8, 0, Math.PI * 2);
+    c.arc(reelX + 18 + Math.cos(handleAngle) * 13, reelY + 14 + Math.sin(handleAngle) * 11, 2.8, 0, Math.PI * 2);
     c.fill();
 
     // Tapered carbon blank with a narrow specular edge.
