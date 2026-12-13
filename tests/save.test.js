@@ -56,3 +56,14 @@ test("equipment and bait data are normalized safely", () => {
   const invalid = normalizeSaveData({ equipment: { rod: "unknown", ownedRods: "bad", bait: -2 } });
   assert.deepEqual(invalid.equipment, { rod: "starter", ownedRods: ["starter"], bait: 0 });
 });
+
+test("equipped rod must be owned and catch history is capped", () => {
+  const invalidRod = normalizeSaveData({ equipment: { rod: "master", ownedRods: ["carbon"], bait: 101 } });
+  assert.equal(invalidRod.equipment.rod, "starter");
+  assert.equal(invalidRod.equipment.bait, 99);
+  const history = Array.from({ length: 520 }, (_, i) => ({ name: "Карась", weight: i / 100, reward: i, at: i }));
+  const save = normalizeSaveData({ inventory: history });
+  assert.equal(save.inventory.length, 500);
+  assert.equal(save.inventory[0].at, 20);
+  assert.equal(save.inventory.at(-1).at, 519);
+});

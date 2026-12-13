@@ -20,7 +20,7 @@ export function normalizeSaveData(value) {
 
   const stats = value.stats && typeof value.stats === "object" ? value.stats : {};
   const inventory = Array.isArray(value.inventory)
-    ? value.inventory.filter(item => item && typeof item.name === "string").map(item => ({
+    ? value.inventory.slice(-500).filter(item => item && typeof item.name === "string").map(item => ({
         name: item.name.slice(0, 40),
         weight: Math.max(0, finiteNumber(item.weight)),
         reward: Math.max(0, Math.floor(finiteNumber(item.reward))),
@@ -42,7 +42,7 @@ export function normalizeSaveData(value) {
       claimed: value.daily?.claimed === true
     },
     equipment: {
-      rod: ["starter", "carbon", "master"].includes(value.equipment?.rod) ? value.equipment.rod : "starter",
+      rod: value.equipment?.rod === "starter" || (["carbon", "master"].includes(value.equipment?.rod) && Array.isArray(value.equipment?.ownedRods) && value.equipment.ownedRods.includes(value.equipment.rod)) ? value.equipment.rod : "starter",
       ownedRods: Array.isArray(value.equipment?.ownedRods) ? [...new Set(["starter", ...value.equipment.ownedRods.filter(id => ["carbon", "master"].includes(id))])] : ["starter"],
       bait: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.bait))))
     }
