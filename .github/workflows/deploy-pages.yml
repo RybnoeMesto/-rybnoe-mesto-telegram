@@ -29,6 +29,8 @@ jobs:
           node --input-type=module --check < src/scene.js
           node --input-type=module --check < src/game.js
           node --input-type=module --check < src/identity.js
+          node --input-type=module --check < src/telegram.js
+          node --input-type=module --check < api/telegram-webhook.js
           node --input-type=module --check < src/save.js
       - name: Verify game files
         run: |
@@ -37,6 +39,9 @@ jobs:
           test -s src/scene.js
           test -s src/game.js
           test -s src/save.js
+          test -s src/telegram.js
+          test -s api/telegram-webhook.js
+          test -s package.json
           test -s tests/save.test.js
           test -s assets/kamyshovoe-lake.svg
           grep -q 'src/game.js' index.html

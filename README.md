@@ -26,6 +26,22 @@ python -m http.server 8000
 
 GitHub Actions проверяет синтаксис JavaScript, наличие ключевых файлов и публикует сайт на GitHub Pages после изменений в ветке `main`.
 
+## Подключение Telegram-бота
+
+Серверный обработчик находится в `api/telegram-webhook.js` и рассчитан на Vercel. Он приветствует пользователя по команде `/start` в личном чате и показывает кнопку Mini App «Играть». В группе бот приветствует новых участников по их имени Telegram и размещает кнопку-ссылку на личный чат бота; после нажатия там появляется кнопка запуска игры.
+
+1. Импортируйте этот GitHub-репозиторий в Vercel и разверните проект.
+2. В Vercel → Settings → Environment Variables добавьте:
+   - `BOT_TOKEN` — токен из BotFather (не публиковать и не отправлять в чат).
+   - `TELEGRAM_WEBHOOK_SECRET` — случайная строка из латинских букв, цифр, `_` и `-`, не короче 32 символов.
+   - `WEB_APP_URL` — `https://rybnoemesto.github.io/-rybnoe-mesto-telegram/`
+   - `BOT_USERNAME` — `Rybnoe_mestoo_bot`
+3. После деплоя установите webhook, подставив токен, домен Vercel и тот же секрет в запрос Telegram Bot API:
+   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<VERCEL-DOMAIN>/api/telegram-webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>`
+4. Добавьте бота в игровой групповой чат и разрешите ему отправлять сообщения. Telegram присылает боту событие о новых участниках автоматически.
+
+Проверка адреса обработчика: откройте `https://<VERCEL-DOMAIN>/api/telegram-webhook`; ответ должен содержать `"ok":true`.
+
 ## Важно
 
 Сохранение пока локальное для конкретного браузера/устройства. Для общей учётной записи между устройствами и облачного прогресса позже потребуется серверная часть. Telegram Bot API токены нельзя помещать в клиентский код или коммитить в репозиторий.
