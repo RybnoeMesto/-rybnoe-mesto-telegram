@@ -1,5 +1,31 @@
 # Рыбное место — Telegram Mini App
 
-Mobile-first fishing game. The Telegram WebApp bridge is initialized when opened inside Telegram. Configure the bot's Main Mini App URL in @BotFather after deploying this repository with GitHub Pages or another HTTPS host.
+Мобильная браузерная игра о спокойной рыбалке. Первая игровая локация — **Камышовое озеро**.
 
-The bot token must never be placed in client-side files or committed to this repository.
+## Текущая основа
+
+- Отдельные файлы интерфейса, сцены и игровой логики в папке `src/`.
+- Адаптация под телефоны и Telegram WebApp.
+- Сценический фон озера из SVG в `assets/kamyshovoe-lake.svg`.
+- Заброс, ожидание поклёвки, вытягивание и экран результата улова.
+- Удилище с анимированным изгибом, леска и поплавок.
+- Рюкзак, магазин-заготовка, список рыб и профиль.
+- Локальное сохранение монет, уловов и статистики в браузере.
+
+## Запуск локально
+
+Откройте проект через любой статический HTTP-сервер из корня репозитория. Например:
+
+```bash
+python -m http.server 8000
+```
+
+Затем откройте `http://localhost:8000`.
+
+## Публикация
+
+GitHub Actions проверяет синтаксис JavaScript, наличие ключевых файлов и публикует сайт на GitHub Pages после изменений в ветке `main`.
+
+## Важно
+
+Сохранение пока локальное для конкретного браузера/устройства. Для общей учётной записи между устройствами и облачного прогресса позже потребуется серверная часть. Telegram Bot API токены нельзя помещать в клиентский код или коммитить в репозиторий.
