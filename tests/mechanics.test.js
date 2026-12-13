@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getBiteDelay, advanceReelProgress, calculateCatch, dailyQuestProgress, canClaimDailyQuest } from "../src/mechanics.js";
+
+test("bait shortens the bite wait without making it instantaneous", () => {
+  assert.equal(getBiteDelay(true, () => 0), 3000);
+  assert.equal(getBiteDelay(true, () => 1), 5500);
+  assert.equal(getBiteDelay(false, () => 0), 4500);
+  assert.equal(getBiteDelay(false, () => 1), 9000);
+});
+
+test("reeling progresses only while the player holds the action", () => {
+  assert.equal(advanceReelProgress(0.8, 1, 0.3, false), 0.8);
+  assert.equal(advanceReelProgress(0.8, 1, 0.3, true), 0.5);
+  assert.equal(advanceReelProgress(0.1, 1, 0.5, true), 0);
+  assert.equal(advanceReelProgress(0.8, -1, 0.3, true), 0.8);
+});
+
+test("catch weight and reward stay within fish metadata", () => {
+  const fish = { min: 1, max: 2, coins: 100 };
+  assert.deepEqual(calculateCatch(fish, () => 0), { weight: 1, reward: 100 });
+  assert.deepEqual(calculateCatch(fish, () => 1), { weight: 2, reward: 200 });
+});
+
+test("invalid fish metadata is rejected rather than producing a broken reward", () => {
+  assert.throws(() => calculateCatch({ min: 2, max: 1, coins: 0 }), TypeError);
+});
+
+test("daily quest progress is clamped to the three-catch goal", () => {
+  assert.equal(dailyQuestProgress(-2), 0);
+  assert.equal(dailyQuestProgress(2.8), 2);
+  assert.equal(dailyQuestProgress(9), 3);
+});
+
+test("daily reward can be claimed once after three catches", () => {
+  assert.equal(canClaimDailyQuest({ caught: 2, claimed: false }), false);
+  assert.equal(canClaimDailyQuest({ caught: 3, claimed: false }), true);
+  assert.equal(canClaimDailyQuest({ caught: 3, claimed: true }), false);
+});

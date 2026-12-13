@@ -1,0 +1,29 @@
+export function getBiteDelay(baitUsed, random = Math.random) {
+  const value = Math.max(0, Math.min(1, Number(random()) || 0));
+  return baitUsed ? 3000 + value * 2500 : 4500 + value * 4500;
+}
+
+export function advanceReelProgress(progress, deltaSeconds, speed, holding) {
+  const current = Math.max(0, Math.min(1, Number(progress) || 0));
+  if (!holding) return current;
+  const delta = Math.max(0, Number(deltaSeconds) || 0);
+  const rate = Math.max(0, Number(speed) || 0);
+  return Math.max(0, current - delta * rate);
+}
+
+export function calculateCatch(fish, random = Math.random) {
+  if (!fish || !Number.isFinite(fish.min) || !Number.isFinite(fish.max) || fish.max <= fish.min || !Number.isFinite(fish.coins) || fish.coins <= 0) {
+    throw new TypeError("Некорректные параметры рыбы");
+  }
+  const value = Math.max(0, Math.min(1, Number(random()) || 0));
+  const weight = +(fish.min + value * (fish.max - fish.min)).toFixed(2);
+  return { weight, reward: Math.round(weight * fish.coins) };
+}
+
+export function dailyQuestProgress(caught) {
+  return Math.max(0, Math.min(3, Math.floor(Number(caught) || 0)));
+}
+
+export function canClaimDailyQuest(daily) {
+  return Boolean(daily && daily.caught >= 3 && daily.claimed !== true);
+}
