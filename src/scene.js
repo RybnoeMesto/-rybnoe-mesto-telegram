@@ -61,7 +61,7 @@ export class FishingScene {
     c.clearRect(0, 0, this.width, this.height);
     this.drawWaterLight();
     this.drawRod();
-    if (this.floatVisible) this.drawFloat();
+    if (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390)) this.drawFloat();
   }
 
   drawWaterLight() {
@@ -193,16 +193,22 @@ export class FishingScene {
     }
 
     // The line always starts at the very tip; it slackens gently while waiting.
-    if (this.lineVisible) {
+    if (this.lineVisible || this.state === "casting") {
+      const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
+      const castEase = castProgress * castProgress * (3 - 2 * castProgress);
       const fx = w * 0.685 + this.floatSway;
       const fy = h * (0.588 + this.floatDip * 0.028);
-      c.strokeStyle = "rgba(249, 244, 220, .92)";
-      c.lineWidth = 0.85;
+      c.strokeStyle = "rgba(249, 244, 220, .94)";
+      c.lineWidth = 0.9;
       c.shadowColor = "rgba(10, 25, 22, .55)";
       c.shadowBlur = 2;
       c.beginPath();
       c.moveTo(tip.x, tip.y);
-      if (this.state === "reeling") {
+      if (this.state === "casting") {
+        const endX = tip.x + (fx - tip.x) * castEase;
+        const endY = tip.y + (fy - tip.y) * castEase - Math.sin(castProgress * Math.PI) * h * 0.12;
+        c.quadraticCurveTo(tip.x + (endX - tip.x) * 0.52, Math.min(tip.y, endY) - h * 0.12, endX, endY);
+      } else if (this.state === "reeling") {
         const slack = 1 - this.lineTension;
         c.bezierCurveTo(w * (0.53 + slack * 0.035), h * (0.55 + slack * 0.08), w * 0.60, h * 0.64, w * 0.625, h * 0.705);
       } else {
@@ -217,8 +223,14 @@ export class FishingScene {
 
   drawFloat() {
     const c = this.ctx;
-    const x = this.width * 0.685 + this.floatSway;
-    const y = this.height * (0.588 + this.floatDip * 0.028);
+    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
+    const castEase = castProgress * castProgress * (3 - 2 * castProgress);
+    const x = this.state === "casting"
+      ? this.width * (0.475 + (0.685 - 0.475) * castEase)
+      : this.width * 0.685 + this.floatSway;
+    const y = this.state === "casting"
+      ? this.height * (0.535 + (0.588 - 0.535) * castEase - Math.sin(castProgress * Math.PI) * 0.12)
+      : this.height * (0.588 + this.floatDip * 0.028);
     const pulse = (Math.sin(this.time / 420) + 1) / 2;
     c.save();
 
