@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
   });
 });
 
@@ -47,4 +47,12 @@ test("daily quest progress is normalized and invalid dates are discarded", () =>
   assert.deepEqual(save.daily, { date: "2026-12-13", caught: 2, claimed: true });
   const invalid = normalizeSaveData({ daily: { date: "yesterday", caught: -5, claimed: "yes" } });
   assert.deepEqual(invalid.daily, { date: "", caught: 0, claimed: false });
+});
+
+
+test("equipment and bait data are normalized safely", () => {
+  const save = normalizeSaveData({ equipment: { rod: "master", ownedRods: ["carbon", "master", "bad", "carbon"], bait: 4.8 } });
+  assert.deepEqual(save.equipment, { rod: "master", ownedRods: ["starter", "carbon", "master"], bait: 4 });
+  const invalid = normalizeSaveData({ equipment: { rod: "unknown", ownedRods: "bad", bait: -2 } });
+  assert.deepEqual(invalid.equipment, { rod: "starter", ownedRods: ["starter"], bait: 0 });
 });

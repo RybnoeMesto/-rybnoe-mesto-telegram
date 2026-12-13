@@ -6,7 +6,8 @@ export function createDefaultSave() {
     caught: 0,
     inventory: [],
     stats: { casts: 0, bestWeight: 0 },
-    daily: { date: "", caught: 0, claimed: false }
+    daily: { date: "", caught: 0, claimed: false },
+    equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
   };
 }
 
@@ -39,6 +40,11 @@ export function normalizeSaveData(value) {
       date: typeof value.daily?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.daily.date) ? value.daily.date : "",
       caught: Math.max(0, Math.floor(finiteNumber(value.daily?.caught))),
       claimed: value.daily?.claimed === true
+    },
+    equipment: {
+      rod: ["starter", "carbon", "master"].includes(value.equipment?.rod) ? value.equipment.rod : "starter",
+      ownedRods: Array.isArray(value.equipment?.ownedRods) ? [...new Set(["starter", ...value.equipment.ownedRods.filter(id => ["carbon", "master"].includes(id))])] : ["starter"],
+      bait: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.bait))))
     }
   };
 }
