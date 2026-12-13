@@ -57,3 +57,19 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .welcome-card{grid-column:1/-1;padding:17px;text-align:left;background:linear-gradient(135deg,#ffffff14,#ffffff08),linear-gradient(145deg,#365b47,#18372e)}.welcome-kicker{font-size:9px;letter-spacing:1.7px;color:#e3d0a5}.welcome-card>b{display:block;margin-top:5px;font:700 23px Georgia,serif;color:#f5e2b7;overflow-wrap:anywhere}.welcome-card p{margin:7px 0 13px;color:#e1e5d8;font-size:12px;line-height:1.45}.welcome-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.welcome-stats span{display:flex;flex-direction:column;padding:9px 5px;border:1px solid #ffffff24;border-radius:11px;background:#071d172b;text-align:center}.welcome-stats b{font-size:15px;color:#f4dba9}.welcome-stats small{margin-top:2px;font-size:9px;color:#d9dfd2}.welcome-card .profile-rank{margin-top:12px;text-align:right}
 
 .achievement-card{display:flex;align-items:center;gap:11px;grid-column:1/-1;padding:12px;border:1px solid #ffffff1c;border-radius:14px;background:linear-gradient(135deg,#183a32dd,#102821dd);color:#f0e4c9}.achievement-card.unlocked{border-color:#d6b77a77;background:linear-gradient(135deg,#66502b99,#19372fdd)}.achievement-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#ffffff12;font-size:23px}.achievement-copy{min-width:0;flex:1}.achievement-copy b{display:block;font-size:13px}.achievement-copy small{display:block;margin-top:3px;color:#d2d8ca;font-size:10px}.achievement-copy .task-progress{margin-top:8px;height:5px}.achievement-status{font-size:17px;color:#e8cf9b}.menu-link{cursor:pointer;transition:transform .16s ease,border-color .16s ease}.menu-link:active{transform:scale(.98)}
+
+
+/* Личная книга рыбацких рекордов */
+.record-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-column:1/-1}
+.record-summary>div{padding:14px 10px;border:1px solid #e5cb9660;border-radius:14px;background:linear-gradient(145deg,#5c5738aa,#17372f);text-align:center}
+.record-summary small{display:block;color:#e1d7bd;font-size:10px;line-height:1.35}
+.record-summary b{display:block;margin-top:6px;color:#f5dca6;font:700 20px Georgia,serif}
+.record-heading{grid-column:1/-1;padding:9px 2px 2px;color:#f1dba9;font:700 17px Georgia,serif}
+.record-entry{display:flex;align-items:center;gap:9px;grid-column:1/-1;padding:9px;border:1px solid #ffffff22;border-radius:13px;background:#ffffff0d}
+.record-place{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#d9bd83;color:#26382d;font-size:12px;font-weight:900}
+.record-fish{display:grid;place-items:center;flex:0 0 58px;width:58px;height:40px}
+.record-fish .fish-thumb{width:58px;height:38px}
+.record-detail{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.record-detail b{font-size:12px}
+.record-detail small{color:#d2d8ca;font-size:9px}
+.record-entry>strong{color:#f3d79f;font-size:12px;white-space:nowrap}
