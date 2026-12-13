@@ -2,6 +2,7 @@ import {FishingScene} from "./scene.js";
 import {loadSave, SAVE_KEY} from "./save.js";
 import {FISH} from "./fish.js";
 const $=id=>document.getElementById(id);
+const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
 const RODS=[{id:"starter",name:"Поплавочное удилище",price:0,speed:0.34,description:"Надёжная снасть для первых уловов."},{id:"carbon",name:"Лёгкое карбоновое",price:600,speed:0.42,description:"Лёгкое и отзывчивое удилище."},{id:"master",name:"Мастерское удилище",price:1400,speed:0.5,description:"Премиальная снасть для опытного рыбака."}];
 
 class Game{
@@ -24,7 +25,6 @@ class Game{
  closePanel(){$("modal").classList.remove("open");}
  panelContent(title){
   const tile=(art,name,desc)=>'<div class="tile"><div class="art">'+art+'</div><b>'+name+'</b><small>'+desc+'</small></div>';
-  const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
   const records=this.data.inventory;
   const totalWeight=records.reduce((sum,item)=>sum+item.weight,0);
   const counts=Object.fromEntries(FISH.map(f=>[f.name,records.filter(item=>item.name===f.name)]));
