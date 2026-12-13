@@ -1,0 +1,47 @@
+export const SAVE_KEY = "rybnoe_mesto_save_v1";
+
+export function createDefaultSave() {
+  return {
+    coins: 250,
+    caught: 0,
+    inventory: [],
+    stats: { casts: 0, bestWeight: 0 }
+  };
+}
+
+const finiteNumber = (value, fallback = 0) =>
+  Number.isFinite(Number(value)) ? Number(value) : fallback;
+
+export function normalizeSaveData(value) {
+  const defaults = createDefaultSave();
+  if (!value || typeof value !== "object" || Array.isArray(value)) return defaults;
+
+  const stats = value.stats && typeof value.stats === "object" ? value.stats : {};
+  const inventory = Array.isArray(value.inventory)
+    ? value.inventory.filter(item => item && typeof item.name === "string").map(item => ({
+        name: item.name.slice(0, 40),
+        weight: Math.max(0, finiteNumber(item.weight)),
+        reward: Math.max(0, Math.floor(finiteNumber(item.reward))),
+        at: Math.max(0, finiteNumber(item.at))
+      }))
+    : [];
+
+  return {
+    coins: Math.max(0, Math.floor(finiteNumber(value.coins, defaults.coins))),
+    caught: Math.max(0, Math.floor(finiteNumber(value.caught))),
+    inventory,
+    stats: {
+      casts: Math.max(0, Math.floor(finiteNumber(stats.casts))),
+      bestWeight: Math.max(0, finiteNumber(stats.bestWeight))
+    }
+  };
+}
+
+export function loadSave() {
+  try {
+    const raw = globalThis.localStorage?.getItem(SAVE_KEY);
+    return raw ? normalizeSaveData(JSON.parse(raw)) : createDefaultSave();
+  } catch {
+    return createDefaultSave();
+  }
+}

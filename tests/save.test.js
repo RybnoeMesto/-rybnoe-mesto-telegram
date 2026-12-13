@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
+
+test("new profile starts with the expected starter balance", () => {
+  assert.deepEqual(createDefaultSave(), {
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }
+  });
+});
+
+test("legacy save keeps coins, catches, inventory and statistics", () => {
+  const save = normalizeSaveData({
+    coins: 840, caught: 3,
+    inventory: [{ name: "Карась", weight: 1.25, reward: 94, at: 1234 }],
+    stats: { casts: 7, bestWeight: 1.25 }
+  });
+  assert.equal(save.coins, 840);
+  assert.equal(save.caught, 3);
+  assert.equal(save.inventory[0].name, "Карась");
+  assert.equal(save.stats.casts, 7);
+  assert.equal(save.stats.bestWeight, 1.25);
+});
+
+test("broken or partial save data is safely normalized", () => {
+  const save = normalizeSaveData({ coins: -40, caught: "bad", inventory: "bad", stats: null });
+  assert.deepEqual(save, {
+    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }
+  });
+});
+
+test("invalid inventory entries are discarded and numeric values are bounded", () => {
+  const save = normalizeSaveData({
+    coins: 12.8, inventory: [null, {}, { name: "Окунь", weight: -2, reward: "bad", at: -1 }],
+    stats: { casts: -4, bestWeight: "bad" }
+  });
+  assert.equal(save.coins, 12);
+  assert.deepEqual(save.inventory, [{ name: "Окунь", weight: 0, reward: 0, at: 0 }]);
+  assert.deepEqual(save.stats, { casts: 0, bestWeight: 0 });
+});
+
+test("save key remains compatible with existing player profiles", () => {
+  assert.equal(SAVE_KEY, "rybnoe_mesto_save_v1");
+});

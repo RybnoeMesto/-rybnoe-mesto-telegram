@@ -1,10 +1,10 @@
 import {FishingScene} from "./scene.js";
+import {loadSave} from "./save.js";
 const $=id=>document.getElementById(id);
 const FISH=[{name:"Карась",icon:"🐟",min:.25,max:1.8,coins:75,rarity:"Обычная"},{name:"Плотва",icon:"🐟",min:.15,max:.8,coins:55,rarity:"Обычная"},{name:"Окунь",icon:"🐠",min:.3,max:1.4,coins:95,rarity:"Необычная"},{name:"Лещ",icon:"🐟",min:.7,max:3.2,coins:115,rarity:"Редкая"}];
-const SAVE_KEY="rybnoe_mesto_save_v1";
-function load(){try{return {...{coins:250,caught:0,inventory:[],stats:{casts:0,bestWeight:0}},...JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")}}catch{return {coins:250,caught:0,inventory:[],stats:{casts:0,bestWeight:0}}}}
+
 class Game{
- constructor(){this.data=load();this.scene=new FishingScene($("fx"));this.state="idle";this.biteTimer=null;this.progress=0;this.holding=false;this.last=0;this.activeCatch=null;this.bind();this.updateWallet();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);}
+ constructor(){this.data=loadSave();this.scene=new FishingScene($("fx"));this.state="idle";this.biteTimer=null;this.progress=0;this.holding=false;this.last=0;this.activeCatch=null;this.bind();this.updateWallet();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);}
  bind(){$("action").addEventListener("click",e=>{if(e.detail===0&&this.state==="reeling"){this.holding=true;setTimeout(()=>this.holding=false,320);}else this.action();});$("action").addEventListener("pointerdown",e=>{if(this.state==="bite"){this.startReel();this.holding=true;e.preventDefault();}else if(this.state==="reeling"){this.holding=true;e.preventDefault();}if(this.holding&&$("action").setPointerCapture){try{$("action").setPointerCapture(e.pointerId);}catch{}}});["pointerup","pointercancel","lostpointercapture"].forEach(type=>window.addEventListener(type,()=>this.holding=false));$("keep").addEventListener("click",()=>{$("catch").classList.remove("open");this.activeCatch=null;this.setState("idle");this.say("Улов сохранён. Можно забрасывать снова.");});$("menu").addEventListener("click",()=>this.openPanel("Меню"));document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>this.openPanel(b.dataset.panel)));$("close").addEventListener("click",()=>this.closePanel());$("modal").addEventListener("click",e=>{if(e.target===$("modal"))this.closePanel();});}
  setState(state){this.state=state;this.scene.setState(state);$("tools").classList.toggle("hidden",state!=="idle");$("gaugeWrap").classList.toggle("show",state==="reeling");}
  say(message){$("hint").textContent=message;}

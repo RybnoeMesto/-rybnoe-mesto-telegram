@@ -28,15 +28,19 @@ jobs:
         run: |
           node --input-type=module --check < src/scene.js
           node --input-type=module --check < src/game.js
+          node --input-type=module --check < src/save.js
       - name: Verify game files
         run: |
           test -s index.html
           test -s src/styles.css
           test -s src/scene.js
           test -s src/game.js
+          test -s src/save.js
+          test -s tests/save.test.js
           test -s assets/kamyshovoe-lake.svg
           grep -q 'src/game.js' index.html
           grep -q 'КАМЫШОВОЕ ОЗЕРО' index.html
+          node --test tests/*.test.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
