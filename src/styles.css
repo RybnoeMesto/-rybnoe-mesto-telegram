@@ -33,3 +33,17 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .fish-entry .fish-thumb{width:100%;height:62px}
 .fish-result-image{width:min(100%,190px);height:104px;margin:0 auto 8px;filter:drop-shadow(0 8px 8px #0006)}
 .unknown-fish{display:inline-flex;width:48px;height:48px;align-items:center;justify-content:center;border:1px solid #ffffff45;border-radius:50%;background:#ffffff12;color:#f0d39a;font-size:27px;font-weight:700}
+
+
+/* Полировка интерфейса: более ясные состояния и мягкая мобильная анимация */
+.action:disabled{cursor:wait;opacity:.82;filter:saturate(.78);transform:none;box-shadow:0 3px 0 #775537,0 8px 18px #06181788}
+.tool,.menu-button,.close,.task-claim,.result button{transition:transform .16s ease,filter .16s ease,background .16s ease}
+.tool:active,.menu-button:active,.close:active,.task-claim:not(:disabled):active,.result button:active{transform:translateY(1px) scale(.97);filter:brightness(1.12)}
+.overlay.open .panel,.overlay.open .result{animation:panel-enter .22s ease-out both}
+@keyframes panel-enter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.tile{transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.tile:active{background:#ffffff14}
+.fish-marker{transition:left .08s linear}
+.hint{min-height:34px;display:flex;align-items:center;justify-content:center}
+.task-claim:focus-visible,.result button:focus-visible{outline:2px solid #fff0c4;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
