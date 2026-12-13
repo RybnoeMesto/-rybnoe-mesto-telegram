@@ -28,6 +28,7 @@ jobs:
         run: |
           node --input-type=module --check < src/scene.js
           node --input-type=module --check < src/game.js
+          node --input-type=module --check < src/identity.js
           node --input-type=module --check < src/save.js
       - name: Verify game files
         run: |
