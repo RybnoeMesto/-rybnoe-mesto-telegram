@@ -16,6 +16,7 @@ export class FishingScene {
     const weatherDate = new Date();
     this.weather = ["clear", "cloudy", "rain"][(weatherDate.getDate() + weatherDate.getMonth()) % 3];
     this.state = "idle";
+    this.rodId = "starter";
     this.castStarted = 0;
     this.bend = 0;
     this.lineVisible = false;
@@ -36,6 +37,10 @@ export class FishingScene {
     this.canvas.style.width = this.width + "px";
     this.canvas.style.height = this.height + "px";
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  setRod(rodId) {
+    this.rodId = ["starter", "carbon", "master"].includes(rodId) ? rodId : "starter";
   }
 
   setState(state) {
@@ -141,7 +146,14 @@ export class FishingScene {
     c.lineCap = "round";
     c.lineJoin = "round";
 
-    // A single slim rod: shadow, graphite blank and warm highlight.
+    // Distinct finishes for each owned rod; the bend and line geometry stay shared.
+    const rodFinish = this.rodId === "carbon"
+      ? { grip: ["#182321", "#64736d", "#263a35"], blank: ["#101b1b", "#49645d", "#b7d2c7"], accent: "#a9c9bd" }
+      : this.rodId === "master"
+        ? { grip: ["#29251b", "#a98a4c", "#554126"], blank: ["#172c26", "#567b5e", "#e0c27a"], accent: "#e7cf8d" }
+        : { grip: ["#493a2b", "#c19a68", "#6f5338"], blank: ["#382f25", "#8d7049", "#f0dfb5"], accent: "#f0dfb5" };
+
+    // Individual finish and detailing for the selected rod.
     c.shadowColor = "rgba(3, 15, 13, .55)";
     c.shadowBlur = 7;
     c.strokeStyle = "rgba(10, 23, 18, .72)";
@@ -153,9 +165,9 @@ export class FishingScene {
     c.shadowBlur = 0;
 
     const cork = c.createLinearGradient(sx, sy, grip.x, grip.y);
-    cork.addColorStop(0, "#493a2b");
-    cork.addColorStop(0.45, "#c19a68");
-    cork.addColorStop(1, "#6f5338");
+    cork.addColorStop(0, rodFinish.grip[0]);
+    cork.addColorStop(0.45, rodFinish.grip[1]);
+    cork.addColorStop(1, rodFinish.grip[2]);
     c.strokeStyle = cork;
     c.lineWidth = Math.max(4, w * 0.006);
     c.beginPath();
@@ -196,10 +208,10 @@ export class FishingScene {
 
     // Tapered carbon blank with a narrow specular edge.
     const blank = c.createLinearGradient(grip.x, grip.y, tip.x, tip.y);
-    blank.addColorStop(0, "#382f25");
-    blank.addColorStop(0.22, "#8d7049");
-    blank.addColorStop(0.58, "#c5a16b");
-    blank.addColorStop(1, "#f0dfb5");
+    blank.addColorStop(0, rodFinish.blank[0]);
+    blank.addColorStop(0.22, rodFinish.blank[1]);
+    blank.addColorStop(0.58, rodFinish.blank[1]);
+    blank.addColorStop(1, rodFinish.blank[2]);
     c.strokeStyle = blank;
     c.lineWidth = Math.max(2.1, w * 0.0032);
     c.beginPath();
@@ -207,7 +219,7 @@ export class FishingScene {
     c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
     c.stroke();
 
-    c.strokeStyle = "rgba(255, 239, 199, .72)";
+    c.strokeStyle = rodFinish.accent;
     c.lineWidth = Math.max(0.7, w * 0.0009);
     c.beginPath();
     c.moveTo(curve.x0, curve.y0 - 1.5);
