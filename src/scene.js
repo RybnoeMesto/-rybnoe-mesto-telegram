@@ -58,15 +58,16 @@ export class FishingScene {
 
   update(dt, time, progress = 1, holding = false) {
     this.time = time;
-    const target = rodBendTarget(this.state, progress, holding);
-    const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" ? 7.5 : 4.8));
-    this.bend += (target - this.bend) * smoothing;
     const biteWave = (Math.sin(time / 118) + 1) / 2;
+    const reelLoad = this.state === "reeling" ? (holding ? 1 : 0.72) * (0.88 + Math.sin(time / 235) * 0.12) : 0;
+    const target = this.state === "bite" ? 0.48 + biteWave * 0.22 : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.9 + reelLoad * 0.1) : 0;
+    const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" ? 7.5 : this.state === "bite" ? 10 : 4.8));
+    this.bend += (target - this.bend) * smoothing;
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
-    this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.1 : 0;
-    this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.3 : 0;
-    const tensionTarget = this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.76 : this.state === "waiting" ? 0.16 : 0;
-    this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * 5.5));
+    this.floatDip = this.state === "bite" ? 1.2 + biteWave * 4.8 : 0;
+    this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
+    const tensionTarget = this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.16 : 0;
+    this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" ? 9 : 5.5)));
   }
 
   draw() {
@@ -339,7 +340,8 @@ export class FishingScene {
     const grip = { x: w * 0.151, y: h * 0.815 };
     const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
     const castKick = this.state === "casting" ? Math.sin(castProgress * Math.PI) : 0;
-    const tip = { x: w * (0.475 + castKick * 0.035), y: h * (0.535 + this.bend * 0.105 - castKick * 0.045) };
+    const biteTwitch = this.state === "bite" ? Math.sin(this.time / 118) * 0.008 : 0;
+    const tip = { x: w * (0.475 + castKick * 0.035 + biteTwitch), y: h * (0.535 + this.bend * 0.105 - castKick * 0.045 + Math.abs(biteTwitch) * 0.5) };
     const curve = {
       x0: grip.x, y0: grip.y,
       x1: w * (0.245 + castKick * 0.012), y1: h * (0.765 - castKick * 0.012 + this.bend * 0.018),
@@ -491,19 +493,29 @@ export class FishingScene {
       ? this.height * (0.535 + (0.588 - 0.535) * castEase - Math.sin(castProgress * Math.PI) * 0.12)
       : this.height * (0.588 + this.floatDip * 0.028);
     const pulse = (Math.sin(this.time / 420) + 1) / 2;
+    const submerged = this.state === "bite" ? Math.max(0, Math.min(1, (this.floatDip - 1.1) / 4.5)) : 0;
     c.save();
 
-    // Gentle rings on the water; stronger and tighter at the bite.
-    c.globalAlpha = this.state === "bite" ? 0.3 + pulse * 0.18 : 0.1 + pulse * 0.08;
+    // Surface rings remain visible while the float is pulled underwater.
+    c.globalAlpha = this.state === "bite" ? 0.36 + pulse * 0.2 : 0.1 + pulse * 0.08;
     c.strokeStyle = "#e8e4c9";
-    c.lineWidth = 1;
+    c.lineWidth = this.state === "bite" ? 1.35 : 1;
     c.beginPath();
-    c.ellipse(x, y + 8, 7 + pulse * (this.state === "bite" ? 9 : 5), 1.8 + pulse * 1.2, 0, 0, Math.PI * 2);
+    c.ellipse(x, this.height * 0.588 + 8, 7 + pulse * (this.state === "bite" ? 15 : 5), 1.8 + pulse * (this.state === "bite" ? 2.4 : 1.2), 0, 0, Math.PI * 2);
     c.stroke();
+    if (this.state === "bite") {
+      c.globalAlpha = 0.24 + pulse * 0.2;
+      c.beginPath();
+      c.ellipse(x, this.height * 0.588 + 8, 18 + pulse * 17, 3 + pulse * 2, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
 
-    c.globalAlpha = 1;
+    // The float sinks and fades beneath the surface.
+    c.globalAlpha = 1 - submerged * 0.92;
     c.shadowColor = "rgba(4, 20, 17, .7)";
     c.shadowBlur = 5;
+    c.translate(0, submerged * 8);
+    c.scale(1 - submerged * 0.22, 1 - submerged * 0.28);
     c.fillStyle = "#eee5ce";
     c.beginPath();
     c.moveTo(x, y - 9);
