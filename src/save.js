@@ -7,7 +7,7 @@ export function createDefaultSave() {
     inventory: [],
     stats: { casts: 0, bestWeight: 0 },
     daily: { date: "", caught: 0, claimed: false },
-    marketOrder: { date: "", fishId: "karas", claimed: false },
+    marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false },
     equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 },
     location: "kamysh", ownedLocations: ["kamysh"]
   };
@@ -51,6 +51,7 @@ export function normalizeSaveData(value) {
     marketOrder: {
       date: typeof value.marketOrder?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.marketOrder.date) ? value.marketOrder.date : "",
       fishId: typeof value.marketOrder?.fishId === "string" ? value.marketOrder.fishId.slice(0, 30) : "karas",
+      location: ["kamysh","forest","mountain","amazon","ocean"].includes(value.marketOrder?.location) ? value.marketOrder.location : "kamysh",
       claimed: value.marketOrder?.claimed === true
     },
     equipment: {
