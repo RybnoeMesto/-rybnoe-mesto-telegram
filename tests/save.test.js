@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -24,7 +24,7 @@ test("legacy save keeps coins, catches, inventory and statistics", () => {
 test("broken or partial save data is safely normalized", () => {
   const save = normalizeSaveData({ coins: -40, caught: "bad", inventory: "bad", stats: null });
   assert.deepEqual(save, {
-    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
+    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
