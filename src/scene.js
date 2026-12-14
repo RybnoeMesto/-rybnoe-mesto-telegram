@@ -253,35 +253,39 @@ export class FishingScene {
     c.lineTo(grip.x - w * 0.002, grip.y + h * 0.012);
     c.stroke();
 
-    // Reel foot, stem and compact spinning reel.
+    // Reel foot and a reel body sized for the selected fishing style.
     const reelX = w * 0.188, reelY = h * 0.842;
-    const handleAngle = this.state === "reeling" ? this.time / 105 : this.state === "casting" ? this.time / 260 : 0;
-    c.strokeStyle = "#d0b17b";
-    c.lineWidth = 2.4;
+    const seaReel = this.rodId === "sea";
+    const spinningReel = this.rodId === "spinning";
+    const reelScale = seaReel ? 1.42 : spinningReel ? 1.12 : 1;
+    const reelCenterX = reelX + 17, reelCenterY = reelY + 14;
+    const handleAngle = this.state === "reeling" ? this.time / (seaReel ? 145 : 105) : this.state === "casting" ? this.time / 260 : 0;
+    c.strokeStyle = seaReel ? "#b9d2e4" : "#d0b17b";
+    c.lineWidth = seaReel ? 3.1 : 2.4;
     c.beginPath();
     c.moveTo(reelX - 3, reelY - 8);
-    c.lineTo(reelX + 12, reelY + 9);
+    c.lineTo(reelX + (seaReel ? 16 : 12), reelY + 9);
     c.stroke();
-    c.fillStyle = "#172b27";
-    c.strokeStyle = "#b99a69";
+    c.fillStyle = seaReel ? "#172b3c" : "#172b27";
+    c.strokeStyle = seaReel ? "#c3d9e9" : "#b99a69";
     c.lineWidth = 2;
     c.beginPath();
-    c.ellipse(reelX + 17, reelY + 14, w * 0.019, h * 0.014, -0.22, 0, Math.PI * 2);
+    c.ellipse(reelCenterX, reelCenterY, w * 0.019 * reelScale, h * 0.014 * reelScale, -0.22, 0, Math.PI * 2);
     c.fill();
     c.stroke();
-    c.fillStyle = "#a77c4d";
+    c.fillStyle = seaReel ? "#7197b7" : "#a77c4d";
     c.beginPath();
-    c.ellipse(reelX + 17, reelY + 14, w * 0.011, h * 0.008, -0.22, 0, Math.PI * 2);
+    c.ellipse(reelCenterX, reelCenterY, w * 0.011 * reelScale, h * 0.008 * reelScale, -0.22, 0, Math.PI * 2);
     c.fill();
-    c.strokeStyle = "#e0c48f";
-    c.lineWidth = 1.6;
+    c.strokeStyle = seaReel ? "#d9eaf4" : "#e0c48f";
+    c.lineWidth = seaReel ? 2 : 1.6;
     c.beginPath();
-    c.moveTo(reelX + 18, reelY + 14);
-    c.lineTo(reelX + 18 + Math.cos(handleAngle) * 13, reelY + 14 + Math.sin(handleAngle) * 11);
+    c.moveTo(reelCenterX, reelCenterY);
+    c.lineTo(reelCenterX + Math.cos(handleAngle) * 13 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale);
     c.stroke();
-    c.fillStyle = "#d0b17b";
+    c.fillStyle = seaReel ? "#d9eaf4" : "#d0b17b";
     c.beginPath();
-    c.arc(reelX + 18 + Math.cos(handleAngle) * 13, reelY + 14 + Math.sin(handleAngle) * 11, 2.8, 0, Math.PI * 2);
+    c.arc(reelCenterX + Math.cos(handleAngle) * 13 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale, 2.8 * reelScale, 0, Math.PI * 2);
     c.fill();
 
     // Tapered carbon blank with a narrow specular edge.
@@ -304,12 +308,13 @@ export class FishingScene {
     c.bezierCurveTo(curve.x1, curve.y1 - 1.5, curve.x2, curve.y2 - 1.2, curve.x3, curve.y3 - 0.6);
     c.stroke();
 
-    // Small metal line guides follow the same rod curve.
-    for (const t of [0.34, 0.57, 0.77, 0.91, 0.985]) {
+    // Line guides: the heavy sea blank has larger reinforced rings.
+    const guideTs = this.rodId === "sea" ? [0.29, 0.48, 0.65, 0.79, 0.9, 0.975] : [0.34, 0.57, 0.77, 0.91, 0.985];
+    for (const t of guideTs) {
       const p = this.rodPoint(t, curve);
-      const r = 2.3 - t * 1.15;
-      c.strokeStyle = "rgba(224, 210, 174, .88)";
-      c.lineWidth = 1;
+      const r = (2.3 - t * 1.15) * (this.rodId === "sea" ? 1.28 : this.rodId === "spinning" ? 0.92 : 1);
+      c.strokeStyle = this.rodId === "sea" ? "rgba(205, 225, 239, .96)" : "rgba(224, 210, 174, .88)";
+      c.lineWidth = this.rodId === "sea" ? 1.35 : 1;
       c.beginPath();
       c.ellipse(p.x, p.y, r, r * 1.45, -0.24, 0, Math.PI * 2);
       c.stroke();
