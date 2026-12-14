@@ -154,4 +154,18 @@
 <!-- Subtle natural film grain and edge depth -->
 <rect width="1920" height="1080" filter="url(#grain)" opacity=".12"/>
 <rect width="1920" height="1080" fill="url(#vignette)"/>
+
+<!-- Atmospheric finishing layer: low morning mist, distant birds and layered reed silhouettes. -->
+<g id="kamysh-atmosphere" pointer-events="none">
+ <path d="M360 555Q560 530 760 552T1160 548T1540 555" fill="none" stroke="#f4e9cb" stroke-width="22" opacity=".12"/>
+ <path d="M440 575Q620 560 790 575M980 565Q1170 548 1330 566M1430 590Q1570 578 1710 590" fill="none" stroke="#e9e2c9" stroke-width="5" opacity=".2" stroke-linecap="round"/>
+ <g fill="none" stroke="#354b3c" stroke-width="5" stroke-linecap="round" opacity=".7">
+  <path d="M1030 295q20-20 42 0 20-20 42 0M1110 325q15-15 30 0 15-15 30 0"/>
+ </g>
+ <g fill="none" stroke="#d4c28c" stroke-width="4" stroke-linecap="round" opacity=".48">
+  <path d="M24 1080q35-160 8-300m48 300q-8-120 45-230m1750 230q-34-145-4-265m-70 265q-8-130-58-215"/>
+  <path d="M20 950q30-35 55-5m-22 45q38-35 62-4m1740-40q-35-32-58 0m28 48q-35-34-60-2"/>
+ </g>
+ <g fill="#f8edcf" opacity=".16"><ellipse cx="870" cy="610" rx="180" ry="8"/><ellipse cx="1160" cy="640" rx="110" ry="5"/><ellipse cx="1490" cy="690" rx="150" ry="7"/></g>
+</g>
 </svg>
