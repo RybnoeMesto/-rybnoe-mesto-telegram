@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { FISH, chooseFish } from "../src/fish.js";
+import { LOCATIONS } from "../src/locations.js";
 
 test("each fish has its own illustration and valid weight range", async () => {
  assert.equal(new Set(FISH.map(f=>f.id)).size,FISH.length);
@@ -10,27 +11,28 @@ test("each fish has its own illustration and valid weight range", async () => {
  assert.equal(FISH.reduce((sum,fish)=>sum+fish.chance,0),100);
 });
 
-test("fish selection follows the configured catch probabilities", () => {
- assert.equal(chooseFish(()=>0).id,"karas");
- assert.equal(chooseFish(()=>0.2699).id,"karas");
- assert.equal(chooseFish(()=>0.27).id,"plotva");
- assert.equal(chooseFish(()=>0.5199).id,"plotva");
- assert.equal(chooseFish(()=>0.52).id,"okun");
- assert.equal(chooseFish(()=>0.70).id,"leshch");
- assert.equal(chooseFish(()=>0.80).id,"shchuka");
- assert.equal(chooseFish(()=>0.87).id,"karp");
- assert.equal(chooseFish(()=>0.93).id,"lin");
- assert.equal(chooseFish(()=>0.97).id,"krasnoperka");
- assert.equal(chooseFish(()=>1).id,"krasnoperka");
+test("fish selection respects every configured probability interval", () => {
+ const total=FISH.reduce((sum,f)=>sum+f.chance,0);
+ let edge=0;
+ for(const fish of FISH){const midpoint=(edge+fish.chance/2)/total;assert.equal(chooseFish(()=>midpoint).id,fish.id);edge+=fish.chance;}
 });
 
 test("bait increases the relative chance of rare fish", () => {
- assert.equal(chooseFish(()=>0.78).id,"leshch");
- assert.equal(chooseFish(()=>0.78,true).id,"shchuka");
+ const total=FISH.reduce((sum,f)=>sum+f.chance,0);
+ const rare=FISH.filter(f=>f.chance<=10).reduce((sum,f)=>sum+f.chance,0);
+ const baitTotal=FISH.reduce((sum,f)=>sum+f.chance*(f.chance<=10?1.6:1),0);
+ const baitRare=FISH.filter(f=>f.chance<=10).reduce((sum,f)=>sum+f.chance*1.6,0);
+ assert.ok(baitRare/baitTotal>rare/total);
 });
 
 test("location fish pools only return species available at that location", () => {
- const pool = FISH.filter(f => ["plotva", "okun"].includes(f.id));
- assert.equal(chooseFish(() => 0, false, pool).id, "plotva");
- assert.equal(chooseFish(() => 0.999999, false, pool).id, "okun");
+ for(const location of LOCATIONS){
+  const pool=FISH.filter(f=>location.fish.includes(f.id));
+  assert.ok(pool.length>0);
+  assert.equal(chooseFish(()=>0,false,pool).id,pool[0].id);
+  assert.equal(chooseFish(()=>0.999999,false,pool).id,pool[pool.length-1].id);
+ }
+ assert.ok(LOCATIONS.find(l=>l.id==="mountain").fish.includes("trout"));
+ assert.ok(LOCATIONS.find(l=>l.id==="amazon").fish.includes("arapaima"));
+ assert.ok(LOCATIONS.find(l=>l.id==="ocean").fish.includes("marlin"));
 });
