@@ -74,6 +74,7 @@ export class FishingScene {
     c.clearRect(0, 0, this.width, this.height);
     this.drawWaterLight();
     this.drawAtmosphere();
+    this.drawAmbientLife();
     this.drawRod();
     if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390))) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
@@ -212,6 +213,64 @@ export class FishingScene {
         c.beginPath(); c.moveTo(x, y); c.lineTo(x - 5, y + 13); c.stroke();
       }
       c.fillStyle = "rgba(28,48,51,.09)"; c.fillRect(0, 0, w, h);
+    }
+    c.restore();
+  }
+
+  drawAmbientLife() {
+    const c = this.ctx, w = this.width, h = this.height;
+    c.save();
+
+    // Distant birds glide slowly across the open sky.
+    for (let i = 0; i < 4; i++) {
+      const travel = (this.time * (0.006 + i * 0.0015) + i * w * 0.29) % (w + 80);
+      const x = travel - 40;
+      const y = h * (0.16 + (i % 3) * 0.065) + Math.sin(this.time / 900 + i) * 3;
+      const wing = Math.sin(this.time / 210 + i * 1.8) * 3.2;
+      c.globalAlpha = 0.32 + (i % 2) * 0.12;
+      c.strokeStyle = this.weather === "rain" ? "#dce7e4" : "#23352f";
+      c.lineWidth = 1.6;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(x - 6, y + wing);
+      c.quadraticCurveTo(x - 2, y - 1, x, y);
+      c.quadraticCurveTo(x + 3, y - 1, x + 7, y + wing * 0.7);
+      c.stroke();
+    }
+
+    // Small insects and fireflies bring the forest and tropical banks to life.
+    if (this.locationId === "forest" || this.locationId === "amazon" || this.locationId === "kamysh") {
+      const hour = new Date().getHours();
+      const dusk = hour < 6 || hour >= 19;
+      for (let i = 0; i < 12; i++) {
+        const x = (i * 137 + Math.sin(this.time / (700 + i * 19)) * 18 + w * ((i * 0.173) % 1)) % w;
+        const y = h * (0.36 + (i % 6) * 0.055) + Math.sin(this.time / 580 + i) * 5;
+        const pulse = (Math.sin(this.time / 330 + i * 2.1) + 1) / 2;
+        c.globalAlpha = (dusk ? 0.22 : 0.055) + pulse * (dusk ? 0.5 : 0.08);
+        c.fillStyle = this.locationId === "amazon" ? "#d9f49a" : "#f6e6a8";
+        c.shadowColor = c.fillStyle;
+        c.shadowBlur = dusk ? 8 : 2;
+        c.beginPath();
+        c.arc(x, y, dusk ? 1.1 + pulse * 1.1 : 0.7, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    // Dragonflies hover close to the reeds at the first lake.
+    if (this.locationId === "kamysh") {
+      for (let i = 0; i < 2; i++) {
+        const x = w * (0.12 + i * 0.72) + Math.sin(this.time / 520 + i) * 13;
+        const y = h * (0.48 + i * 0.035) + Math.cos(this.time / 430 + i) * 5;
+        c.globalAlpha = 0.55;
+        c.strokeStyle = "#d9e5d0";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(x - 7, y - 2); c.lineTo(x + 7, y + 2);
+        c.moveTo(x - 3, y - 5); c.lineTo(x + 3, y + 5);
+        c.stroke();
+        c.fillStyle = "#9ebcaa";
+        c.beginPath(); c.arc(x, y, 1.4, 0, Math.PI * 2); c.fill();
+      }
     }
     c.restore();
   }
