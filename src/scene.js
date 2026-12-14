@@ -675,17 +675,34 @@ export class FishingScene {
     const submerged = this.state === "bite" ? Math.max(0, Math.min(1, (this.floatDip - 0.55) / 1.8)) : 0;
     c.save();
 
-    // Surface rings remain visible while the float is pulled underwater.
-    c.globalAlpha = this.state === "bite" ? 0.36 + pulse * 0.2 : 0.1 + pulse * 0.08;
+    // Tight, local ripples make the float feel connected to the water surface.
+    const surfaceY = this.height * 0.588 + 8;
+    const bitePulse = this.state === "bite" ? 1 : 0;
     c.strokeStyle = "#e8e4c9";
     c.lineWidth = this.state === "bite" ? 1.35 : 1;
+    c.globalAlpha = this.state === "bite" ? 0.34 + pulse * 0.22 : 0.12 + pulse * 0.08;
     c.beginPath();
-    c.ellipse(x, this.height * 0.588 + 8, 7 + pulse * (this.state === "bite" ? 15 : 5), 1.8 + pulse * (this.state === "bite" ? 2.4 : 1.2), 0, 0, Math.PI * 2);
+    c.ellipse(x, surfaceY, 7 + pulse * (this.state === "bite" ? 15 : 5), 1.8 + pulse * (this.state === "bite" ? 2.4 : 1.2), 0, 0, Math.PI * 2);
     c.stroke();
     if (this.state === "bite") {
-      c.globalAlpha = 0.24 + pulse * 0.2;
+      c.globalAlpha = 0.2 + pulse * 0.22;
       c.beginPath();
-      c.ellipse(x, this.height * 0.588 + 8, 18 + pulse * 17, 3 + pulse * 2, 0, 0, Math.PI * 2);
+      c.ellipse(x, surfaceY, 18 + pulse * 17, 3 + pulse * 2, 0, 0, Math.PI * 2);
+      c.stroke();
+      // A few tiny displaced droplets accent the first instant of the strike.
+      for (let i = 0; i < 3; i++) {
+        const phase = (this.time / 180 + i * 0.34) % 1;
+        c.globalAlpha = (1 - phase) * 0.32;
+        c.fillStyle = "#e8f0df";
+        c.beginPath();
+        c.arc(x + Math.sin(i * 2.1) * (8 + phase * 10), surfaceY - 2 - phase * 8, 1.1 - phase * 0.45, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else if (this.state === "casting" && castProgress > 0.82) {
+      const splash = (castProgress - 0.82) / 0.18;
+      c.globalAlpha = (1 - splash) * 0.36;
+      c.beginPath();
+      c.ellipse(x, surfaceY, 3 + splash * 13, 1 + splash * 3, 0, 0, Math.PI * 2);
       c.stroke();
     }
 
