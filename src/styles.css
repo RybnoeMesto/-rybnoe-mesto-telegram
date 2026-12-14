@@ -480,3 +480,18 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
   .bottom .hint{left:68px;right:8px}
   .hud{padding-left:68px;padding-right:8px}
 }
+
+
+/* Clean fishing view: remove all decorative labels from the play screen. */
+.hud header .brand,
+.hud header .location,
+.hud header .angler-chip,
+.tools .tool span {
+  display:none !important;
+}
+.hud header .top {
+  justify-content:flex-end;
+}
+.tools .tool {
+  gap:0;
+}
