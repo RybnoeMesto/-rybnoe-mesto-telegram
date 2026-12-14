@@ -70,3 +70,14 @@ test("inventory sorting keeps the source intact and orders trophy and value view
   assert.deepEqual(sortFishInventory(inventory, "valuable").map(fish => fish.name), ["Щука", "Лещ", "Карась"]);
   assert.equal(inventory[0].name, "Карась");
 });
+
+test("inventory sorting handles saved millisecond timestamps", async () => {
+  const { sortFishInventory } = await import("../src/mechanics.js");
+  const inventory = [
+    { name: "Старая рыба", weight: 1, reward: 100, at: 1765533600000 },
+    { name: "Новая рыба", weight: 1, reward: 100, at: 1765620000000 },
+    { name: "Без даты", weight: 1, reward: 100, at: 0 }
+  ];
+  assert.deepEqual(sortFishInventory(inventory, "newest").map(fish => fish.name), ["Новая рыба", "Старая рыба", "Без даты"]);
+  assert.deepEqual(sortFishInventory(inventory, "heaviest").map(fish => fish.name), ["Новая рыба", "Старая рыба", "Без даты"]);
+});
