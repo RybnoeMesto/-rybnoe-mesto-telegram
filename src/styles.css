@@ -365,3 +365,7 @@ body::before{
 .gear-illustration{width:min(100%,190px);height:88px;overflow:visible;filter:drop-shadow(0 5px 3px #080e0d99)}
 .shop-item .gear-art{margin-bottom:9px}
 .shop-item .gear-art:after{content:"";position:absolute}
+
+.inventory-controls{display:flex;grid-column:1/-1;gap:7px;margin:1px 0 3px}
+.inventory-controls button{flex:1;min-width:0;padding:9px 5px;border:1px solid #e8d3a14a;border-radius:11px;background:#102b24;color:#e8dfc9;font-size:11px;font-weight:750}
+.inventory-controls button.active{border-color:#f0d49a;background:linear-gradient(145deg,#f2d79d,#bd8b4c);color:#263a2e;box-shadow:0 3px 10px #0003}
