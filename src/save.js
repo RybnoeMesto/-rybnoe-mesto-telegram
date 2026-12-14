@@ -24,6 +24,8 @@ export function normalizeSaveData(value) {
   const inventory = Array.isArray(value.inventory)
     ? value.inventory.slice(-500).filter(item => item && typeof item.name === "string").map(item => ({
         name: item.name.slice(0, 40),
+        fishId: typeof item.fishId === "string" ? item.fishId.slice(0, 30) : "",
+        location: ["kamysh","forest","mountain","amazon","ocean"].includes(item.location) ? item.location : "kamysh",
         weight: Math.max(0, finiteNumber(item.weight)),
         reward: Math.max(0, Math.floor(finiteNumber(item.reward))),
         at: Math.max(0, finiteNumber(item.at)),
