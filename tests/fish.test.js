@@ -28,3 +28,9 @@ test("bait increases the relative chance of rare fish", () => {
  assert.equal(chooseFish(()=>0.78).id,"leshch");
  assert.equal(chooseFish(()=>0.78,true).id,"shchuka");
 });
+
+test("location fish pools only return species available at that location", () => {
+ const pool = FISH.filter(f => ["plotva", "okun"].includes(f.id));
+ assert.equal(chooseFish(() => 0, false, pool).id, "plotva");
+ assert.equal(chooseFish(() => 0.999999, false, pool).id, "okun");
+});
