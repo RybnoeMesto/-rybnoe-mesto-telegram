@@ -57,3 +57,16 @@ test("legacy market fish records match by name and claimed orders reserve nothin
   assert.equal(partitionFishForSale(legacy, { fishId: "pike", fishName: "Щука", location: "lake" }).reserved.length, 1);
   assert.equal(partitionFishForSale(legacy, { fishId: "pike", location: "lake", claimed: true }).reserved.length, 0);
 });
+
+test("inventory sorting keeps the source intact and orders trophy and value views", async () => {
+  const { sortFishInventory } = await import("../src/mechanics.js");
+  const inventory = [
+    { name: "Карась", weight: 0.4, reward: 40, at: "2026-12-12T10:00:00Z" },
+    { name: "Щука", weight: 4.2, reward: 260, at: "2026-12-11T10:00:00Z" },
+    { name: "Лещ", weight: 1.2, reward: 110, at: "2026-12-13T10:00:00Z" }
+  ];
+  assert.deepEqual(sortFishInventory(inventory, "newest").map(fish => fish.name), ["Лещ", "Карась", "Щука"]);
+  assert.deepEqual(sortFishInventory(inventory, "heaviest").map(fish => fish.name), ["Щука", "Лещ", "Карась"]);
+  assert.deepEqual(sortFishInventory(inventory, "valuable").map(fish => fish.name), ["Щука", "Лещ", "Карась"]);
+  assert.equal(inventory[0].name, "Карась");
+});
