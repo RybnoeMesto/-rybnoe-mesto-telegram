@@ -10,11 +10,21 @@ test("each fish has its own illustration and valid weight range", async () => {
  assert.equal(FISH.reduce((sum,fish)=>sum+fish.chance,0),100);
 });
 
-test("fish selection respects common and rare catch chances", () => {
+test("fish selection follows the configured catch probabilities", () => {
  assert.equal(chooseFish(()=>0).id,"karas");
- assert.equal(chooseFish(()=>0.3799).id,"karas");
- assert.equal(chooseFish(()=>0.38).id,"plotva");
- assert.equal(chooseFish(()=>0.72).id,"okun");
- assert.equal(chooseFish(()=>0.92).id,"leshch");
- assert.equal(chooseFish(()=>1).id,"leshch");
+ assert.equal(chooseFish(()=>0.2699).id,"karas");
+ assert.equal(chooseFish(()=>0.27).id,"plotva");
+ assert.equal(chooseFish(()=>0.5199).id,"plotva");
+ assert.equal(chooseFish(()=>0.52).id,"okun");
+ assert.equal(chooseFish(()=>0.70).id,"leshch");
+ assert.equal(chooseFish(()=>0.80).id,"shchuka");
+ assert.equal(chooseFish(()=>0.87).id,"karp");
+ assert.equal(chooseFish(()=>0.93).id,"lin");
+ assert.equal(chooseFish(()=>0.97).id,"krasnoperka");
+ assert.equal(chooseFish(()=>1).id,"krasnoperka");
+});
+
+test("bait increases the relative chance of rare fish", () => {
+ assert.equal(chooseFish(()=>0.78).id,"leshch");
+ assert.equal(chooseFish(()=>0.78,true).id,"shchuka");
 });
