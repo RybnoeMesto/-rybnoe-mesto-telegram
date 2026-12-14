@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBiteDelay, advanceReelProgress, calculateCatch, dailyQuestProgress, canClaimDailyQuest } from "../src/mechanics.js";
+import { getBiteDelay, advanceReelProgress, calculateCatch, dailyQuestProgress, canClaimDailyQuest, partitionFishForSale } from "../src/mechanics.js";
 
 test("bait shortens the bite wait without making it instantaneous", () => {
   assert.equal(getBiteDelay(true, () => 0), 3000);
@@ -36,4 +36,24 @@ test("daily reward can be claimed once after three catches", () => {
   assert.equal(canClaimDailyQuest({ caught: 2, claimed: false }), false);
   assert.equal(canClaimDailyQuest({ caught: 3, claimed: false }), true);
   assert.equal(canClaimDailyQuest({ caught: 3, claimed: true }), false);
+});
+
+
+test("fish for the daily market order are protected from bulk sale", () => {
+  const inventory = [
+    { name: "Щука", fishId: "pike", location: "lake", sold: false },
+    { name: "Карась", fishId: "crucian", location: "lake", sold: false },
+    { name: "Щука", fishId: "pike", location: "river", sold: false },
+    { name: "Щука", fishId: "pike", location: "lake", sold: true }
+  ];
+  const result = partitionFishForSale(inventory, { fishId: "pike", location: "lake", claimed: false });
+  assert.equal(result.reserved.length, 1);
+  assert.equal(result.available.length, 2);
+  assert.equal(result.reserved[0], inventory[0]);
+});
+
+test("legacy market fish records match by name and claimed orders reserve nothing", () => {
+  const legacy = [{ name: "Щука", location: "lake", sold: false }];
+  assert.equal(partitionFishForSale(legacy, { fishId: "pike", fishName: "Щука", location: "lake" }).reserved.length, 1);
+  assert.equal(partitionFishForSale(legacy, { fishId: "pike", location: "lake", claimed: true }).reserved.length, 0);
 });
