@@ -18,6 +18,7 @@ test("legacy save keeps coins, catches, inventory and statistics", () => {
   assert.equal(save.caught, 3);
   assert.equal(save.inventory[0].name, "Карась");
   assert.equal(save.inventory[0].location, "kamysh");
+  assert.equal(save.inventory[0].sold, false);
   assert.equal(save.stats.casts, 7);
   assert.equal(save.stats.bestWeight, 1.25);
 });
@@ -35,7 +36,7 @@ test("invalid inventory entries are discarded and numeric values are bounded", (
     stats: { casts: -4, bestWeight: "bad" }
   });
   assert.equal(save.coins, 12);
-  assert.deepEqual(save.inventory, [{ name: "Окунь", fishId: "", location: "kamysh", weight: 0, reward: 0, at: 0, sold: true }]);
+  assert.deepEqual(save.inventory, [{ name: "Окунь", fishId: "", location: "kamysh", weight: 0, reward: 0, at: 0, sold: false }]);
   assert.deepEqual(save.stats, { casts: 0, bestWeight: 0 });
 });
 
