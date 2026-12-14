@@ -341,3 +341,21 @@ body::before{
 .location-amazon{background-image:url("../assets/amazon-river.svg")}
 .location-ocean{background-image:url("../assets/open-ocean.svg")}
 .location-selected{border-color:#f0d39a;box-shadow:inset 0 0 0 1px #f0d39a55,0 0 18px #e8c77a20}
+
+
+/* Premium illustrated fishing HUD */
+.tools{left:50%;right:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);gap:6px;padding:7px;border:1px solid rgba(255,229,174,.72);border-radius:19px;background:linear-gradient(145deg,rgba(117,81,43,.96),rgba(45,34,24,.97));box-shadow:0 5px 0 #392718,0 12px 28px #061714a8,inset 0 1px 0 #fff2ce;backdrop-filter:blur(10px);width:max-content;max-width:calc(100vw - 18px)}
+.tools.hidden{transform:translate(-50%,12px)}
+.tool{width:66px;height:66px;flex:0 0 66px;gap:1px;border:1px solid #f1d79c;border-radius:12px;background:linear-gradient(155deg,#e8cc8d 0%,#a77b42 52%,#674523 100%);box-shadow:inset 0 1px 2px #fff8d8, inset 0 -3px 4px #4d321f,0 2px 4px #1c170f;color:#302317;font-weight:850}
+.tool-icon{display:block;width:37px;height:37px;filter:drop-shadow(0 2px 1px #4a321c88)}
+.tool span{font-size:9px;font-weight:900;color:#fff3d4;text-shadow:0 1px 2px #392414;letter-spacing:.1px}
+.tool:active{transform:translateY(2px) scale(.97);filter:brightness(1.12)}
+.tool:focus-visible{outline:2px solid #fff2c7;outline-offset:2px}
+.brand{border:1px solid rgba(255,225,167,.7);background:linear-gradient(145deg,rgba(53,57,44,.92),rgba(16,34,29,.9));box-shadow:0 4px 0 #3a2a1b,0 8px 22px #06171488,inset 0 1px 0 #fff3c8}
+.brand strong{color:#f4dfad;text-shadow:0 2px 2px #1a2118;letter-spacing:1px}
+.location{border:1px solid #f1d69a;background:linear-gradient(145deg,rgba(247,225,178,.96),rgba(173,128,68,.95));color:#3a2a19;font-weight:900;letter-spacing:.7px;box-shadow:0 3px 0 #624523,0 7px 18px #06171488}
+.action{border:2px solid #f7e2b0;background:linear-gradient(145deg,#fff0c6 0%,#e2bd78 52%,#a87539 100%);color:#332416;text-shadow:0 1px 0 #fff7db;box-shadow:0 4px 0 #674522,0 11px 25px #06181799,inset 0 1px 0 #fff9df}
+.menu-button{border:1px solid #f0d39a;background:linear-gradient(145deg,#e9c987,#93632f);color:#392716;box-shadow:0 3px 0 #58391f,0 6px 15px #06171488}
+.hint{border:1px solid #e8cf9c;background:rgba(19,42,34,.84);box-shadow:0 4px 15px #06171488}
+@media(max-width:390px){.tools{gap:4px;padding:5px}.tool{width:57px;height:60px;flex-basis:57px}.tool-icon{width:33px;height:33px}.tool span{font-size:8px}}
+@media(orientation:landscape) and (max-height:520px){.tools{bottom:8px}.tool{width:54px;height:52px;flex-basis:54px}.tool-icon{width:29px;height:29px}.tool span{font-size:8px}}
