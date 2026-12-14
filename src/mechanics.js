@@ -27,3 +27,13 @@ export function dailyQuestProgress(caught) {
 export function canClaimDailyQuest(daily) {
   return Boolean(daily && daily.caught >= 3 && daily.claimed !== true);
 }
+
+export function partitionFishForSale(inventory, order) {
+  const items = Array.isArray(inventory) ? inventory : [];
+  const reserved = order && order.claimed !== true
+    ? items.filter(fish => fish && fish.sold !== true && fish.location === order.location && (fish.fishId === order.fishId || fish.name === order.fishName))
+    : [];
+  const reservedSet = new Set(reserved);
+  const available = items.filter(fish => fish && fish.sold !== true && !reservedSet.has(fish));
+  return { available, reserved };
+}
