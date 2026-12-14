@@ -83,9 +83,9 @@ export class FishingScene {
     const c = this.ctx, w = this.width, h = this.height;
     const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
     const ease = castProgress * castProgress * (3 - 2 * castProgress);
-    const x = this.state === "casting"
+    const x = w * 0.2 + (this.state === "casting"
       ? w * (0.475 + (0.685 - 0.475) * ease)
-      : this.state === "reeling" ? w * 0.625 : w * 0.685 + this.floatSway;
+      : this.state === "reeling" ? w * 0.625 : w * 0.685 + this.floatSway);
     const y = this.state === "casting"
       ? h * (0.535 + (0.588 - 0.535) * ease - Math.sin(castProgress * Math.PI) * 0.12)
       : this.state === "reeling" ? h * 0.705 : h * 0.588 + this.floatDip * 0.028;
@@ -447,6 +447,7 @@ export class FishingScene {
     };
 
     c.save();
+    c.translate(w * 0.2, 0);
     c.lineCap = "round";
     c.lineJoin = "round";
 
@@ -671,9 +672,9 @@ export class FishingScene {
     const c = this.ctx;
     const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
     const castEase = castProgress * castProgress * (3 - 2 * castProgress);
-    const x = this.state === "casting"
+    const x = this.width * 0.2 + (this.state === "casting"
       ? this.width * (0.475 + (0.685 - 0.475) * castEase)
-      : this.width * 0.685 + this.floatSway;
+      : this.width * 0.685 + this.floatSway);
     const y = this.state === "casting"
       ? this.height * (0.535 + (0.588 - 0.535) * castEase - Math.sin(castProgress * Math.PI) * 0.12)
       : this.height * (0.588 + this.floatDip * 0.028);
