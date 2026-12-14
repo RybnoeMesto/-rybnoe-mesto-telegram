@@ -638,25 +638,34 @@ export class FishingScene {
       const castEase = castProgress * castProgress * (3 - 2 * castProgress);
       const fx = w * 0.685 + this.floatSway;
       const fy = h * (0.588 + this.floatDip * 0.028);
-      c.strokeStyle = "rgba(249, 244, 220, .94)";
-      c.lineWidth = 0.9;
-      c.shadowColor = "rgba(10, 25, 22, .55)";
+      const drawLinePath = () => {
+        c.beginPath();
+        c.moveTo(tip.x, tip.y);
+        if (this.state === "casting") {
+          const endX = tip.x + (fx - tip.x) * castEase;
+          const endY = tip.y + (fy - tip.y) * castEase - Math.sin(castProgress * Math.PI) * h * 0.12;
+          c.quadraticCurveTo(tip.x + (endX - tip.x) * 0.52, Math.min(tip.y, endY) - h * 0.12, endX, endY);
+        } else if (this.state === "reeling") {
+          const slack = 1 - this.lineTension;
+          c.bezierCurveTo(w * (0.53 + slack * 0.035), h * (0.55 + slack * 0.08), w * 0.60, h * 0.64, w * 0.625, h * 0.705);
+        } else {
+          const slack = 1 - this.lineTension;
+          c.bezierCurveTo(w * 0.535, h * (0.49 + slack * 0.085), w * 0.61, h * (0.55 + slack * 0.07), fx, fy);
+        }
+      };
+      // A soft dark edge keeps the fine monofilament readable against bright water.
+      c.strokeStyle = "rgba(8, 22, 20, .48)";
+      c.lineWidth = 2.1;
+      c.shadowColor = "rgba(10, 25, 22, .5)";
       c.shadowBlur = 2;
-      c.beginPath();
-      c.moveTo(tip.x, tip.y);
-      if (this.state === "casting") {
-        const endX = tip.x + (fx - tip.x) * castEase;
-        const endY = tip.y + (fy - tip.y) * castEase - Math.sin(castProgress * Math.PI) * h * 0.12;
-        c.quadraticCurveTo(tip.x + (endX - tip.x) * 0.52, Math.min(tip.y, endY) - h * 0.12, endX, endY);
-      } else if (this.state === "reeling") {
-        const slack = 1 - this.lineTension;
-        c.bezierCurveTo(w * (0.53 + slack * 0.035), h * (0.55 + slack * 0.08), w * 0.60, h * 0.64, w * 0.625, h * 0.705);
-      } else {
-        const slack = 1 - this.lineTension;
-        c.bezierCurveTo(w * 0.535, h * (0.49 + slack * 0.085), w * 0.61, h * (0.55 + slack * 0.07), fx, fy);
-      }
+      drawLinePath();
       c.stroke();
+      // Cool, narrow highlight gives the line a glass-like filament appearance.
+      c.strokeStyle = this.state === "reeling" ? "rgba(222, 244, 235, .96)" : "rgba(249, 244, 220, .88)";
+      c.lineWidth = 0.78;
       c.shadowBlur = 0;
+      drawLinePath();
+      c.stroke();
     }
     c.restore();
   }
