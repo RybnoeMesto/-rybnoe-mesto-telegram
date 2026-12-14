@@ -112,21 +112,6 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
   --glass:rgba(10,31,27,.78);
   --edge:rgba(244,222,177,.42);
 }
-body::before{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:0;
-  background:
-    radial-gradient(ellipse at 74% 30%,rgba(255,225,169,.16),transparent 34%),
-    linear-gradient(115deg,rgba(8,28,25,.12),transparent 38%,rgba(9,28,24,.08));
-  animation:lake-light-drift 18s ease-in-out infinite alternate;
-}
-@keyframes lake-light-drift{
-  from{opacity:.55;transform:translate3d(-.5%,0,0)}
-  to{opacity:1;transform:translate3d(.5%,.4%,0)}
-}
 .hud{z-index:2}
 .brand{
   position:relative;
