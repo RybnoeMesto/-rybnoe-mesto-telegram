@@ -76,6 +76,7 @@ export class FishingScene {
     this.drawWaterLight();
     this.drawAtmosphere();
     this.drawAmbientLife();
+    this.drawForegroundDetails();
     this.drawRod();
     if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390))) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
@@ -343,6 +344,51 @@ export class FishingScene {
         c.stroke();
         c.fillStyle = "#9ebcaa";
         c.beginPath(); c.arc(x, y, 1.4, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
+  }
+
+  drawForegroundDetails() {
+    const c = this.ctx, w = this.width, h = this.height;
+    c.save();
+    c.lineCap = "round";
+    // Subtle near-shore plants frame the view without covering the fishing action.
+    const plantColor = this.locationId === "amazon" ? "#183f2d"
+      : this.locationId === "mountain" ? "#526b4c"
+      : this.locationId === "ocean" ? "#557c78" : "#304b32";
+    const highlight = this.locationId === "amazon" ? "#86a85a"
+      : this.locationId === "mountain" ? "#a2b28a"
+      : this.locationId === "ocean" ? "#b7d8d3" : "#a0a36a";
+    const clusters = this.locationId === "ocean"
+      ? [{x:0.035,y:.94,n:5},{x:.94,y:.95,n:4}]
+      : [{x:.025,y:.97,n:8},{x:.13,y:.985,n:5},{x:.88,y:.985,n:5},{x:.975,y:.97,n:8}];
+    for (let k=0;k<clusters.length;k++) {
+      const cluster=clusters[k], baseX=w*cluster.x, baseY=h*cluster.y;
+      for(let i=0;i<cluster.n;i++) {
+        const side = k < clusters.length/2 ? 1 : -1;
+        const sway = Math.sin(this.time/680+i*1.7+k)*w*.003;
+        const height = h*(.035 + (i%4)*.012);
+        const x = baseX + side*(i%3)*w*.009 + sway;
+        const y = baseY - (i%3)*h*.008;
+        c.globalAlpha = .26 + (i%3)*.055;
+        c.strokeStyle = i%3===0 ? highlight : plantColor;
+        c.lineWidth = this.locationId==="ocean" ? 1.7 : 2.1+(i%2)*.7;
+        c.beginPath();
+        c.moveTo(x,y);
+        if(this.locationId==="ocean") {
+          c.quadraticCurveTo(x+side*height*.25,y-height*.5,x+side*height*.42,y-height);
+        } else {
+          c.quadraticCurveTo(x+side*height*.22+sway,y-height*.55,x+side*height*.34,y-height);
+        }
+        c.stroke();
+        if(this.locationId==="kamysh" || this.locationId==="forest" || this.locationId==="amazon") {
+          c.globalAlpha=.22;
+          c.fillStyle=highlight;
+          c.beginPath();
+          c.ellipse(x+side*height*.34,y-height,2.2,Math.max(4,height*.12),side*.3,0,Math.PI*2);
+          c.fill();
+        }
       }
     }
     c.restore();
