@@ -677,7 +677,6 @@ export class FishingScene {
 
     // Tight, local ripples make the float feel connected to the water surface.
     const surfaceY = this.height * 0.588 + 8;
-    const bitePulse = this.state === "bite" ? 1 : 0;
     c.strokeStyle = "#e8e4c9";
     c.lineWidth = this.state === "bite" ? 1.35 : 1;
     c.globalAlpha = this.state === "bite" ? 0.34 + pulse * 0.22 : 0.12 + pulse * 0.08;
