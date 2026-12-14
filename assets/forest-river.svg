@@ -5,4 +5,26 @@
 <!-- stones and moss at near banks --> <g fill="#566b50"><path d="M0 830q80-60 170 0 80-30 145 25H0ZM1920 820q-110-55-190 5-90-25-150 40h340Z"/></g><g fill="#9c9a6b"><ellipse cx="120" cy="860" rx="80" ry="25"/><ellipse cx="300" cy="900" rx="65" ry="22"/><ellipse cx="1690" cy="860" rx="85" ry="28"/><ellipse cx="1820" cy="910" rx="70" ry="24"/></g>
 <g stroke="#9eb77c" stroke-width="7" stroke-linecap="round"><path d="M45 920l-20-130m40 130 25-150m140 165-8-115m160 150 15-135m1330 120-20-150m100 170 22-145m100 150 16-115"/></g>
 <!-- flowing current and reflected sky --> <g fill="none" stroke-linecap="round"><g stroke="#d5e9d7" opacity=".34" stroke-width="5"><path d="M300 750q110-18 220 0m300-45q90-14 180 0m250 60q120-18 240 0m-950 160q150-20 300 0m300-70q140-18 280 0"/></g><g stroke="#a7d0c1" opacity=".36" stroke-width="3"><path d="M120 810q80 14 160 0m620-110q70 12 140 0m480 100q100 14 200 0M450 1000q130-18 260 0m520-90q110-14 220 0"/></g></g>
-<!-- branches framing the upper corners --> <g fill="none" stroke="#294a35" stroke-width="16" stroke-linecap="round"><path d="M0 0q130 130 185 300m-90-180q120 10 200 80m-125-30q-5 100 55 170M1920 0q-145 140-195 310m95-190q-115 5-195 85m120-30q10 100-55 170"/></g><g stroke="#5b8655" stroke-width="9" stroke-linecap="round"><path d="M70 90l110 30M90 155l120 35M1810 105l-110 35m75 25-120 40"/></g></svg>
+<!-- branches framing the upper corners --> <g fill="none" stroke="#294a35" stroke-width="16" stroke-linecap="round"><path d="M0 0q130 130 185 300m-90-180q120 10 200 80m-125-30q-5 100 55 170M1920 0q-145 140-195 310m95-190q-115 5-195 85m120-30q10 100-55 170"/></g><g stroke="#5b8655" stroke-width="9" stroke-linecap="round"><path d="M70 90l110 30M90 155l120 35M1810 105l-110 35m75 25-120 40"/></g>
+<!-- Forest depth: sun shafts, layered hanging branches, mossy stones and current highlights. -->
+<g id="forest-depth" pointer-events="none">
+ <path d="M650 0L820 0 570 620 470 620Z" fill="#f5e7bd" opacity=".075"/>
+ <path d="M980 0L1080 0 890 590 815 590Z" fill="#fff0c9" opacity=".08"/>
+ <path d="M1220 0L1300 0 1130 560 1070 560Z" fill="#f5e7bd" opacity=".055"/>
+ <g fill="none" stroke="#203e2d" stroke-width="13" stroke-linecap="round">
+  <path d="M0 0q95 100 120 245m-65-145q95 5 150 75m-95-25q-5 78 40 125"/>
+  <path d="M1920 0q-110 105-145 250m70-150q-90 5-145 78m90-25q-8 78-48 125"/>
+ </g>
+ <g fill="none" stroke="#83a365" stroke-width="5" stroke-linecap="round" opacity=".72">
+  <path d="M55 130q35 55 15 115m55-170q55 45 42 98m1610-42q-42 55-25 110m90-160q-55 50-45 110"/>
+  <path d="M70 220q40-18 62 15m-20 30q35-12 52 14m1620-52q-38-18-58 14"/>
+ </g>
+ <g fill="#7b8660" stroke="#344d3c" stroke-width="5">
+  <path d="M40 865q45-42 100-12 35 20 22 53-65 25-122-2-18-18 0-39Z"/>
+  <path d="M1755 850q48-42 105-5 34 22 15 53-66 23-120-5-17-20 0-43Z"/>
+ </g>
+ <g fill="none" stroke="#d5e8d5" stroke-width="4" stroke-linecap="round" opacity=".42">
+  <path d="M700 735q95-18 190 0m310-45q80-14 160 0M520 920q110-18 220 0m600-70q100-15 200 0"/>
+ </g>
+</g>
+</svg>
