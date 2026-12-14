@@ -469,3 +469,10 @@ body::before{
  .gear-art{width:68px!important;height:68px!important}
  .gear-catalog-item{min-height:138px}
 }
+
+
+/* Illustrated in-game artwork replaces emoji placeholders in primary panels. */
+.tile .art{min-height:54px;display:flex;align-items:center;justify-content:center}
+.menu-art-image{display:block;width:52px;height:52px;overflow:visible;filter:drop-shadow(0 5px 4px rgba(0,0,0,.32))}
+.shop-item .gear-photo{width:min(100%,156px);height:104px;object-fit:contain;filter:drop-shadow(0 7px 6px rgba(0,0,0,.3))}
+.gear-catalog-item .gear-photo{width:72px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.28))}
