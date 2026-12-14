@@ -40,9 +40,15 @@ export function partitionFishForSale(inventory, order) {
 
 export function sortFishInventory(inventory, mode = "newest") {
   const items = Array.isArray(inventory) ? inventory.filter(Boolean) : [];
+  const timestamp = value => {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
   return [...items].sort((a, b) => {
-    if (mode === "heaviest") return (Number(b.weight) || 0) - (Number(a.weight) || 0) || (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0);
-    if (mode === "valuable") return (Number(b.reward) || 0) - (Number(a.reward) || 0) || (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0);
-    return (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0);
+    const newest = timestamp(b.at) - timestamp(a.at);
+    if (mode === "heaviest") return (Number(b.weight) || 0) - (Number(a.weight) || 0) || newest;
+    if (mode === "valuable") return (Number(b.reward) || 0) - (Number(a.reward) || 0) || newest;
+    return newest;
   });
 }
