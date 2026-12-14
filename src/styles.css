@@ -359,3 +359,9 @@ body::before{
 .hint{border:1px solid #e8cf9c;background:rgba(19,42,34,.84);box-shadow:0 4px 15px #06171488}
 @media(max-width:390px){.tools{gap:4px;padding:5px}.tool{width:57px;height:60px;flex-basis:57px}.tool-icon{width:33px;height:33px}.tool span{font-size:8px}}
 @media(orientation:landscape) and (max-height:520px){.tools{bottom:8px}.tool{width:54px;height:52px;flex-basis:54px}.tool-icon{width:29px;height:29px}.tool span{font-size:8px}}
+
+/* Illustrated tackle cards */
+.gear-art{display:grid;place-items:center;min-height:100px;border:1px solid #e9cf9a66;border-radius:13px;background:radial-gradient(ellipse at 50% 42%,#e8d3a455 0%,#a88a5530 45%,transparent 75%),linear-gradient(145deg,#203d35,#122b26);overflow:hidden}
+.gear-illustration{width:min(100%,190px);height:88px;overflow:visible;filter:drop-shadow(0 5px 3px #080e0d99)}
+.shop-item .gear-art{margin-bottom:9px}
+.shop-item .gear-art:after{content:"";position:absolute}
