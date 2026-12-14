@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -71,9 +71,9 @@ test("equipped rod must be owned and catch history is capped", () => {
 
 test("market order is persisted and safely normalized", () => {
   const save = normalizeSaveData({ marketOrder: { date: "2026-12-13", fishId: "leshch", claimed: true } });
-  assert.deepEqual(save.marketOrder, { date: "2026-12-13", fishId: "leshch", claimed: true });
+  assert.deepEqual(save.marketOrder, { date: "2026-12-13", fishId: "leshch", location: "kamysh", claimed: true });
   const invalid = normalizeSaveData({ marketOrder: { date: "today", fishId: 42, claimed: "yes" } });
-  assert.deepEqual(invalid.marketOrder, { date: "", fishId: "karas", claimed: false });
+  assert.deepEqual(invalid.marketOrder, { date: "", fishId: "karas", location: "kamysh", claimed: false });
 });
 
 test("location progress is persisted and invalid selections fall back safely", () => {
@@ -89,4 +89,12 @@ test("catch history keeps its fish species and original location", () => {
  assert.equal(save.inventory[0].fishId,"marlin");
  assert.equal(save.inventory[0].location,"ocean");
  assert.equal(save.inventory[0].sold,false);
+});
+
+
+test("market order preserves the location where it was generated", () => {
+ const save = normalizeSaveData({ marketOrder: { date: "2026-12-14", fishId: "marlin", location: "ocean", claimed: false } });
+ assert.deepEqual(save.marketOrder, { date: "2026-12-14", fishId: "marlin", location: "ocean", claimed: false });
+ const invalid = normalizeSaveData({ marketOrder: { date: "2026-12-14", fishId: "marlin", location: "moon" } });
+ assert.equal(invalid.marketOrder.location, "kamysh");
 });
