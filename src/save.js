@@ -7,6 +7,8 @@ export function createDefaultSave() {
     inventory: [],
     stats: { casts: 0, bestWeight: 0 },
     daily: { date: "", caught: 0, claimed: false },
+    location: ["kamysh","forest","mountain","amazon","ocean"].includes(value.location) && (value.location === "kamysh" || (Array.isArray(value.ownedLocations) && value.ownedLocations.includes(value.location))) ? value.location : "kamysh",
+    ownedLocations: Array.isArray(value.ownedLocations) ? [...new Set(["kamysh", ...value.ownedLocations.filter(id => ["forest","mountain","amazon","ocean"].includes(id))])] : ["kamysh"],
     marketOrder: { date: "", fishId: "karas", claimed: false },
     equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 },
     location: "kamysh", ownedLocations: ["kamysh"]
