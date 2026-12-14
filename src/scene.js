@@ -265,6 +265,28 @@ export class FishingScene {
       }
       c.fillStyle = "rgba(28,48,51,.09)"; c.fillRect(0, 0, w, h);
     }
+
+    // Location-specific cinematic depth: soft horizon haze and moving sunbeams.
+    const light = this.locationId === "ocean" ? "#b8e7ef"
+      : this.locationId === "mountain" ? "#e5f0ed"
+      : this.locationId === "amazon" ? "#d7edaa"
+      : this.locationId === "forest" ? "#d8e9c8" : "#f4e4b9";
+    const horizon = c.createLinearGradient(0, h * .36, 0, h * .68);
+    horizon.addColorStop(0, "rgba(255,255,255,0)");
+    horizon.addColorStop(.48, light + "18");
+    horizon.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = horizon;
+    c.fillRect(0, h * .34, w, h * .36);
+
+    if (this.weather === "clear") {
+      const beamX = w * (this.locationId === "ocean" ? .77 : this.locationId === "mountain" ? .69 : .82);
+      const beam = c.createRadialGradient(beamX, h * .23, 2, beamX, h * .23, w * .62);
+      beam.addColorStop(0, light + "20");
+      beam.addColorStop(.42, light + "0b");
+      beam.addColorStop(1, light + "00");
+      c.fillStyle = beam;
+      c.fillRect(0, 0, w, h * .72);
+    }
     c.restore();
   }
 
