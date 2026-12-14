@@ -40,7 +40,11 @@ export class FishingScene {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  setLocation(locationId) {\n    this.locationId = ["kamysh","forest","mountain","amazon","ocean"].includes(locationId) ? locationId : "kamysh";\n  }\n\n  setRod(rodId) {
+  setLocation(locationId) {
+    this.locationId = ["kamysh","forest","mountain","amazon","ocean"].includes(locationId) ? locationId : "kamysh";
+  }
+
+  setRod(rodId) {
     this.rodId = ["starter", "carbon", "master", "spinning", "sea"].includes(rodId) ? rodId : "starter";
     this.floatVisible = ["starter", "carbon", "master"].includes(this.rodId) && ["waiting", "bite"].includes(this.state);
   }
