@@ -49,8 +49,8 @@ export function normalizeSaveData(value) {
       claimed: value.marketOrder?.claimed === true
     },
     equipment: {
-      rod: value.equipment?.rod === "starter" || (["carbon", "master"].includes(value.equipment?.rod) && Array.isArray(value.equipment?.ownedRods) && value.equipment.ownedRods.includes(value.equipment.rod)) ? value.equipment.rod : "starter",
-      ownedRods: Array.isArray(value.equipment?.ownedRods) ? [...new Set(["starter", ...value.equipment.ownedRods.filter(id => ["carbon", "master"].includes(id))])] : ["starter"],
+      rod: ["starter", "carbon", "master", "spinning", "sea"].includes(value.equipment?.rod) && (value.equipment?.rod === "starter" || (Array.isArray(value.equipment?.ownedRods) && value.equipment.ownedRods.includes(value.equipment.rod))) ? value.equipment.rod : "starter",
+      ownedRods: Array.isArray(value.equipment?.ownedRods) ? [...new Set(["starter", ...value.equipment.ownedRods.filter(id => ["carbon", "master", "spinning", "sea"].includes(id))])] : ["starter"],
       bait: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.bait))))
     }
   };
