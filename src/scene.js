@@ -13,6 +13,8 @@ export class FishingScene {
     this.height = 0;
     this.dpr = 1;
     this.time = 0;
+    const weatherDate = new Date();
+    this.weather = ["clear", "cloudy", "rain"][(weatherDate.getDate() + weatherDate.getMonth()) % 3];
     this.state = "idle";
     this.castStarted = 0;
     this.bend = 0;
@@ -60,6 +62,7 @@ export class FishingScene {
     const c = this.ctx;
     c.clearRect(0, 0, this.width, this.height);
     this.drawWaterLight();
+    this.drawAtmosphere();
     this.drawRod();
     if (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390)) this.drawFloat();
   }
@@ -78,6 +81,36 @@ export class FishingScene {
       c.moveTo(x, y);
       c.quadraticCurveTo(x + length * 0.45, y - 1.8, x + length, y);
       c.stroke();
+    }
+    c.restore();
+  }
+
+
+  drawAtmosphere() {
+    const c = this.ctx, w = this.width, h = this.height;
+    const now = new Date();
+    const hour = now.getHours() + now.getMinutes() / 60;
+    let tint = "rgba(0,0,0,0)";
+    if (hour < 6 || hour >= 21) tint = "rgba(12,20,48,.48)";
+    else if (hour < 8) tint = "rgba(226,150,91,.19)";
+    else if (hour >= 18) tint = "rgba(217,127,73,.18)";
+    else if (hour >= 14) tint = "rgba(255,224,168,.045)";
+    c.save();
+    if (tint !== "rgba(0,0,0,0)") { c.fillStyle = tint; c.fillRect(0, 0, w, h); }
+    if (this.weather === "cloudy") {
+      const shade = c.createLinearGradient(0, 0, 0, h * .62);
+      shade.addColorStop(0, "rgba(44,59,65,.25)");
+      shade.addColorStop(1, "rgba(44,59,65,0)");
+      c.fillStyle = shade; c.fillRect(0, 0, w, h * .62);
+    }
+    if (this.weather === "rain") {
+      c.strokeStyle = "rgba(218,231,226,.28)"; c.lineWidth = 1;
+      for (let i = 0; i < 42; i++) {
+        const x = (i * 83 + this.time * .19) % (w + 40) - 20;
+        const y = (i * 137 + this.time * .62) % (h * .72);
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - 5, y + 13); c.stroke();
+      }
+      c.fillStyle = "rgba(28,48,51,.09)"; c.fillRect(0, 0, w, h);
     }
     c.restore();
   }
