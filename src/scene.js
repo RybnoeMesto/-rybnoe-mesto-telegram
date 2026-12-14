@@ -438,7 +438,10 @@ export class FishingScene {
     const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
     const castKick = this.state === "casting" ? Math.sin(castProgress * Math.PI) : 0;
     const biteTwitch = this.state === "bite" ? Math.sin(this.time / 118) * 0.008 : 0;
-    const tip = { x: w * (0.475 + castKick * 0.035 + biteTwitch), y: h * (0.535 + this.bend * 0.105 - castKick * 0.045 + Math.abs(biteTwitch) * 0.5) };
+    const tip = {
+      x: w * (0.475 + castKick * 0.035 + biteTwitch),
+      y: h * (0.535 + this.bend * 0.105 - castKick * 0.045 + Math.abs(biteTwitch) * 0.5)
+    };
     const curve = {
       x0: grip.x, y0: grip.y,
       x1: w * (0.245 + castKick * 0.012), y1: h * (0.765 - castKick * 0.012 + this.bend * 0.018),
@@ -451,216 +454,258 @@ export class FishingScene {
     c.lineCap = "round";
     c.lineJoin = "round";
 
-    // Distinct finishes for each owned rod; the bend and line geometry stay shared.
-    const rodFinish = this.rodId === "carbon"
-      ? { grip: ["#182321", "#64736d", "#263a35"], blank: ["#101b1b", "#49645d", "#b7d2c7"], accent: "#a9c9bd" }
-      : this.rodId === "master"
-        ? { grip: ["#29251b", "#a98a4c", "#554126"], blank: ["#172c26", "#567b5e", "#e0c27a"], accent: "#e7cf8d" }
-        : this.rodId === "spinning"
-          ? { grip: ["#17211f", "#344b45", "#101b19"], blank: ["#111c20", "#287c83", "#a9e0dc"], accent: "#b5efeb" }
-          : this.rodId === "sea"
-            ? { grip: ["#17202b", "#536477", "#202d3d"], blank: ["#172536", "#416b91", "#d0e4f2"], accent: "#d9ecf7" }
-            : { grip: ["#493a2b", "#c19a68", "#6f5338"], blank: ["#382f25", "#8d7049", "#f0dfb5"], accent: "#f0dfb5" };
+    const isSea = this.rodId === "sea";
+    const isSpinning = this.rodId === "spinning";
+    const isPremium = this.rodId === "master";
+    const finish = isSea
+      ? { dark: "#101d2a", mid: "#31516c", shine: "#d5e8f3", grip: "#253443", gripLight: "#718493", metal: "#b9d0df" }
+      : isSpinning
+        ? { dark: "#0c2021", mid: "#17616a", shine: "#c2f0e9", grip: "#182a29", gripLight: "#526b66", metal: "#c3ded8" }
+        : isPremium
+          ? { dark: "#17251c", mid: "#456a48", shine: "#e5d09a", grip: "#463521", gripLight: "#c49a62", metal: "#d8bd83" }
+          : this.rodId === "carbon"
+            ? { dark: "#101b1b", mid: "#354f49", shine: "#c3d9cf", grip: "#172522", gripLight: "#6c8076", metal: "#b7c9bd" }
+            : { dark: "#29251f", mid: "#80613e", shine: "#f0d8aa", grip: "#6a4b31", gripLight: "#d0a879", metal: "#d8bd8c" };
 
-    // Individual finish and detailing for the selected rod.
-    c.shadowColor = "rgba(3, 15, 13, .55)";
-    c.shadowBlur = 7;
-    c.strokeStyle = "rgba(10, 23, 18, .72)";
-    c.lineWidth = Math.max(5, w * 0.008);
+    // Natural shadow under the rod gives it a solid, three-dimensional profile.
+    c.strokeStyle = "rgba(5,12,10,.58)";
+    c.lineWidth = Math.max(8, w * 0.014);
     c.beginPath();
     c.moveTo(sx, sy);
     c.lineTo(grip.x, grip.y);
     c.stroke();
-    c.shadowBlur = 0;
 
-    const cork = c.createLinearGradient(sx, sy, grip.x, grip.y);
-    cork.addColorStop(0, rodFinish.grip[0]);
-    cork.addColorStop(0.45, rodFinish.grip[1]);
-    cork.addColorStop(1, rodFinish.grip[2]);
-    c.strokeStyle = cork;
-    c.lineWidth = Math.max(4, w * 0.006);
+    // Ergonomic cork/EVA handle: a shaped grip, not a plain coloured line.
+    const gripAngle = Math.atan2(grip.y - sy, grip.x - sx);
+    c.save();
+    c.translate((sx + grip.x) / 2, (sy + grip.y) / 2);
+    c.rotate(gripAngle);
+    const gripLength = Math.hypot(grip.x - sx, grip.y - sy);
+    const gripWidth = Math.max(7, w * (isSea ? 0.018 : 0.014));
+    const gripGradient = c.createLinearGradient(0, -gripWidth, 0, gripWidth);
+    gripGradient.addColorStop(0, finish.gripLight);
+    gripGradient.addColorStop(.35, finish.grip);
+    gripGradient.addColorStop(.72, "#171b17");
+    gripGradient.addColorStop(1, "rgba(5,10,9,.9)");
+    c.fillStyle = gripGradient;
     c.beginPath();
-    c.moveTo(sx + w * 0.006, sy - h * 0.018);
-    c.lineTo(grip.x - w * 0.002, grip.y + h * 0.012);
-    c.stroke();
-
-    // Reel foot and a reel body sized for the selected fishing style.
-    const reelX = w * 0.188, reelY = h * 0.842;
-    const seaReel = this.rodId === "sea";
-    const spinningReel = this.rodId === "spinning";
-    const reelScale = seaReel ? 1.42 : spinningReel ? 1.12 : 1;
-    const reelCenterX = reelX + 17, reelCenterY = reelY + 14;
-    const handleAngle = this.state === "reeling" ? this.time / (seaReel ? 145 : 105) : this.state === "casting" ? this.time / 260 : 0;
-    c.strokeStyle = seaReel ? "#b9d2e4" : "#d0b17b";
-    c.lineWidth = seaReel ? 3.1 : 2.4;
-    c.beginPath();
-    c.moveTo(reelX - 3, reelY - 8);
-    c.lineTo(reelX + (seaReel ? 16 : 12), reelY + 9);
-    c.stroke();
-    c.fillStyle = seaReel ? "#172b3c" : "#172b27";
-    c.strokeStyle = seaReel ? "#c3d9e9" : "#b99a69";
-    c.lineWidth = 2;
-    c.beginPath();
-    c.ellipse(reelCenterX, reelCenterY, w * 0.019 * reelScale, h * 0.014 * reelScale, -0.22, 0, Math.PI * 2);
+    c.roundRect(-gripLength * .52, -gripWidth / 2, gripLength * 1.04, gripWidth, gripWidth / 2);
     c.fill();
-    c.stroke();
-    c.fillStyle = seaReel ? "#7197b7" : "#a77c4d";
-    c.beginPath();
-    c.ellipse(reelCenterX, reelCenterY, w * 0.011 * reelScale, h * 0.008 * reelScale, -0.22, 0, Math.PI * 2);
-    c.fill();
-    // Layered spool lip, fine line grooves and a polished central cap.
-    c.strokeStyle = seaReel ? "rgba(220,239,250,.88)" : "rgba(239,218,174,.88)";
-    c.lineWidth = 0.8;
-    for (let groove = 0; groove < 3; groove++) {
+    c.strokeStyle = "rgba(238,222,190,.45)";
+    c.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const x = -gripLength * .43 + i * gripLength * .115;
       c.beginPath();
-      c.ellipse(reelCenterX, reelCenterY, w * (0.012 + groove * 0.0018) * reelScale, h * (0.0085 + groove * 0.0012) * reelScale, -0.22, 0, Math.PI * 2);
+      c.moveTo(x, -gripWidth * .37);
+      c.lineTo(x + 1.3, gripWidth * .37);
       c.stroke();
     }
-    c.fillStyle = seaReel ? "#d6e8f2" : "#ead3a5";
+    c.restore();
+
+    // Rear cap and the two machined collars of the reel seat.
+    c.strokeStyle = finish.metal;
+    c.lineWidth = 2.3;
     c.beginPath();
-    c.arc(reelCenterX, reelCenterY, 2.1 * reelScale, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = seaReel ? "#d9eaf4" : "#e0c48f";
-    c.lineWidth = seaReel ? 2 : 1.6;
-    c.beginPath();
-    c.moveTo(reelCenterX, reelCenterY);
-    c.lineTo(reelCenterX + Math.cos(handleAngle) * 13 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale);
+    c.moveTo(sx - 3, sy + 2);
+    c.lineTo(sx + 4, sy - 5);
     c.stroke();
-    const knobX = reelCenterX + Math.cos(handleAngle) * 13 * reelScale;
-    const knobY = reelCenterY + Math.sin(handleAngle) * 11 * reelScale;
-    c.fillStyle = seaReel ? "#d9eaf4" : "#d0b17b";
+    c.strokeStyle = "rgba(245,235,210,.75)";
+    c.lineWidth = 1.2;
     c.beginPath();
-    c.arc(knobX, knobY, 2.8 * reelScale, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = "rgba(255,255,255,.48)";
-    c.lineWidth = 0.75;
-    c.beginPath();
-    c.arc(knobX - 0.45, knobY - 0.45, 1.5 * reelScale, Math.PI * 1.05, Math.PI * 1.8);
+    c.moveTo(grip.x - 3, grip.y - 7);
+    c.lineTo(grip.x + 3, grip.y + 7);
     c.stroke();
 
-    // Tapered carbon blank with a narrow specular edge.
-    const blank = c.createLinearGradient(grip.x, grip.y, tip.x, tip.y);
-    blank.addColorStop(0, rodFinish.blank[0]);
-    blank.addColorStop(0.22, rodFinish.blank[1]);
-    blank.addColorStop(0.58, rodFinish.blank[1]);
-    blank.addColorStop(1, rodFinish.blank[2]);
-    c.strokeStyle = blank;
-    c.lineWidth = Math.max(2.1, w * (this.rodId === "sea" ? 0.0045 : this.rodId === "spinning" ? 0.0028 : 0.0032));
+    // Reel stem, foot, body and spool are drawn as separate physical parts.
+    const reelX = w * 0.188, reelY = h * 0.842;
+    const reelScale = isSea ? 1.48 : isSpinning ? 1.18 : 1.08;
+    const reelCenterX = reelX + 18 * reelScale;
+    const reelCenterY = reelY + 13 * reelScale;
+    const handleAngle = this.state === "reeling"
+      ? this.time / (isSea ? 145 : 105)
+      : this.state === "casting" ? this.time / 260 : -0.45;
+
+    c.strokeStyle = "rgba(5,12,13,.75)";
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(reelX - 2, reelY - 8);
+    c.quadraticCurveTo(reelX + 7, reelY - 1, reelCenterX - 2, reelCenterY - 1);
+    c.stroke();
+
+    const body = c.createLinearGradient(reelX, reelY - 9, reelCenterX + 9, reelCenterY + 12);
+    body.addColorStop(0, finish.metal);
+    body.addColorStop(.28, finish.mid);
+    body.addColorStop(.72, "#172522");
+    body.addColorStop(1, "#080f10");
+    c.fillStyle = body;
+    c.strokeStyle = "rgba(220,231,216,.8)";
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(reelX - 5, reelY - 8);
+    c.quadraticCurveTo(reelX + 4, reelY - 15, reelX + 13, reelY - 5);
+    c.lineTo(reelCenterX + 7, reelCenterY + 5);
+    c.quadraticCurveTo(reelCenterX + 5, reelCenterY + 14, reelCenterX - 5, reelCenterY + 12);
+    c.lineTo(reelX - 7, reelY + 2);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Spool axis and the bright, ridged spool lip.
+    c.fillStyle = "#10191a";
+    c.strokeStyle = finish.metal;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.ellipse(reelCenterX, reelCenterY, 10.5 * reelScale, 7.2 * reelScale, -.32, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    const spool = c.createLinearGradient(reelCenterX - 8, reelCenterY - 8, reelCenterX + 8, reelCenterY + 8);
+    spool.addColorStop(0, "#dce6dc");
+    spool.addColorStop(.2, finish.mid);
+    spool.addColorStop(.55, "#263b39");
+    spool.addColorStop(1, "#0b1213");
+    c.fillStyle = spool;
+    c.strokeStyle = "rgba(241,246,231,.88)";
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.ellipse(reelCenterX, reelCenterY, 7.6 * reelScale, 5.2 * reelScale, -.32, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.strokeStyle = "rgba(235,239,222,.55)";
+    c.lineWidth = .65;
+    for (let i = -2; i <= 2; i++) {
+      c.beginPath();
+      c.ellipse(reelCenterX + i * 1.6, reelCenterY, 7.2 * reelScale, 4.8 * reelScale, -.32, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.fillStyle = finish.metal;
+    c.beginPath();
+    c.arc(reelCenterX, reelCenterY, 2.6 * reelScale, 0, Math.PI * 2);
+    c.fill();
+
+    // Rotor arm, crank and rubber handle; the crank turns during retrieval.
+    c.strokeStyle = finish.metal;
+    c.lineWidth = 2.1;
+    c.beginPath();
+    c.moveTo(reelCenterX, reelCenterY);
+    c.lineTo(reelCenterX + Math.cos(handleAngle) * 14 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale);
+    c.stroke();
+    const knobX = reelCenterX + Math.cos(handleAngle) * 14 * reelScale;
+    const knobY = reelCenterY + Math.sin(handleAngle) * 11 * reelScale;
+    c.fillStyle = "#111b1c";
+    c.beginPath();
+    c.ellipse(knobX, knobY, 3.2 * reelScale, 4.2 * reelScale, handleAngle, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = finish.metal;
+    c.lineWidth = .9;
+    c.stroke();
+
+    // Tapered rod blank, layered to read as glossy graphite/fibreglass.
+    const blankWidth = Math.max(3.1, w * (isSea ? .0062 : .0048));
+    c.strokeStyle = "rgba(3,10,10,.72)";
+    c.lineWidth = blankWidth + 3;
     c.beginPath();
     c.moveTo(curve.x0, curve.y0);
     c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
     c.stroke();
 
-    c.strokeStyle = rodFinish.accent;
-    c.lineWidth = Math.max(0.7, w * 0.0009);
+    const blank = c.createLinearGradient(grip.x, grip.y, tip.x, tip.y);
+    blank.addColorStop(0, finish.dark);
+    blank.addColorStop(.24, finish.mid);
+    blank.addColorStop(.62, finish.dark);
+    blank.addColorStop(.88, finish.mid);
+    blank.addColorStop(1, finish.shine);
+    c.strokeStyle = blank;
+    c.lineWidth = blankWidth;
     c.beginPath();
-    c.moveTo(curve.x0, curve.y0 - 1.5);
-    c.bezierCurveTo(curve.x1, curve.y1 - 1.5, curve.x2, curve.y2 - 1.2, curve.x3, curve.y3 - 0.6);
+    c.moveTo(curve.x0, curve.y0);
+    c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
     c.stroke();
 
-    // Line guides: the heavy sea blank has larger reinforced rings.
-    const guideTs = this.rodId === "sea" ? [0.29, 0.48, 0.65, 0.79, 0.9, 0.975] : [0.34, 0.57, 0.77, 0.91, 0.985];
+    // Fine reflected stripe along the upper edge of the curved blank.
+    c.strokeStyle = "rgba(255,255,255,.62)";
+    c.lineWidth = Math.max(.8, w * .00135);
+    c.beginPath();
+    c.moveTo(curve.x0 + 1.1, curve.y0 - 1.2);
+    c.bezierCurveTo(curve.x1 + 1.1, curve.y1 - 1.2, curve.x2 + .8, curve.y2 - .8, curve.x3 + .3, curve.y3 - .35);
+    c.stroke();
+    c.strokeStyle = "rgba(0,0,0,.42)";
+    c.lineWidth = .8;
+    c.beginPath();
+    c.moveTo(curve.x0 - 1.2, curve.y0 + 1.5);
+    c.bezierCurveTo(curve.x1 - 1.2, curve.y1 + 1.5, curve.x2 - .8, curve.y2 + .8, curve.x3 - .4, curve.y3 + .4);
+    c.stroke();
+
+    // Properly oriented metal line guides with tiny double-foot bindings.
+    const guideTs = isSea ? [.27,.43,.58,.71,.82,.91,.975] : [.3,.48,.64,.78,.89,.975];
     for (const t of guideTs) {
       const p = this.rodPoint(t, curve);
-      const r = (2.3 - t * 1.15) * (this.rodId === "sea" ? 1.28 : this.rodId === "spinning" ? 0.92 : 1);
-      c.strokeStyle = this.rodId === "sea" ? "rgba(205, 225, 239, .96)" : "rgba(224, 210, 174, .88)";
-      c.lineWidth = this.rodId === "sea" ? 1.35 : 1;
+      const before = this.rodPoint(Math.max(0, t - .012), curve);
+      const after = this.rodPoint(Math.min(1, t + .012), curve);
+      const angle = Math.atan2(after.y - before.y, after.x - before.x) + Math.PI / 2;
+      const radius = (isSea ? 4.1 : 3.2) * (1 - t * .48);
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(angle);
+      c.strokeStyle = "rgba(7,15,15,.85)";
+      c.lineWidth = 2.2;
       c.beginPath();
-      c.ellipse(p.x, p.y, r, r * 1.45, -0.24, 0, Math.PI * 2);
+      c.ellipse(0, 0, radius, radius * .62, 0, 0, Math.PI * 2);
       c.stroke();
+      c.strokeStyle = finish.metal;
+      c.lineWidth = 1.25;
+      c.beginPath();
+      c.ellipse(0, 0, radius, radius * .62, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.strokeStyle = "rgba(247,239,211,.8)";
+      c.lineWidth = .7;
+      c.beginPath();
+      c.moveTo(-radius * .72, -radius * .4);
+      c.lineTo(-radius * .72, radius * .4);
+      c.moveTo(radius * .72, -radius * .4);
+      c.lineTo(radius * .72, radius * .4);
+      c.stroke();
+      c.restore();
     }
 
-    // Fine decorative wraps and reinforced guide feet make the blank read as real tackle.
-    for (const t of guideTs) {
+    // Reel-seat locking rings and a short decorative winding above the grip.
+    c.strokeStyle = finish.metal;
+    c.lineWidth = 2;
+    for (const t of [.18,.24]) {
       const p = this.rodPoint(t, curve);
-      c.strokeStyle = this.rodId === "sea" ? "rgba(205,225,239,.82)" : "rgba(225,194,132,.82)";
-      c.lineWidth = this.rodId === "sea" ? 1.8 : 1.25;
       c.beginPath();
-      c.moveTo(p.x - 2.8, p.y + 2.4);
-      c.lineTo(p.x + 2.8, p.y - 2.4);
-      c.stroke();
-      c.strokeStyle = "rgba(12,23,20,.72)";
-      c.lineWidth = 0.7;
-      c.beginPath();
-      c.moveTo(p.x - 2, p.y + 3.2);
-      c.lineTo(p.x + 2, p.y - 1.4);
+      c.arc(p.x, p.y, 3.2, -.8, .8);
       c.stroke();
     }
 
-    // A subtle maker's stripe and fine carbon highlights follow the bending blank.
-    c.strokeStyle = "rgba(255,255,255,.22)";
-    c.lineWidth = Math.max(0.55, w * 0.00055);
-    c.beginPath();
-    c.moveTo(curve.x0 + 2, curve.y0 - 3);
-    c.bezierCurveTo(curve.x1 + 2, curve.y1 - 3, curve.x2 + 2, curve.y2 - 2, curve.x3 + 1, curve.y3 - 1);
-    c.stroke();
-
-    // Cork/EVA grip texture and reel seat collars.
-    c.strokeStyle = "rgba(245,224,183,.34)";
-    c.lineWidth = 0.8;
-    for (let i = 1; i <= 5; i++) {
-      const t = i / 6;
-      const x = sx + (grip.x - sx) * t;
-      const y = sy + (grip.y - sy) * t;
-      c.beginPath();
-      c.moveTo(x - 2.2, y - 3.4);
-      c.lineTo(x + 2.2, y + 3.4);
-      c.stroke();
-    }
-    c.strokeStyle = this.rodId === "sea" ? "#c5d9e8" : "#d8bd87";
-    c.lineWidth = 1.7;
-    c.beginPath();
-    c.moveTo(reelX - 2, reelY - 7);
-    c.lineTo(reelX + 14, reelY + 8);
-    c.stroke();
-
-    // Spool lip and perforated rotor detail catch the light as the handle turns.
-    c.strokeStyle = seaReel ? "rgba(220,237,248,.9)" : "rgba(225,205,165,.9)";
-    c.lineWidth = 1;
-    c.beginPath();
-    c.ellipse(reelCenterX, reelCenterY, w * 0.014 * reelScale, h * 0.010 * reelScale, -0.22, 0, Math.PI * 2);
-    c.stroke();
-    c.strokeStyle = seaReel ? "rgba(165,197,219,.8)" : "rgba(193,158,105,.8)";
-    c.lineWidth = 0.8;
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3 + handleAngle * 0.12;
-      c.beginPath();
-      c.moveTo(reelCenterX + Math.cos(a) * 3, reelCenterY + Math.sin(a) * 2.5);
-      c.lineTo(reelCenterX + Math.cos(a) * 7, reelCenterY + Math.sin(a) * 5.5);
-      c.stroke();
-    }
-
-    // The line always starts at the very tip; it slackens gently while waiting.
+    // The line starts exactly at the tip and changes slack with the fishing state.
     if (this.lineVisible || this.state === "casting") {
       const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
       const castEase = castProgress * castProgress * (3 - 2 * castProgress);
-      const fx = w * 0.685 + this.floatSway;
-      const fy = h * (0.588 + this.floatDip * 0.028);
+      const fx = w * .685 + this.floatSway;
+      const fy = h * (.588 + this.floatDip * .028);
       const drawLinePath = () => {
         c.beginPath();
         c.moveTo(tip.x, tip.y);
         if (this.state === "casting") {
           const endX = tip.x + (fx - tip.x) * castEase;
-          const endY = tip.y + (fy - tip.y) * castEase - Math.sin(castProgress * Math.PI) * h * 0.12;
-          c.quadraticCurveTo(tip.x + (endX - tip.x) * 0.52, Math.min(tip.y, endY) - h * 0.12, endX, endY);
+          const endY = tip.y + (fy - tip.y) * castEase - Math.sin(castProgress * Math.PI) * h * .12;
+          c.quadraticCurveTo(tip.x + (endX - tip.x) * .52, Math.min(tip.y, endY) - h * .12, endX, endY);
         } else if (this.state === "reeling") {
           const slack = 1 - this.lineTension;
-          c.bezierCurveTo(w * (0.53 + slack * 0.035), h * (0.55 + slack * 0.08), w * 0.60, h * 0.64, w * 0.625, h * 0.705);
+          c.bezierCurveTo(w * (.53 + slack * .035), h * (.55 + slack * .08), w * .60, h * .64, w * .625, h * .705);
         } else {
           const slack = 1 - this.lineTension;
-          c.bezierCurveTo(w * 0.535, h * (0.49 + slack * 0.085), w * 0.61, h * (0.55 + slack * 0.07), fx, fy);
+          c.bezierCurveTo(w * .535, h * (.49 + slack * .085), w * .61, h * (.55 + slack * .07), fx, fy);
         }
       };
-      // A soft dark edge keeps the fine monofilament readable against bright water.
-      c.strokeStyle = "rgba(8, 22, 20, .48)";
-      c.lineWidth = 2.1;
-      c.shadowColor = "rgba(10, 25, 22, .5)";
+      c.strokeStyle = "rgba(4,13,14,.72)";
+      c.lineWidth = 2;
+      c.shadowColor = "rgba(0,0,0,.45)";
       c.shadowBlur = 2;
       drawLinePath();
       c.stroke();
-      // Cool, narrow highlight gives the line a glass-like filament appearance.
-      c.strokeStyle = this.state === "reeling" ? "rgba(222, 244, 235, .96)" : "rgba(249, 244, 220, .88)";
-      c.lineWidth = 0.78;
+      c.strokeStyle = "rgba(226,244,238,.96)";
+      c.lineWidth = .72;
       c.shadowBlur = 0;
       drawLinePath();
       c.stroke();
