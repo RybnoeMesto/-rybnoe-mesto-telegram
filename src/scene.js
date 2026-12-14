@@ -453,6 +453,66 @@ export class FishingScene {
       c.stroke();
     }
 
+    // Fine decorative wraps and reinforced guide feet make the blank read as real tackle.
+    for (const t of guideTs) {
+      const p = this.rodPoint(t, curve);
+      c.strokeStyle = this.rodId === "sea" ? "rgba(205,225,239,.82)" : "rgba(225,194,132,.82)";
+      c.lineWidth = this.rodId === "sea" ? 1.8 : 1.25;
+      c.beginPath();
+      c.moveTo(p.x - 2.8, p.y + 2.4);
+      c.lineTo(p.x + 2.8, p.y - 2.4);
+      c.stroke();
+      c.strokeStyle = "rgba(12,23,20,.72)";
+      c.lineWidth = 0.7;
+      c.beginPath();
+      c.moveTo(p.x - 2, p.y + 3.2);
+      c.lineTo(p.x + 2, p.y - 1.4);
+      c.stroke();
+    }
+
+    // A subtle maker's stripe and fine carbon highlights follow the bending blank.
+    c.strokeStyle = "rgba(255,255,255,.22)";
+    c.lineWidth = Math.max(0.55, w * 0.00055);
+    c.beginPath();
+    c.moveTo(curve.x0 + 2, curve.y0 - 3);
+    c.bezierCurveTo(curve.x1 + 2, curve.y1 - 3, curve.x2 + 2, curve.y2 - 2, curve.x3 + 1, curve.y3 - 1);
+    c.stroke();
+
+    // Cork/EVA grip texture and reel seat collars.
+    c.strokeStyle = "rgba(245,224,183,.34)";
+    c.lineWidth = 0.8;
+    for (let i = 1; i <= 5; i++) {
+      const t = i / 6;
+      const x = sx + (grip.x - sx) * t;
+      const y = sy + (grip.y - sy) * t;
+      c.beginPath();
+      c.moveTo(x - 2.2, y - 3.4);
+      c.lineTo(x + 2.2, y + 3.4);
+      c.stroke();
+    }
+    c.strokeStyle = this.rodId === "sea" ? "#c5d9e8" : "#d8bd87";
+    c.lineWidth = 1.7;
+    c.beginPath();
+    c.moveTo(reelX - 2, reelY - 7);
+    c.lineTo(reelX + 14, reelY + 8);
+    c.stroke();
+
+    // Spool lip and perforated rotor detail catch the light as the handle turns.
+    c.strokeStyle = seaReel ? "rgba(220,237,248,.9)" : "rgba(225,205,165,.9)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.ellipse(reelCenterX, reelCenterY, w * 0.014 * reelScale, h * 0.010 * reelScale, -0.22, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeStyle = seaReel ? "rgba(165,197,219,.8)" : "rgba(193,158,105,.8)";
+    c.lineWidth = 0.8;
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + handleAngle * 0.12;
+      c.beginPath();
+      c.moveTo(reelCenterX + Math.cos(a) * 3, reelCenterY + Math.sin(a) * 2.5);
+      c.lineTo(reelCenterX + Math.cos(a) * 7, reelCenterY + Math.sin(a) * 5.5);
+      c.stroke();
+    }
+
     // The line always starts at the very tip; it slackens gently while waiting.
     if (this.lineVisible || this.state === "casting") {
       const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
