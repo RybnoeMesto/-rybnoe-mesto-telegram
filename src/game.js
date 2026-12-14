@@ -97,8 +97,8 @@ class Game{
     ["corn","Кукуруза и тесто","Сладкая насадка для карпа и карася."]
    ].map(([id,name,desc])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id)+'</div><b>'+name+'</b><small>'+desc+'</small></div>').join("");
    return '<div class="gear-section-title">Удилища и спиннинги</div>'+rods+'<div class="gear-section-title">Катушки и оснастка</div>'+gear+'<div class="gear-section-title">Наживки</div>'+bait+[
-    ["earthworms","Черви"],["maggots","Опарыш"],["bloodworms","Мотыль"],["corn","Кукуруза"]
-   ].map(([id,name])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id==="earthworms"?"bait":id)+'</div><b>'+name+'</b><small>Отдельная иллюстрация наживки в каталоге снастей.</small></div>').join("");
+    ["maggots","Опарыш"],["bloodworms","Мотыль"],["corn","Кукуруза"]
+   ].map(([id,name])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id)+'</div><b>'+name+'</b><small>Отдельная иллюстрация наживки в каталоге снастей.</small></div>').join("");
   }
   if(title==="Рыбы"){
    const discovered=FISH.filter(f=>counts[f.name].length).length;
