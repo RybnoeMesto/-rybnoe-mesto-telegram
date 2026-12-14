@@ -162,6 +162,56 @@ export class FishingScene {
       c.quadraticCurveTo(x + length * 0.45, y - 1.8, x + length, y);
       c.stroke();
     }
+    // Each location has its own water movement: current, alpine shimmer, or ocean swell.
+    if (this.locationId === "ocean") {
+      for (let i = 0; i < 7; i++) {
+        const y = h * (0.59 + i * 0.055);
+        const drift = (this.time * (0.018 + i * 0.002)) % (w + 180);
+        c.globalAlpha = 0.12 + (i % 3) * 0.035;
+        c.strokeStyle = i % 2 ? "#c9eaf0" : "#f4edda";
+        c.lineWidth = 1.4 + (i % 2) * 0.6;
+        c.beginPath();
+        c.moveTo(drift - 180, y);
+        c.bezierCurveTo(drift - 95, y - 8, drift - 25, y + 8, drift + 55, y);
+        c.bezierCurveTo(drift + 110, y - 5, drift + 145, y + 3, drift + 180, y);
+        c.stroke();
+      }
+    } else if (this.locationId === "forest") {
+      for (let i = 0; i < 8; i++) {
+        const y = h * (0.62 + i * 0.045);
+        const x = (this.time * (0.025 + i * 0.002) + i * 173) % (w + 100) - 50;
+        c.globalAlpha = 0.12 + (i % 3) * 0.025;
+        c.strokeStyle = "#d1e7d0";
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(x - 38, y - 5);
+        c.quadraticCurveTo(x, y + 5, x + 44, y);
+        c.stroke();
+      }
+    } else if (this.locationId === "mountain") {
+      for (let i = 0; i < 10; i++) {
+        const x = (i * 127 + this.time * (0.01 + (i % 3) * 0.004)) % (w + 40) - 20;
+        const y = h * (0.58 + (i % 6) * 0.06);
+        const shimmer = (Math.sin(this.time / 310 + i * 2) + 1) / 2;
+        c.globalAlpha = 0.08 + shimmer * 0.17;
+        c.fillStyle = "#e3f4f0";
+        c.beginPath();
+        c.ellipse(x, y, 2 + shimmer * 5, 1, -0.08, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else if (this.locationId === "amazon") {
+      for (let i = 0; i < 8; i++) {
+        const x = (i * 161 + this.time * (0.014 + (i % 2) * 0.009)) % (w + 60) - 30;
+        const y = h * (0.60 + (i % 5) * 0.07);
+        c.globalAlpha = 0.12 + (Math.sin(this.time / 470 + i) + 1) * 0.055;
+        c.strokeStyle = "#c4e0a2";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(x - 13, y);
+        c.quadraticCurveTo(x, y - 3, x + 16, y + 1);
+        c.stroke();
+      }
+    }
     // Slow concentric ripples give the lake a little more life.
     for (let i = 0; i < 4; i++) {
       const phase = (this.time / (2100 + i * 260) + i * 0.27) % 1;
