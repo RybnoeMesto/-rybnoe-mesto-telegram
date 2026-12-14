@@ -38,4 +38,28 @@
 <g fill="#d2bd72" opacity=".8"><path d="M65 910q-35-95 12-150 35 75 8 150zM210 960q-28-110 25-175 38 92 4 175zM1710 950q-25-105 28-165 35 88 0 165zM1840 900q-30-90 20-140 34 75 5 140z"/></g>
 <g fill="none" stroke="#d9e5b2" stroke-width="4" opacity=".26"><path d="M390 740q120-18 240 0m570-35q100-14 200 0M830 900q130-15 260 0"/></g>
 <rect width="1920" height="1080" fill="#102b1e" opacity=".12"/>
+
+<!-- Tropical canopy depth: hanging lianas, layered leaf fans, lily pads and warm reflections. -->
+<g id="amazon-canopy-depth" pointer-events="none">
+ <g fill="none" stroke="#294b31" stroke-width="12" stroke-linecap="round">
+  <path d="M110 0q80 125 42 270t22 175m-65-270q-45 70-25 150"/>
+  <path d="M1810 0q-85 120-52 255t-20 190m70-270q48 65 30 150"/>
+  <path d="M470 0q45 85 15 175t18 125m-10-120q-45 45-32 100"/>
+ </g>
+ <g fill="none" stroke="#8ba75a" stroke-width="5" opacity=".8">
+  <path d="M150 170q-55 28-68 82m40-38q35 15 40 52m-20-180q-38 18-48 55m1665 35q48 24 62 76m-35-35q-32 18-42 52"/>
+ </g>
+ <g fill="#4d7d3d" stroke="#244d32" stroke-width="4">
+  <path d="M70 690q-65-80-10-125 65 42 10 125Z"/><path d="M150 730q-18-100 48-112 40 75-48 112Z"/>
+  <path d="M1800 690q65-80 10-125-65 42-10 125Z"/><path d="M1720 730q18-100-48-112-40 75 48 112Z"/>
+ </g>
+ <g fill="#a6b66a" opacity=".72">
+  <ellipse cx="730" cy="890" rx="46" ry="12"/><path d="M730 890l12-26" stroke="#5f7d43" stroke-width="4"/>
+  <ellipse cx="1110" cy="950" rx="58" ry="14"/><path d="M1110 950l16-30" stroke="#5f7d43" stroke-width="4"/>
+  <ellipse cx="1320" cy="855" rx="35" ry="10"/>
+ </g>
+ <g fill="none" stroke="#e1d69b" stroke-width="5" stroke-linecap="round" opacity=".35">
+  <path d="M540 710q125-18 245 0m260-38q115-16 225 0M760 1000q140-18 280 0m300-115q120-16 230 0"/>
+ </g>
+</g>
 </svg>
