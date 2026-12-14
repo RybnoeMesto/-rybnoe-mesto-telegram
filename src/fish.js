@@ -11,7 +11,8 @@ export const FISH = [
 
 export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH) {
   // Наживка повышает шанс встретить редкую рыбу, не меняя общий баланс до 100%.
-  const pool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;\n  const weights = pool.map(fish => fish.chance * (baitUsed && fish.chance <= 10 ? 1.6 : 1));
+  const pool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
+  const weights = pool.map(fish => fish.chance * (baitUsed && fish.chance <= 10 ? 1.6 : 1));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   const roll = Math.min(0.999999, Math.max(0, Number(random()) || 0)) * total;
   let boundary = 0;
