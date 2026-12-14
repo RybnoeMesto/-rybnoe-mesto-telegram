@@ -29,7 +29,7 @@ export function normalizeSaveData(value) {
         weight: Math.max(0, finiteNumber(item.weight)),
         reward: Math.max(0, Math.floor(finiteNumber(item.reward))),
         at: Math.max(0, finiteNumber(item.at)),
-        sold: item.sold !== false
+        sold: item.sold === true
       }))
     : [];
 
