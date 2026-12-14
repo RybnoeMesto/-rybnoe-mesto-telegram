@@ -5,4 +5,23 @@
 <path d="M1160 520q250 60 450 0 100 260 280 560h-950q200-260 220-560Z" fill="url(#glint)" opacity=".55"/>
 <!-- long swell lines --> <g fill="none" stroke-linecap="round"><g stroke="#c8e9e8" opacity=".35"><path d="M-30 590q130-28 260 0t260 0 260 0 260 0 260 0 260 0 260 0 260 0" stroke-width="7"/><path d="M80 680q110-22 220 0t220 0 220 0 220 0 220 0 220 0 220 0" stroke-width="5"/><path d="M-20 820q170-25 340 0t340 0 340 0 340 0 340 0 340 0" stroke-width="4"/></g><g stroke="#8bc6d0" opacity=".38" stroke-width="3"><path d="M20 740q90 18 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0 180 0"/><path d="M100 920q140 20 280 0t280 0 280 0 280 0 280 0 280 0"/></g><g stroke="#f6f0d9" opacity=".2" stroke-width="2"><path d="M30 1010q130-15 260 0m200-70q110-14 220 0m300 90q140-15 280 0m200-120q110-14 220 0"/></g></g>
 <!-- foamy crest details --> <g fill="none" stroke="#eaf4e8" stroke-width="3" opacity=".35"><path d="M180 565q55-22 110 0m440 20q70-25 140 0m430-12q55-20 110 0m280 25q65-20 130 0"/></g>
-<path d="M0 1050q260-40 520 0t520 0 520 0 360 0v30H0Z" fill="#062b49" opacity=".75"/><rect width="1920" height="1080" fill="none" stroke="#06273b" stroke-opacity=".2" stroke-width="36"/></svg>
+<path d="M0 1050q260-40 520 0t520 0 520 0 360 0v30H0Z" fill="#062b49" opacity=".75"/><rect width="1920" height="1080" fill="none" stroke="#06273b" stroke-opacity=".2" stroke-width="36"/>
+<!-- Open-water scale: distant seabirds, atmospheric horizon haze and layered rolling swells. -->
+<g id="ocean-atmosphere" pointer-events="none">
+ <path d="M0 475Q300 450 600 475T1200 468T1920 470" fill="none" stroke="#f4f1dc" stroke-width="28" opacity=".12"/>
+ <g fill="none" stroke="#355e6b" stroke-width="5" stroke-linecap="round" opacity=".55">
+  <path d="M310 300q25-25 50 0 25-25 50 0m35-32q18-18 36 0 18-18 36 0"/>
+  <path d="M1120 260q22-22 44 0 22-22 44 0m70 28q17-17 34 0 17-17 34 0"/>
+ </g>
+ <g fill="none" stroke="#e3f2e9" stroke-linecap="round">
+  <path d="M-20 600q150-34 300 0t300 0 300 0 300 0 300 0 300 0 300 0" stroke-width="8" opacity=".3"/>
+  <path d="M60 760q110-22 220 0t220 0 220 0 220 0 220 0 220 0 220 0" stroke-width="5" opacity=".28"/>
+  <path d="M-40 900q175-30 350 0t350 0 350 0 350 0 350 0" stroke-width="4" opacity=".25"/>
+ </g>
+ <g fill="none" stroke="#fff8e6" stroke-width="3" opacity=".35">
+  <path d="M180 560q35-12 70 0m520 18q48-15 96 0m410-8q35-12 70 0m300 20q45-14 90 0"/>
+  <path d="M420 690q32-10 64 0m670 18q40-12 80 0m370-12q32-10 64 0"/>
+ </g>
+ <path d="M0 1060q250-28 500 0t500 0 500 0 420 0" fill="none" stroke="#5ba0b1" stroke-width="18" opacity=".12"/>
+</g>
+</svg>
