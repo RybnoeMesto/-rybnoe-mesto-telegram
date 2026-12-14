@@ -16,7 +16,7 @@ export class FishingScene {
     const weatherDate = new Date();
     this.weather = ["clear", "cloudy", "rain"][(weatherDate.getDate() + weatherDate.getMonth()) % 3];
     this.state = "idle";
-    this.rodId = "starter";
+    this.rodId = "starter";\n    this.locationId = "kamysh";
     this.castStarted = 0;
     this.bend = 0;
     this.lineVisible = false;
@@ -39,7 +39,7 @@ export class FishingScene {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
-  setRod(rodId) {
+  setLocation(locationId) {\n    this.locationId = ["kamysh","forest","mountain","amazon","ocean"].includes(locationId) ? locationId : "kamysh";\n  }\n\n  setRod(rodId) {
     this.rodId = ["starter", "carbon", "master", "spinning", "sea"].includes(rodId) ? rodId : "starter";
     this.floatVisible = ["starter", "carbon", "master"].includes(this.rodId) && ["waiting", "bite"].includes(this.state);
   }
@@ -81,7 +81,7 @@ export class FishingScene {
       const y = h * (0.555 + (i % 6) * 0.052);
       const length = 20 + (i % 4) * 12;
       c.globalAlpha = 0.07 + (Math.sin(this.time / 650 + i) + 1) * 0.035;
-      c.strokeStyle = i % 3 === 0 ? "#f2dfb7" : "#d7e5d2";
+      c.strokeStyle = this.locationId === "ocean" ? "#c8e8f0" : this.locationId === "amazon" ? "#b5d99b" : i % 3 === 0 ? "#f2dfb7" : "#d7e5d2";
       c.lineWidth = i % 4 === 0 ? 1.8 : 1;
       c.beginPath();
       c.moveTo(x, y);
