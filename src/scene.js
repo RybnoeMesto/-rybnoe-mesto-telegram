@@ -161,6 +161,28 @@ export class FishingScene {
       c.quadraticCurveTo(x + length * 0.45, y - 1.8, x + length, y);
       c.stroke();
     }
+    // Slow concentric ripples give the lake a little more life.
+    for (let i = 0; i < 4; i++) {
+      const phase = (this.time / (2100 + i * 260) + i * 0.27) % 1;
+      const x = w * (0.24 + i * 0.19);
+      const y = h * (0.64 + (i % 2) * 0.105);
+      c.globalAlpha = (1 - phase) * 0.13;
+      c.strokeStyle = this.locationId === "ocean" ? "#d6edf0" : "#d9e5cf";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.ellipse(x, y, 5 + phase * 34, 1.5 + phase * 5, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    // Tiny reflected highlights drift across the surface.
+    for (let i = 0; i < 9; i++) {
+      const x = (i * 149 + this.time * (0.008 + (i % 2) * 0.006)) % (w + 30) - 15;
+      const y = h * (0.61 + (i % 5) * 0.064);
+      c.globalAlpha = 0.09 + (Math.sin(this.time / 530 + i * 1.7) + 1) * 0.045;
+      c.fillStyle = "#f0e7c9";
+      c.beginPath();
+      c.ellipse(x, y, 7 + (i % 3) * 3, 0.8, 0, 0, Math.PI * 2);
+      c.fill();
+    }
     c.restore();
   }
 
