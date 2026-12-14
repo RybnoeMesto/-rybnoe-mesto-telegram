@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
 const gearIcon=(id)=>{
  const catalog={
-  starter:["starter","Поплавочное удилище"],carbon:["carbon","Карбоновое удилище"],master:["starter","Мастерское удилище"],
+  starter:["starter","Поплавочное удилище"],carbon:["carbon","Карбоновое удилище"],master:["master","Мастерское удилище"],
   spinning:["spinning","Спиннинг"],sea:["sea","Морское удилище"],bait:["worms","Черви"],
   reel:["reel","Безынерционная катушка"],baitcast:["baitcast","Мультипликаторная катушка"],
   line:["line","Леска"],float:["float","Поплавок"],floatSlim:["floatSlim","Скользящий поплавок"],
