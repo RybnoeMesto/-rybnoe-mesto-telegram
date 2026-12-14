@@ -10,3 +10,10 @@ test("rod bends progressively while the player holds to reel", () => {
   assert.ok(rodBendTarget("reeling", 0.2, true) > rodBendTarget("reeling", 0.2, false));
   assert.ok(rodBendTarget("reeling", 0, true) <= 1);
 });
+
+test("rod bend stays within safe limits at progress boundaries", () => {
+  assert.equal(rodBendTarget("reeling", -1, true), 1);
+  assert.equal(rodBendTarget("reeling", 2, true), 0.28);
+  assert.equal(rodBendTarget("reeling", 1, false), 0.12);
+  assert.equal(rodBendTarget("reeling", 0, false), 0.3);
+});
