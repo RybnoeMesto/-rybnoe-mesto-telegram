@@ -8,7 +8,8 @@ export function createDefaultSave() {
     stats: { casts: 0, bestWeight: 0 },
     daily: { date: "", caught: 0, claimed: false },
     marketOrder: { date: "", fishId: "karas", claimed: false },
-    equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }
+    equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 },
+    location: "kamysh", ownedLocations: ["kamysh"]
   };
 }
 
