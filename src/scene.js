@@ -514,8 +514,6 @@ export class FishingScene {
     c.globalAlpha = 1 - submerged * 0.92;
     c.shadowColor = "rgba(4, 20, 17, .7)";
     c.shadowBlur = 5;
-    c.translate(0, submerged * 8);
-    c.scale(1 - submerged * 0.22, 1 - submerged * 0.28);
     c.fillStyle = "#eee5ce";
     c.beginPath();
     c.moveTo(x, y - 9);
