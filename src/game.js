@@ -99,14 +99,22 @@ class Game{
   }
   if(title==="Достижения"){
    const species=FISH.filter(f=>counts[f.name].length).length;
+   const earned=records.reduce((sum,item)=>sum+item.reward,0);
    const milestones=[
     {icon:"🌱",name:"Первый улов",desc:"Поймать первую рыбу",value:this.data.caught,target:1},
     {icon:"🎣",name:"Вхожу во вкус",desc:"Поймать 10 рыб",value:this.data.caught,target:10},
     {icon:"🧺",name:"Полный рюкзак",desc:"Поймать 25 рыб",value:this.data.caught,target:25},
+    {icon:"🏆",name:"Ветеран рыбалки",desc:"Поймать 100 рыб",value:this.data.caught,target:100},
     {icon:"📖",name:"Знаток озера",desc:"Открыть все виды рыб",value:species,target:FISH.length},
+    {icon:"🐟",name:"Первая коллекция",desc:"Открыть 5 видов рыб",value:species,target:5},
+    {icon:"🔎",name:"Ихтиолог",desc:"Открыть 10 видов рыб",value:species,target:10},
     {icon:"⚖️",name:"Тяжёлый трофей",desc:"Поймать рыбу тяжелее 2 кг",value:this.data.stats.bestWeight>=2?1:0,target:1},
+    {icon:"🏅",name:"Большой рекорд",desc:"Поймать рыбу тяжелее 3 кг",value:this.data.stats.bestWeight>=3?1:0,target:1},
+    {icon:"👑",name:"Легендарный трофей",desc:"Поймать рыбу тяжелее 5 кг",value:this.data.stats.bestWeight>=5?1:0,target:1},
     {icon:"🪝",name:"Терпеливый рыбак",desc:"Сделать 50 забросов",value:this.data.stats.casts,target:50},
-    {icon:"🏅",name:"Большой рекорд",desc:"Поймать рыбу тяжелее 3 кг",value:this.data.stats.bestWeight>=3?1:0,target:1}
+    {icon:"🎯",name:"Мастер заброса",desc:"Сделать 200 забросов",value:this.data.stats.casts,target:200},
+    {icon:"🗺️",name:"Путешественник",desc:"Открыть 3 локации",value:this.data.ownedLocations.length,target:3},
+    {icon:"💰",name:"Первый капитал",desc:"Заработать на уловах 5 000 монет",value:earned,target:5000}
    ];
    const unlocked=milestones.filter(a=>a.value>=a.target).length;
    const cards=milestones.map(a=>{const done=a.value>=a.target;const pct=Math.min(100,a.value/a.target*100);return '<div class="achievement-card '+(done?'unlocked':'')+'"><div class="achievement-icon">'+a.icon+'</div><div class="achievement-copy"><b>'+a.name+'</b><small>'+a.desc+'</small><div class="task-progress"><i style="width:'+pct+'%"></i></div></div><span class="achievement-status">'+(done?'✓':'🔒')+'</span></div>';}).join("");
