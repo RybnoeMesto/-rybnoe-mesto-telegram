@@ -76,6 +76,74 @@ export class FishingScene {
     this.drawAtmosphere();
     this.drawRod();
     if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390))) this.drawFloat();
+    if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
+  }
+
+  drawTerminalTackle() {
+    const c = this.ctx, w = this.width, h = this.height;
+    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
+    const ease = castProgress * castProgress * (3 - 2 * castProgress);
+    const x = this.state === "casting"
+      ? w * (0.475 + (0.685 - 0.475) * ease)
+      : this.state === "reeling" ? w * 0.625 : w * 0.685 + this.floatSway;
+    const y = this.state === "casting"
+      ? h * (0.535 + (0.588 - 0.535) * ease - Math.sin(castProgress * Math.PI) * 0.12)
+      : this.state === "reeling" ? h * 0.705 : h * 0.588 + this.floatDip * 0.028;
+    c.save();
+    c.translate(x, y);
+    if (this.rodId === "spinning") {
+      // A small reflective spoon lure that gently rolls during the retrieve.
+      c.rotate(Math.sin(this.time / 155) * 0.22 + (this.state === "reeling" ? -0.18 : 0));
+      c.shadowColor = "rgba(0,0,0,.45)";
+      c.shadowBlur = 4;
+      const metal = c.createLinearGradient(-4, -9, 4, 9);
+      metal.addColorStop(0, "#eff8f2");
+      metal.addColorStop(0.45, "#6c9da0");
+      metal.addColorStop(1, "#d5e8dc");
+      c.fillStyle = metal;
+      c.strokeStyle = "#e7f1e7";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(0, -10);
+      c.quadraticCurveTo(7, -3, 2, 7);
+      c.quadraticCurveTo(-1, 11, -4, 5);
+      c.quadraticCurveTo(-7, -3, 0, -10);
+      c.fill();
+      c.stroke();
+      c.shadowBlur = 0;
+      c.strokeStyle = "#d9d4b9";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(0, -10, 2.2, Math.PI, 0);
+      c.moveTo(0, 8);
+      c.lineTo(0, 12);
+      c.lineTo(-3, 15);
+      c.moveTo(0, 12);
+      c.lineTo(3, 15);
+      c.stroke();
+    } else {
+      // Sea rig: a compact sinker with two short leaders, never a float.
+      c.strokeStyle = "rgba(235,239,229,.9)";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(0, -2);
+      c.lineTo(-7, 5);
+      c.moveTo(0, 1);
+      c.lineTo(7, 8);
+      c.stroke();
+      c.fillStyle = "#9eabb0";
+      c.strokeStyle = "#e0e7e7";
+      c.beginPath();
+      c.ellipse(0, 0, 3.2, 6, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.strokeStyle = "#e9dfc5";
+      c.beginPath();
+      c.moveTo(-7, 5); c.lineTo(-9, 8); c.lineTo(-6, 10);
+      c.moveTo(7, 8); c.lineTo(9, 11); c.lineTo(6, 13);
+      c.stroke();
+    }
+    c.restore();
   }
 
   drawWaterLight() {
