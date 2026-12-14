@@ -8,15 +8,15 @@ const $=id=>document.getElementById(id);
 const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
 const gearIcon=(id)=>{
  const catalog={
-  starter:[0,0,"Поплавочное удилище"],carbon:[0,0,"Карбоновое удилище"],master:[0,0,"Мастерское удилище"],
-  spinning:[0,1,"Спиннинг"],sea:[0,2,"Морское удилище"],bait:[3,0,"Черви"],
-  reel:[1,0,"Безынерционная катушка"],baitcast:[0,3,"Мультипликаторная катушка"],
-  line:[1,1,"Леска"],float:[1,2,"Поплавок"],floatSlim:[1,3,"Скользящий поплавок"],
-  hooks:[2,0,"Крючки"],sinkers:[2,1,"Грузила"],swivels:[2,2,"Вертлюги"],net:[2,3,"Подсак"],
-  maggots:[3,1,"Опарыш"],bloodworms:[3,2,"Мотыль"],corn:[3,3,"Кукуруза"]
+  starter:["starter","Поплавочное удилище"],carbon:["carbon","Карбоновое удилище"],master:["starter","Мастерское удилище"],
+  spinning:["spinning","Спиннинг"],sea:["sea","Морское удилище"],bait:["worms","Черви"],
+  reel:["reel","Безынерционная катушка"],baitcast:["baitcast","Мультипликаторная катушка"],
+  line:["line","Леска"],float:["float","Поплавок"],floatSlim:["floatSlim","Скользящий поплавок"],
+  hooks:["hooks","Крючки"],sinkers:["sinkers","Грузила"],swivels:["swivels","Вертлюги"],net:["net","Подсак"],
+  maggots:["maggots","Опарыш"],bloodworms:["bloodworms","Мотыль"],corn:["corn","Кукуруза"]
  };
  const item=catalog[id]||catalog.starter;
- return '<span class="gear-photo" role="img" aria-label="'+item[2]+'" style="--gear-x:'+item[1]+';--gear-y:'+item[0]+'"></span>';
+ return '<img class="gear-photo" src="./assets/gear/'+item[0]+'.svg" alt="'+item[1]+'" loading="lazy">';
 };
 
 const RODS=[{id:"starter",name:"Поплавочное удилище",price:0,speed:0.34,description:"Надёжная снасть для первых уловов."},{id:"carbon",name:"Лёгкое карбоновое",price:600,speed:0.42,description:"Лёгкое и отзывчивое удилище."},{id:"master",name:"Мастерское удилище",price:1400,speed:0.5,description:"Премиальная снасть для опытного рыбака."},{id:"spinning",name:"Спиннинг «Речной»",price:2100,speed:0.46,description:"Без поплавка — для активной ловли на блесну."},{id:"sea",name:"Морское удилище",price:4200,speed:0.38,description:"Мощная снасть с усиленным бланком для крупной рыбы."}];
