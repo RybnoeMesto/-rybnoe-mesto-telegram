@@ -73,10 +73,7 @@ export class FishingScene {
   draw() {
     const c = this.ctx;
     c.clearRect(0, 0, this.width, this.height);
-    this.drawWaterLight();
-    this.drawAtmosphere();
-    this.drawAmbientLife();
-    this.drawForegroundDetails();
+    // Keep the uploaded landscape untouched; draw only fishing equipment.
     this.drawRod();
     if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390))) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
