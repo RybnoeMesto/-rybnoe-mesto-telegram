@@ -17,6 +17,7 @@ test("legacy save keeps coins, catches, inventory and statistics", () => {
   assert.equal(save.coins, 840);
   assert.equal(save.caught, 3);
   assert.equal(save.inventory[0].name, "Карась");
+  assert.equal(save.inventory[0].location, "kamysh");
   assert.equal(save.stats.casts, 7);
   assert.equal(save.stats.bestWeight, 1.25);
 });
@@ -34,7 +35,7 @@ test("invalid inventory entries are discarded and numeric values are bounded", (
     stats: { casts: -4, bestWeight: "bad" }
   });
   assert.equal(save.coins, 12);
-  assert.deepEqual(save.inventory, [{ name: "Окунь", weight: 0, reward: 0, at: 0, sold: true }]);
+  assert.deepEqual(save.inventory, [{ name: "Окунь", fishId: "", location: "kamysh", weight: 0, reward: 0, at: 0, sold: true }]);
   assert.deepEqual(save.stats, { casts: 0, bestWeight: 0 });
 });
 
@@ -81,4 +82,11 @@ test("location progress is persisted and invalid selections fall back safely", (
   assert.deepEqual(save.ownedLocations, ["kamysh", "forest", "ocean"]);
   const locked = normalizeSaveData({ location: "amazon", ownedLocations: ["forest"] });
   assert.equal(locked.location, "kamysh");
+});
+
+test("catch history keeps its fish species and original location", () => {
+ const save=normalizeSaveData({inventory:[{name:"Синий марлин",fishId:"marlin",location:"ocean",weight:24,reward:5000,at:99,sold:false}]});
+ assert.equal(save.inventory[0].fishId,"marlin");
+ assert.equal(save.inventory[0].location,"ocean");
+ assert.equal(save.inventory[0].sold,false);
 });
