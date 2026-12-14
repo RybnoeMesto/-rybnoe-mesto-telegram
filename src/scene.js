@@ -236,6 +236,38 @@ export class FishingScene {
       c.ellipse(x, y, 7 + (i % 3) * 3, 0.8, 0, 0, Math.PI * 2);
       c.fill();
     }
+    // Fine broken reflections create a richer, less flat water surface.
+    const reflectionColor = this.locationId === "ocean" ? "#d8f3f5"
+      : this.locationId === "amazon" ? "#d5e8a9"
+      : this.locationId === "mountain" ? "#f0f5e8" : "#f4e7c7";
+    for (let band = 0; band < 5; band++) {
+      const centerY = h * (0.60 + band * 0.073);
+      const drift = (this.time * (0.012 + band * 0.004) + band * 97) % (w + 150) - 75;
+      const spread = w * (0.045 + band * 0.012);
+      const shimmer = (Math.sin(this.time / (270 + band * 63) + band) + 1) / 2;
+      c.globalAlpha = 0.035 + shimmer * 0.075;
+      c.strokeStyle = reflectionColor;
+      c.lineWidth = 1 + shimmer * 1.4;
+      c.beginPath();
+      c.moveTo(drift - spread, centerY);
+      c.bezierCurveTo(drift - spread * .45, centerY - 2 - shimmer * 2, drift + spread * .3, centerY + 2, drift + spread, centerY);
+      c.stroke();
+      c.globalAlpha *= .65;
+      c.beginPath();
+      c.moveTo(drift - spread * .62, centerY + 4);
+      c.quadraticCurveTo(drift, centerY + 2, drift + spread * .58, centerY + 4);
+      c.stroke();
+    }
+    // A restrained reflection column follows the sun angle.
+    if (this.weather === "clear") {
+      const reflectionX = w * (this.locationId === "ocean" ? .74 : this.locationId === "mountain" ? .66 : .81);
+      const reflection = c.createLinearGradient(reflectionX - w * .09, 0, reflectionX + w * .09, 0);
+      reflection.addColorStop(0, "rgba(255,255,255,0)");
+      reflection.addColorStop(.5, reflectionColor + "13");
+      reflection.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = reflection;
+      c.fillRect(reflectionX - w * .09, h * .55, w * .18, h * .43);
+    }
     c.restore();
   }
 
