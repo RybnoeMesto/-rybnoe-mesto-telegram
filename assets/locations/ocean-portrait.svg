@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1600" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#347da0"/><stop offset=".55" stop-color="#a5d0d8"/><stop offset="1" stop-color="#f1d9ad"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#4e9fb0"/><stop offset=".28" stop-color="#176a85"/><stop offset="1" stop-color="#062e4d"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff2d1" stop-opacity=".85"/><stop offset="1" stop-color="#fff2d1" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shore" x2="0" y2="1"><stop stop-color="#346779"/><stop offset="1" stop-color="#1d332b"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="texture"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="12"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .11 0"/></filter>
+ <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#061c1c" stop-opacity="0"/><stop offset="1" stop-color="#061c1c" stop-opacity=".35"/></linearGradient>
+</defs>
+<rect width="720" height="1600" fill="url(#sky)"/>
+<circle cx="540" cy="245" r="250" fill="url(#sun)"/>
+<g fill="#fff3dc" opacity=".16"><ellipse cx="170" cy="270" rx="130" ry="28"/><ellipse cx="430" cy="350" rx="180" ry="22"/></g>
+
+ <path d="M0 610Q180 575 360 610T720 600V760H0Z" fill="#5d8994" opacity=".55"/>
+ <path d="M0 650Q160 625 320 650T720 640V1600H0Z" fill="url(#water)"/>
+ <path d="M0 650Q180 620 360 650T720 640" fill="none" stroke="#f3e7cf" stroke-width="16" opacity=".55"/>
+ <g fill="none" stroke="#d9f2ee" stroke-width="9" opacity=".48"><path d="M-30 790q100-55 200 0t200 0 200 0 200 0M-30 1010q100-50 200 0t200 0 200 0 200 0M-30 1260q100-45 200 0t200 0 200 0 200 0"/></g>
+ <g fill="none" stroke="#f6e9d0" stroke-width="4" opacity=".6"><path d="M80 740q45-18 90 0m270 50q55-20 110 0m90 170q50-18 100 0M120 1120q45-18 90 0m280 130q60-18 120 0"/></g>
+ <g fill="#f7f0dc" opacity=".65"><path d="M145 430q18-17 36 0 18-17 36 0" fill="none" stroke="#526f78" stroke-width="5"/><path d="M520 370q16-15 32 0 16-15 32 0" fill="none" stroke="#526f78" stroke-width="5"/></g>
+ <g fill="#8ab7bd" opacity=".18"><ellipse cx="360" cy="800" rx="240" ry="14"/><ellipse cx="330" cy="1080" rx="180" ry="10"/></g>
+ 
+<g fill="none" stroke="#e5f5ef" stroke-linecap="round" opacity=".25">
+ <path d="M30 880q75-14 150 0m370 50q65-12 130 0M90 1180q90-12 180 0m270 115q70-12 140 0" stroke-width="3"/>
+</g>
+<rect width="720" height="1600" filter="url(#texture)" opacity=".22"/>
+<rect width="720" height="1600" fill="url(#shade)"/>
+</svg>
