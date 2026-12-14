@@ -432,16 +432,35 @@ export class FishingScene {
     c.beginPath();
     c.ellipse(reelCenterX, reelCenterY, w * 0.011 * reelScale, h * 0.008 * reelScale, -0.22, 0, Math.PI * 2);
     c.fill();
+    // Layered spool lip, fine line grooves and a polished central cap.
+    c.strokeStyle = seaReel ? "rgba(220,239,250,.88)" : "rgba(239,218,174,.88)";
+    c.lineWidth = 0.8;
+    for (let groove = 0; groove < 3; groove++) {
+      c.beginPath();
+      c.ellipse(reelCenterX, reelCenterY, w * (0.012 + groove * 0.0018) * reelScale, h * (0.0085 + groove * 0.0012) * reelScale, -0.22, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.fillStyle = seaReel ? "#d6e8f2" : "#ead3a5";
+    c.beginPath();
+    c.arc(reelCenterX, reelCenterY, 2.1 * reelScale, 0, Math.PI * 2);
+    c.fill();
     c.strokeStyle = seaReel ? "#d9eaf4" : "#e0c48f";
     c.lineWidth = seaReel ? 2 : 1.6;
     c.beginPath();
     c.moveTo(reelCenterX, reelCenterY);
     c.lineTo(reelCenterX + Math.cos(handleAngle) * 13 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale);
     c.stroke();
+    const knobX = reelCenterX + Math.cos(handleAngle) * 13 * reelScale;
+    const knobY = reelCenterY + Math.sin(handleAngle) * 11 * reelScale;
     c.fillStyle = seaReel ? "#d9eaf4" : "#d0b17b";
     c.beginPath();
-    c.arc(reelCenterX + Math.cos(handleAngle) * 13 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale, 2.8 * reelScale, 0, Math.PI * 2);
+    c.arc(knobX, knobY, 2.8 * reelScale, 0, Math.PI * 2);
     c.fill();
+    c.strokeStyle = "rgba(255,255,255,.48)";
+    c.lineWidth = 0.75;
+    c.beginPath();
+    c.arc(knobX - 0.45, knobY - 0.45, 1.5 * reelScale, Math.PI * 1.05, Math.PI * 1.8);
+    c.stroke();
 
     // Tapered carbon blank with a narrow specular edge.
     const blank = c.createLinearGradient(grip.x, grip.y, tip.x, tip.y);
