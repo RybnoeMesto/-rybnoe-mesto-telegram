@@ -74,3 +74,11 @@ test("market order is persisted and safely normalized", () => {
   const invalid = normalizeSaveData({ marketOrder: { date: "today", fishId: 42, claimed: "yes" } });
   assert.deepEqual(invalid.marketOrder, { date: "", fishId: "karas", claimed: false });
 });
+
+test("location progress is persisted and invalid selections fall back safely", () => {
+  const save = normalizeSaveData({ location: "forest", ownedLocations: ["forest", "ocean", "bad"] });
+  assert.equal(save.location, "forest");
+  assert.deepEqual(save.ownedLocations, ["kamysh", "forest", "ocean"]);
+  const locked = normalizeSaveData({ location: "amazon", ownedLocations: ["forest"] });
+  assert.equal(locked.location, "kamysh");
+});
