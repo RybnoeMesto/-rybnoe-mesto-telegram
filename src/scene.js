@@ -16,7 +16,8 @@ export class FishingScene {
     const weatherDate = new Date();
     this.weather = ["clear", "cloudy", "rain"][(weatherDate.getDate() + weatherDate.getMonth()) % 3];
     this.state = "idle";
-    this.rodId = "starter";\n    this.locationId = "kamysh";
+    this.rodId = "starter";
+    this.locationId = "kamysh";
     this.castStarted = 0;
     this.bend = 0;
     this.lineVisible = false;
