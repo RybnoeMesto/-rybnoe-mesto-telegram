@@ -7,8 +7,6 @@ export function createDefaultSave() {
     inventory: [],
     stats: { casts: 0, bestWeight: 0 },
     daily: { date: "", caught: 0, claimed: false },
-    location: ["kamysh","forest","mountain","amazon","ocean"].includes(value.location) && (value.location === "kamysh" || (Array.isArray(value.ownedLocations) && value.ownedLocations.includes(value.location))) ? value.location : "kamysh",
-    ownedLocations: Array.isArray(value.ownedLocations) ? [...new Set(["kamysh", ...value.ownedLocations.filter(id => ["forest","mountain","amazon","ocean"].includes(id))])] : ["kamysh"],
     marketOrder: { date: "", fishId: "karas", claimed: false },
     equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 },
     location: "kamysh", ownedLocations: ["kamysh"]
@@ -46,6 +44,8 @@ export function normalizeSaveData(value) {
       caught: Math.max(0, Math.floor(finiteNumber(value.daily?.caught))),
       claimed: value.daily?.claimed === true
     },
+    location: ["kamysh","forest","mountain","amazon","ocean"].includes(value.location) && (value.location === "kamysh" || (Array.isArray(value.ownedLocations) && value.ownedLocations.includes(value.location))) ? value.location : "kamysh",
+    ownedLocations: Array.isArray(value.ownedLocations) ? [...new Set(["kamysh", ...value.ownedLocations.filter(id => ["forest","mountain","amazon","ocean"].includes(id))])] : ["kamysh"],
     marketOrder: {
       date: typeof value.marketOrder?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.marketOrder.date) ? value.marketOrder.date : "",
       fishId: typeof value.marketOrder?.fishId === "string" ? value.marketOrder.fishId.slice(0, 30) : "karas",
