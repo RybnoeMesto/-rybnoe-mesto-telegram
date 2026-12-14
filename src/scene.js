@@ -64,7 +64,7 @@ export class FishingScene {
     const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" ? 7.5 : this.state === "bite" ? 10 : 4.8));
     this.bend += (target - this.bend) * smoothing;
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
-    this.floatDip = this.state === "bite" ? 1.2 + biteWave * 4.8 : 0;
+    this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.8 : 0;
     this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
     const tensionTarget = this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.16 : 0;
     this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" ? 9 : 5.5)));
@@ -493,7 +493,7 @@ export class FishingScene {
       ? this.height * (0.535 + (0.588 - 0.535) * castEase - Math.sin(castProgress * Math.PI) * 0.12)
       : this.height * (0.588 + this.floatDip * 0.028);
     const pulse = (Math.sin(this.time / 420) + 1) / 2;
-    const submerged = this.state === "bite" ? Math.max(0, Math.min(1, (this.floatDip - 1.1) / 4.5)) : 0;
+    const submerged = this.state === "bite" ? Math.max(0, Math.min(1, (this.floatDip - 0.55) / 1.8)) : 0;
     c.save();
 
     // Surface rings remain visible while the float is pulled underwater.
