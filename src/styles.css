@@ -369,3 +369,21 @@ body::before{
 .inventory-controls{display:flex;grid-column:1/-1;gap:7px;margin:1px 0 3px}
 .inventory-controls button{flex:1;min-width:0;padding:9px 5px;border:1px solid #e8d3a14a;border-radius:11px;background:#102b24;color:#e8dfc9;font-size:11px;font-weight:750}
 .inventory-controls button.active{border-color:#f0d49a;background:linear-gradient(145deg,#f2d79d,#bd8b4c);color:#263a2e;box-shadow:0 3px 10px #0003}
+
+
+/* Персональные иллюстрации снастей и наживок */
+.gear-photo{
+ display:block;width:100%;height:100%;min-height:48px;border-radius:12px;
+ background-image:url("../assets/gear-sprite.webp");
+ background-size:400% 400%;
+ background-position:calc(var(--gear-x,0)*33.3333%) calc(var(--gear-y,0)*33.3333%);
+ background-repeat:no-repeat;
+ filter:drop-shadow(0 4px 5px #0008);
+}
+.gear-art{width:76px!important;height:76px!important;margin:0 auto 8px!important;padding:4px;background:linear-gradient(145deg,#192b25,#0a1714)!important;border-color:#d8b87866!important}
+.gear-section-title{grid-column:1/-1;margin:8px 2px 2px;padding:9px 11px;border:1px solid #e7c98a66;border-radius:12px;background:linear-gradient(100deg,#6a4b29aa,#18382d);color:#f6dfae;font:700 14px Georgia,serif;letter-spacing:.25px}
+.gear-catalog-item{min-height:145px}
+.gear-catalog-item .art{overflow:hidden}
+.gear-catalog-item b{display:block;text-align:center;font-size:12px}
+.gear-catalog-item small{display:block;text-align:center;font-size:10px;line-height:1.4}
+@media(max-width:390px){.gear-art{width:66px!important;height:66px!important}.gear-catalog-item{min-height:132px}}

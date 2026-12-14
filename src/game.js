@@ -6,14 +6,18 @@ import { getTelegramPlayerName, escapeHtml } from "./identity.js";
 import { LOCATIONS, getLocation } from "./locations.js";
 const $=id=>document.getElementById(id);
 const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
-const gearIcon=(id)=>{const shapes={
-starter:'<path d="M15 78Q45 42 102 8" stroke="#8a4c22" stroke-width="8" stroke-linecap="round"/><path d="M15 78Q45 42 102 8" stroke="#e9b86b" stroke-width="3"/><path d="M35 64l-8 12m21-22-8 12m23-23-8 12m22-24-8 12" stroke="#f5e3b8" stroke-width="2"/>',
-carbon:'<path d="M12 79Q52 40 105 8" stroke="#243c43" stroke-width="9" stroke-linecap="round"/><path d="M12 79Q52 40 105 8" stroke="#a9c5c7" stroke-width="2"/><path d="M37 61l-7 9m28-27-7 9m27-22-7 9" stroke="#f3dfb1" stroke-width="2"/>',
-master:'<path d="M12 80Q52 39 106 7" stroke="#382d28" stroke-width="10" stroke-linecap="round"/><path d="M12 80Q52 39 106 7" stroke="#e2b56a" stroke-width="3"/><path d="M35 63l-7 10m27-29-7 10m27-23-7 10" stroke="#fff0c4" stroke-width="2.5"/>',
-spinning:'<path d="M14 79Q55 42 106 7" stroke="#8d572c" stroke-width="8" stroke-linecap="round"/><path d="M14 79Q55 42 106 7" stroke="#efc77e" stroke-width="2.5"/><path d="M42 56q-8-12 4-18q11-4 15 7q3 8-6 13l-7 5" fill="#c6d1d0" stroke="#33484a" stroke-width="3"/><circle cx="50" cy="47" r="7" fill="#536d70" stroke="#e6c58d" stroke-width="2"/>',
-sea:'<path d="M12 80Q51 40 107 6" stroke="#1d3542" stroke-width="12" stroke-linecap="round"/><path d="M12 80Q51 40 107 6" stroke="#8ab4c0" stroke-width="3"/><path d="M37 62l-8 11m29-28-8 11m29-24-8 11m20-18-7 9" stroke="#f5dfb2" stroke-width="3"/>',
-bait:'<path d="M27 18q22-16 37 5t-4 41q-21 17-33-5T27 18Z" fill="#b77b43" stroke="#5d3c25" stroke-width="4"/><path d="M38 20q-8 18 8 28t-3 20" fill="none" stroke="#e8bb79" stroke-width="4" stroke-linecap="round"/><path d="M72 17q18 2 17 18" fill="none" stroke="#d8dfe0" stroke-width="4" stroke-linecap="round"/><path d="M89 35q-3 15-16 8" fill="none" stroke="#d8dfe0" stroke-width="4" stroke-linecap="round"/>'};
-return '<svg class="gear-illustration" viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="gearGold" x2="0" y2="1"><stop stop-color="#fff0c8"/><stop offset=".5" stop-color="#d4a15a"/><stop offset="1" stop-color="#81502a"/></linearGradient></defs>'+(shapes[id]||shapes.starter)+'</svg>';};
+const gearIcon=(id)=>{
+ const catalog={
+  starter:[0,0,"Поплавочное удилище"],carbon:[0,0,"Карбоновое удилище"],master:[0,0,"Мастерское удилище"],
+  spinning:[0,1,"Спиннинг"],sea:[0,2,"Морское удилище"],bait:[3,0,"Черви"],
+  reel:[1,0,"Безынерционная катушка"],baitcast:[0,3,"Мультипликаторная катушка"],
+  line:[1,1,"Леска"],float:[1,2,"Поплавок"],floatSlim:[1,3,"Скользящий поплавок"],
+  hooks:[2,0,"Крючки"],sinkers:[2,1,"Грузила"],swivels:[2,2,"Вертлюги"],net:[2,3,"Подсак"],
+  maggots:[3,1,"Опарыш"],bloodworms:[3,2,"Мотыль"],corn:[3,3,"Кукуруза"]
+ };
+ const item=catalog[id]||catalog.starter;
+ return '<span class="gear-photo" role="img" aria-label="'+item[2]+'" style="--gear-x:'+item[1]+';--gear-y:'+item[0]+'"></span>';
+};
 
 const RODS=[{id:"starter",name:"Поплавочное удилище",price:0,speed:0.34,description:"Надёжная снасть для первых уловов."},{id:"carbon",name:"Лёгкое карбоновое",price:600,speed:0.42,description:"Лёгкое и отзывчивое удилище."},{id:"master",name:"Мастерское удилище",price:1400,speed:0.5,description:"Премиальная снасть для опытного рыбака."},{id:"spinning",name:"Спиннинг «Речной»",price:2100,speed:0.46,description:"Без поплавка — для активной ловли на блесну."},{id:"sea",name:"Морское удилище",price:4200,speed:0.38,description:"Мощная снасть с усиленным бланком для крупной рыбы."}];
 
@@ -77,7 +81,24 @@ class Game{
   if(title==="Магазин"){
    const rods=RODS.map(rod=>{const owned=this.data.equipment.ownedRods.includes(rod.id),selected=this.data.equipment.rod===rod.id;const action=owned?"equip-rod":"buy-rod",label=selected?"Выбрано":owned?"Выбрать":"Купить · "+rod.price+" ◈";return '<div class="tile shop-item"><div class="art gear-art">'+gearIcon(rod.id)+'</div><b>'+rod.name+'</b><small>'+rod.description+'<br>Скорость вываживания: '+Math.round(rod.speed/0.34*100)+'% от базовой</small><button class="task-claim" data-shop="'+action+'" data-id="'+rod.id+'" '+(selected?'disabled':'')+'>'+label+'</button></div>';}).join("");
    const baitFull=this.data.equipment.bait>=99;
-   return rods+'<div class="tile shop-item"><div class="art gear-art">'+gearIcon("bait")+'</div><b>Наживка</b><small>В запасе: '+this.data.equipment.bait+' из 99 порций. Ускоряет поклёвку и повышает шанс поймать редкую рыбу.</small><button class="task-claim" data-shop="buy-bait" '+(baitFull?'disabled':'')+'>Купить 3 · 90 ◈</button></div>';
+   const bait='<div class="tile shop-item"><div class="art gear-art">'+gearIcon("bait")+'</div><b>Наживка · черви</b><small>В запасе: '+this.data.equipment.bait+' из 99 порций. Ускоряет поклёвку.</small><button class="task-claim" data-shop="buy-bait" '+(baitFull?'disabled':'')+'>Купить 3 · 90 ◈</button></div>';
+   const gear=[
+    ["reel","Катушка","Плавный ход и точная регулировка фрикциона."],
+    ["baitcast","Мультипликаторная катушка","Для мощной и точной ловли."],
+    ["line","Леска","Прочная леска для разных условий."],
+    ["float","Поплавок","Классическая поплавочная оснастка."],
+    ["floatSlim","Скользящий поплавок","Для дальнего и глубокого заброса."],
+    ["hooks","Крючки","Разные формы для разных видов рыбы."],
+    ["sinkers","Грузила","Удерживают оснастку на нужной глубине."],
+    ["swivels","Вертлюги и застёжки","Помогают менять оснастку."],
+    ["net","Подсак","Для аккуратного завершения вываживания."],
+    ["maggots","Опарыш","Нежная наживка для мирной рыбы."],
+    ["bloodworms","Мотыль","Натуральная наживка для осторожной рыбы."],
+    ["corn","Кукуруза и тесто","Сладкая насадка для карпа и карася."]
+   ].map(([id,name,desc])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id)+'</div><b>'+name+'</b><small>'+desc+'</small></div>').join("");
+   return '<div class="gear-section-title">Удилища и спиннинги</div>'+rods+'<div class="gear-section-title">Катушки и оснастка</div>'+gear+'<div class="gear-section-title">Наживки</div>'+bait+[
+    ["earthworms","Черви"],["maggots","Опарыш"],["bloodworms","Мотыль"],["corn","Кукуруза"]
+   ].map(([id,name])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id==="earthworms"?"bait":id)+'</div><b>'+name+'</b><small>Отдельная иллюстрация наживки в каталоге снастей.</small></div>').join("");
   }
   if(title==="Рыбы"){
    const discovered=FISH.filter(f=>counts[f.name].length).length;
