@@ -40,14 +40,15 @@ export class FishingScene {
   }
 
   setRod(rodId) {
-    this.rodId = ["starter", "carbon", "master"].includes(rodId) ? rodId : "starter";
+    this.rodId = ["starter", "carbon", "master", "spinning", "sea"].includes(rodId) ? rodId : "starter";
+    this.floatVisible = ["starter", "carbon", "master"].includes(this.rodId) && ["waiting", "bite"].includes(this.state);
   }
 
   setState(state) {
     this.state = state;
     if (state === "casting") this.castStarted = performance.now();
     this.lineVisible = ["waiting", "bite", "reeling"].includes(state);
-    this.floatVisible = ["waiting", "bite"].includes(state);
+    this.floatVisible = ["starter", "carbon", "master"].includes(this.rodId) && ["waiting", "bite"].includes(state);
   }
 
   update(dt, time, progress = 1, holding = false) {
@@ -69,7 +70,7 @@ export class FishingScene {
     this.drawWaterLight();
     this.drawAtmosphere();
     this.drawRod();
-    if (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390)) this.drawFloat();
+    if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390))) this.drawFloat();
   }
 
   drawWaterLight() {
@@ -151,7 +152,11 @@ export class FishingScene {
       ? { grip: ["#182321", "#64736d", "#263a35"], blank: ["#101b1b", "#49645d", "#b7d2c7"], accent: "#a9c9bd" }
       : this.rodId === "master"
         ? { grip: ["#29251b", "#a98a4c", "#554126"], blank: ["#172c26", "#567b5e", "#e0c27a"], accent: "#e7cf8d" }
-        : { grip: ["#493a2b", "#c19a68", "#6f5338"], blank: ["#382f25", "#8d7049", "#f0dfb5"], accent: "#f0dfb5" };
+        : this.rodId === "spinning"
+          ? { grip: ["#17211f", "#344b45", "#101b19"], blank: ["#111c20", "#287c83", "#a9e0dc"], accent: "#b5efeb" }
+          : this.rodId === "sea"
+            ? { grip: ["#17202b", "#536477", "#202d3d"], blank: ["#172536", "#416b91", "#d0e4f2"], accent: "#d9ecf7" }
+            : { grip: ["#493a2b", "#c19a68", "#6f5338"], blank: ["#382f25", "#8d7049", "#f0dfb5"], accent: "#f0dfb5" };
 
     // Individual finish and detailing for the selected rod.
     c.shadowColor = "rgba(3, 15, 13, .55)";
@@ -213,7 +218,7 @@ export class FishingScene {
     blank.addColorStop(0.58, rodFinish.blank[1]);
     blank.addColorStop(1, rodFinish.blank[2]);
     c.strokeStyle = blank;
-    c.lineWidth = Math.max(2.1, w * 0.0032);
+    c.lineWidth = Math.max(2.1, w * (this.rodId === "sea" ? 0.0045 : this.rodId === "spinning" ? 0.0028 : 0.0032));
     c.beginPath();
     c.moveTo(curve.x0, curve.y0);
     c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
