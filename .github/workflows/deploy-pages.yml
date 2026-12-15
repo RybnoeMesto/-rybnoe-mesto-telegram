@@ -26,12 +26,9 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          node --input-type=module --check < src/scene.js
-          node --input-type=module --check < src/game.js
-          node --input-type=module --check < src/identity.js
-          node --input-type=module --check < src/telegram.js
-          node --input-type=module --check < api/telegram-webhook.js
-          node --input-type=module --check < src/save.js
+          for file in src/*.js api/*.js tests/*.js; do
+            node --input-type=module --check < "$file"
+          done
       - name: Verify game files
         run: |
           test -s index.html
