@@ -2,13 +2,12 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#163b39;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:manipulation}
 :root{
   /* Keep these values in sync with BACKGROUND_CONFIG in src/scene.js. */
-  --scene-background-scale:1;
   --scene-background-fit:contain;
 }
 body{
   background-color:#163b39;
   background-image:url("../assets/1797268023235.jpg"),url("../assets/1797268023235.jpg");
-  background-size:calc(100% * var(--scene-background-scale)) auto,cover;
+  background-size:var(--scene-background-fit),cover;
   background-position:50% 52%,50% 52%;
   background-repeat:no-repeat;
 }
