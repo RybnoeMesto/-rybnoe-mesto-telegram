@@ -91,14 +91,14 @@ try {
     marker: document.querySelector("#marker")?.style.left
   }));
   if (!reelUi.gaugeVisible) throw new Error("Reeling gauge did not appear");
-  if (!await page.locator("#gaugeFill").count()) throw new Error("Single tension gauge fill is missing");
-  if (await page.locator(".tension-meter, #tensionBar").count()) throw new Error("A second tension meter is still present");
+  if (!await page.locator("#gaugeFill").count()) throw new Error("Single danger gauge fill is missing");
+  if (await page.locator(".tension-meter, #tensionBar, .progress-meter, #progressBar").count()) throw new Error("A second progress/danger gauge is still present");
   await page.locator("#gaugeWrap.fish-struggling").waitFor({ timeout: 3000 });
-  const tensionMeter = await page.locator("#gaugeFill").evaluate(element => ({
+  const dangerGauge = await page.locator("#gaugeFill").evaluate(element => ({
     width: element.style.width,
     visible: element.getBoundingClientRect().width > 0
   }));
-  if (!tensionMeter.visible) throw new Error("Single tension gauge is not visible");
+  if (!dangerGauge.visible) throw new Error("Single danger gauge is not visible");
 
   // Verify a narrower landscape phone layout does not overflow or hide the game.
   await page.setViewportSize({ width: 800, height: 360 });
