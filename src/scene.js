@@ -116,12 +116,13 @@ export class FishingScene {
     image.decoding = "async";
     image.onload = () => { this.rodImage = image; this.prepareRodArtwork(image); };
     image.src = "./assets/rods/rod-" + fileNumber + ".png";
-    this.floatVisible = ["waiting", "bite"].includes(this.state);
+    this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(this.state);
   }
 
   setState(state) {
     this.state = state;
     if (state === "casting") this.castStarted = performance.now();
+    if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
     this.lineVisible = ["waiting", "bite", "reeling"].includes(state);
     this.floatVisible = ["waiting", "bite"].includes(state);
   }
@@ -131,13 +132,13 @@ export class FishingScene {
     const biteWave = (Math.sin(time / 118) + 1) / 2;
     const reelLoad = this.state === "reeling" ? (holding ? 1 : 0.72) * (0.88 + Math.sin(time / 235) * 0.12) : 0;
     const target = this.state === "bite" ? 0.48 + biteWave * 0.22 : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.9 + reelLoad * 0.1) : 0;
-    const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" ? 7.5 : this.state === "bite" ? 10 : 4.8));
+    const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" || this.state === "hookset" ? 7.5 : this.state === "bite" ? 10 : 4.8));
     this.bend += (target - this.bend) * smoothing;
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
     this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.8 : 0;
     this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
-    const tensionTarget = Number.isFinite(this.externalTension) ? this.externalTension : this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.16 : 0;
-    this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" ? 9 : 5.5)));
+    const tensionTarget = Number.isFinite(this.externalTension) ? this.externalTension : this.state === "reeling" ? (holding ? 1 : 0.42) : this.state === "hookset" ? 1 : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.12 : 0;
+    this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" || this.state === "hookset" ? 12 : 5.5)));
   }
 
   draw() {
@@ -145,13 +146,14 @@ export class FishingScene {
     c.clearRect(0, 0, this.width, this.height);
     // Keep the uploaded landscape untouched; draw only fishing equipment.
     this.drawRod();
-    if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || this.state === "casting")) this.drawFloat();
+    this.drawFishingLine();
+    if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || ["casting","hookset","reeling"].includes(this.state))) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
   }
 
   drawTerminalTackle() {
     const c = this.ctx, w = this.width, h = this.height;
-    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
+    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 900)) : 1;
     const ease = castProgress * castProgress * (3 - 2 * castProgress);
     const x = this.state === "casting"
       ? w * (0.475 + (0.685 - 0.475) * ease)
@@ -502,44 +504,29 @@ export class FishingScene {
   }
 
   getRodPose() {
-    const w = this.width, h = this.height, artwork = this.rodCanvas;
-    if (!artwork || !artwork.width || !artwork.height) {
-      return { fallback: true, baseX: w * 0.5, baseY: h * 0.985,
-        tipX: w * 0.5, tipY: h * 0.40 + this.bend * h * 0.035 };
+    const w=this.width,h=this.height,artwork=this.rodCanvas;
+    if(!artwork||!artwork.width||!artwork.height){
+      const baseX=w*.5,baseY=h*.94;
+      return {fallback:true,baseX,baseY,tipX:w*.82,tipY:h*.84+this.bend*h*.025};
     }
-
-    // Keep the rod slender and fully readable on narrow phone screens.
-    // The source artwork is horizontal (butt at left, tip at right).
-    const targetLength = h * 0.57;
-    const targetThickness = Math.min(w * 0.19, h * 0.12);
-    const scale = Math.min(targetLength / artwork.width, targetThickness / artwork.height);
-    const dw = artwork.width * scale;
-    const dh = artwork.height * scale;
-
-    const castProgress = this.state === "casting"
-      ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
-    const castEase = castProgress * castProgress * (3 - 2 * castProgress);
-    const idleSway = this.state === "idle" || this.state === "waiting"
-      ? Math.sin(this.time / 1050) * 0.0025 : 0;
-    const castSwing = this.state === "casting"
-      ? -0.035 * Math.sin(castEase * Math.PI) : 0;
-    const reelSwing = this.state === "reeling" ? -this.bend * 0.018 : 0;
-    const angle = -Math.PI / 2 + idleSway + castSwing + reelSwing;
-    const bottom = h * 0.985;
-    const flex = this.bend * h * 0.045;
-    const castLift = this.state === "casting"
-      ? -Math.sin(castEase * Math.PI) * h * 0.012 : 0;
-
-    // This is the exact same transform used to paint every rod segment.
-    // The tip point is at the centre of the last source-image strip.
-    const originX = w * 0.5 + dh * 0.5;
-    const localX = dw;
-    const localY = -dh * 0.5 + flex + castLift;
-    return {
-      artwork, dw, dh, scale, angle, bottom, originX, flex, castLift,
-      tipX: originX + Math.cos(angle) * localX - Math.sin(angle) * localY,
-      tipY: bottom + Math.sin(angle) * localX + Math.cos(angle) * localY
-    };
+    // Source rod artwork is horizontal: butt at left, tip at right.
+    const maxLength=Math.min(w*.76,h*.66);
+    const maxThickness=Math.min(w*.18,h*.105);
+    const scale=Math.min(maxLength/artwork.width,maxThickness/artwork.height);
+    const dw=artwork.width*scale,dh=artwork.height*scale;
+    const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
+    const castSwing=this.state==="casting"?.34*Math.sin(castProgress*Math.PI*2):0;
+    const idleSway=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*.012:0;
+    const reelSwing=this.state==="reeling"||this.state==="hookset"?-.035*this.bend:0;
+    const angle=-.055+idleSway+castSwing+reelSwing;
+    const originX=(w-dw)*.5;
+    const bottom=h*.945;
+    const flex=this.bend*h*.105;
+    const castLift=this.state==="casting"?-Math.sin(castProgress*Math.PI)*h*.035:0;
+    const localX=dw,localY=-dh*.5+flex+castLift;
+    return {artwork,dw,dh,scale,angle,bottom,originX,flex,castLift,
+      tipX:originX+Math.cos(angle)*localX-Math.sin(angle)*localY,
+      tipY:bottom+Math.sin(angle)*localX+Math.cos(angle)*localY};
   }
 
   getRodTip() {
@@ -548,111 +535,106 @@ export class FishingScene {
   }
 
   getFloatPosition() {
-    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
-    const castEase = castProgress * castProgress * (3 - 2 * castProgress);
-    const tip = this.getRodTip();
-    const landingX = this.width * 0.66;
-    const landingY = this.height * 0.588;
-    if (this.state === "casting") {
-      return {
-        x: tip.x + (landingX - tip.x) * castEase,
-        y: tip.y + (landingY - tip.y) * castEase - Math.sin(castEase * Math.PI) * this.height * 0.12,
-        castProgress,
-        castEase
-      };
+    const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):1;
+    const ease=castProgress*castProgress*(3-2*castProgress);
+    const tip=this.getRodTip();
+    const landingX=this.width*.68,landingY=this.height*.588;
+    if(this.state==="casting"){
+      return {x:tip.x+(landingX-tip.x)*ease,
+        y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.20,
+        castProgress,castEase:ease};
     }
-    return {
-      x: landingX + this.floatSway,
-      y: landingY + this.floatDip * 0.028,
-      castProgress,
-      castEase
-    };
+    if(this.state==="reeling"||this.state==="hookset"){
+      const pull=Math.max(0,Math.min(1,this.reelProgress??0));
+      const x=landingX+(this.width*.53-landingX)*pull;
+      const y=landingY+(this.height*.79-landingY)*pull;
+      return {x:x+Math.sin(this.time/115)*1.8,y:y+Math.sin(this.time/150)*1.4,castProgress,castEase:ease};
+    }
+    const bob=this.state==="bite"?(Math.sin(this.time/92)*4+Math.max(0,Math.sin(this.time/165))*5):0;
+    return {x:landingX+(this.state==="waiting"?Math.sin(this.time/760)*2.2:0),
+      y:landingY+(this.state==="waiting"?Math.sin(this.time/530)*1.7:0)+bob-this.floatDip*1.5,
+      castProgress,castEase:ease};
   }
 
   drawRod() {
-    const c = this.ctx, w = this.width, h = this.height;
-    const pose = this.getRodPose();
-    const artwork = pose.artwork;
-
-    if (artwork && artwork.width && artwork.height) {
-      const strips = 96;
-      const stripWidth = artwork.width / strips;
-      c.save();
-      c.translate(pose.originX, pose.bottom);
-      c.rotate(pose.angle);
-      c.shadowColor = "rgba(0,0,0,.22)";
-      c.shadowBlur = 2;
-      c.shadowOffsetX = 1;
-      c.shadowOffsetY = 1;
-
-      // Small overlapping slices create a continuous, gentle blank bend
-      // without stretching the reel, handle, or guides as one rubber shape.
-      for (let i = 0; i < strips; i++) {
-        const sx = i * stripWidth;
-        const sw = i === strips - 1 ? artwork.width - sx : stripWidth + 0.8;
-        const t = (i + 0.5) / strips;
-        const bendOffset = pose.flex * Math.pow(t, 2.25);
-        const castOffset = pose.castLift * t;
-        c.drawImage(
-          artwork, sx, 0, sw, artwork.height,
-          sx * pose.scale, -pose.dh + bendOffset + castOffset,
-          sw * pose.scale + 0.5, pose.dh
-        );
+    const c=this.ctx,pose=this.getRodPose(),artwork=pose.artwork;
+    if(artwork&&artwork.width&&artwork.height){
+      const strips=96,stripWidth=artwork.width/strips;
+      c.save();c.translate(pose.originX,pose.bottom);c.rotate(pose.angle);
+      c.shadowColor="rgba(0,0,0,.24)";c.shadowBlur=3;c.shadowOffsetY=2;
+      for(let i=0;i<strips;i++){
+        const sx=i*stripWidth,sw=i===strips-1?artwork.width-sx:stripWidth+.8;
+        const t=(i+.5)/strips;
+        const bendOffset=pose.flex*Math.pow(t,2.25);
+        const castOffset=pose.castLift*t;
+        c.drawImage(artwork,sx,0,sw,artwork.height,
+          sx*pose.scale,-pose.dh+bendOffset+castOffset,
+          sw*pose.scale+.5,pose.dh);
       }
       c.restore();
-
-      if (this.lineVisible || this.state === "casting") {
-        const tip = this.getRodTip();
-        const float = this.getFloatPosition();
-        c.save();
-        c.beginPath();
-        c.moveTo(tip.x, tip.y);
-        if (this.state === "casting") {
-          c.quadraticCurveTo(
-            tip.x + (float.x - tip.x) * 0.48,
-            Math.min(tip.y, float.y) - h * 0.085,
-            float.x, float.y
-          );
-        } else if (this.state === "reeling") {
-          const slack = 1 - this.lineTension;
-          c.bezierCurveTo(
-            tip.x + (float.x - tip.x) * 0.30, tip.y + h * (0.10 + slack * 0.05),
-            w * 0.60, h * 0.64, w * 0.625, h * 0.705
-          );
-        } else {
-          const slack = 1 - this.lineTension;
-          c.bezierCurveTo(
-            tip.x + (float.x - tip.x) * 0.32, tip.y + h * (0.10 + slack * 0.055),
-            tip.x + (float.x - tip.x) * 0.72, float.y - h * (0.045 + slack * 0.025),
-            float.x, float.y
-          );
-        }
-        c.strokeStyle = "rgba(229,240,232,.9)";
-        c.lineWidth = 0.85;
-        c.lineCap = "round";
-        c.lineJoin = "round";
-        c.shadowBlur = 0;
-        c.stroke();
-        c.restore();
-      }
-      return;
+    }else{
+      c.save();c.strokeStyle="#293d35";c.lineWidth=Math.max(4,this.width*.006);c.lineCap="round";
+      c.beginPath();c.moveTo(this.width*.16,this.height*.94);
+      c.quadraticCurveTo(this.width*.48,this.height*.91,this.width*.84,pose.tipY);c.stroke();c.restore();
     }
+  }
 
-    // Fallback rod uses the same centred, bottom-anchored composition.
-    c.save();
-    c.strokeStyle = "#293d35";
-    c.lineWidth = Math.max(4, w * 0.006);
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(pose.baseX, pose.baseY);
-    c.quadraticCurveTo(w * 0.49, h * 0.70, pose.tipX, pose.tipY);
-    c.stroke();
-    c.restore();
+  drawFishingLine(){
+    if(!this.lineVisible&&this.state!=="casting")return;
+    const c=this.ctx,w=this.width,h=this.height,tip=this.getRodTip(),float=this.getFloatPosition();
+    const tension=Math.max(0,Math.min(1,this.lineTension));
+    const slack=(1-tension)*Math.min(h*.14,Math.abs(float.x-tip.x)*.20);
+    c.save();c.beginPath();c.moveTo(tip.x,tip.y);
+    if(this.state==="casting"){
+      c.quadraticCurveTo((tip.x+float.x)*.5,Math.min(tip.y,float.y)-h*.12,float.x,float.y);
+    }else{
+      const dx=float.x-tip.x,dy=float.y-tip.y;
+      const sag=slack*(this.state==="bite"?.35:1);
+      c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag,
+        tip.x+dx*.72,float.y-dy*.08+sag*.35,float.x,float.y);
+    }
+    c.strokeStyle="rgba(231,244,239,.94)";c.lineWidth=1;c.lineCap="round";
+    c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();c.restore();
   }
 
   drawFloat() {
-    const c = this.ctx;
-    const { x, y, castProgress } = this.getFloatPosition();
+    const c=this.ctx,{x,y,castProgress}=this.getFloatPosition();
+    const bite=this.state==="bite",pulse=(Math.sin(this.time/360)+1)/2;
+    const surfaceY=y+9;
+    c.save();
+    // Expanding, fading rings at the float; faster and stronger during a bite.
+    const ringCount=bite?3:2;
+    for(let i=0;i<ringCount;i++){
+      const period=bite?560:1850;
+      const phase=((this.time+(i*period/ringCount))%period)/period;
+      const radius=4+phase*(bite?31:23);
+      c.globalAlpha=(1-phase)*(bite?.34:.18);
+      c.strokeStyle="#e7f2e8";c.lineWidth=bite?1.25:1;
+      c.beginPath();c.ellipse(x,surfaceY,radius,radius*.18,0,0,Math.PI*2);c.stroke();
+    }
+    if(bite){
+      c.globalAlpha=.28+pulse*.22;c.fillStyle="#f0f5e7";
+      for(let i=0;i<3;i++){const a=this.time/95+i*2.1;c.beginPath();c.arc(x+Math.cos(a)*9,surfaceY-3+Math.sin(a)*3,1.1,0,Math.PI*2);c.fill();}
+    }
+    if(this.state==="casting"&&castProgress>.88){
+      const splash=(castProgress-.88)/.12;c.globalAlpha=(1-splash)*.42;
+      c.strokeStyle="#f3f7ed";c.beginPath();c.ellipse(x,surfaceY,4+splash*18,1+splash*4,0,0,Math.PI*2);c.stroke();
+    }
+    const dip=bite?Math.max(0,Math.sin(this.time/92))*8:0;
+    c.globalAlpha=1-(bite?Math.max(0,Math.sin(this.time/92))*.38:0);
+    c.shadowColor="rgba(4,20,17,.7)";c.shadowBlur=5;
+    c.fillStyle="#eee5ce";c.beginPath();
+    c.moveTo(x,y-9+dip);c.quadraticCurveTo(x+3.3,y-4+dip,x+2.7,y+4+dip);
+    c.quadraticCurveTo(x+2,y+10+dip,x,y+12+dip);c.quadraticCurveTo(x-2,y+10+dip,x-2.7,y+4+dip);
+    c.quadraticCurveTo(x-3.3,y-4+dip,x,y-9+dip);c.fill();
+    c.shadowBlur=0;c.fillStyle="#b83f32";c.beginPath();
+    c.moveTo(x,y-11+dip);c.quadraticCurveTo(x+2.3,y-8+dip,x+2,y-3+dip);
+    c.lineTo(x-2,y-3+dip);c.quadraticCurveTo(x-2.3,y-8+dip,x,y-11+dip);c.fill();
+    c.strokeStyle="#f3e6c9";c.lineWidth=.9;c.beginPath();c.moveTo(x,y+11+dip);c.lineTo(x,y+16+dip);c.stroke();
+    c.restore();
+  }
+
+} = this.getFloatPosition();
     const pulse = (Math.sin(this.time / 420) + 1) / 2;
     const submerged = this.state === "bite" ? Math.max(0, Math.min(1, (this.floatDip - 0.55) / 1.8)) : 0;
     c.save();
