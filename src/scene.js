@@ -60,6 +60,16 @@ const clamp01 = value => Math.max(0, Math.min(1, Number(value) || 0));
 export function castProgressAt(time, startedAt = 0) {
   return clamp01((Number(time) - Number(startedAt)) / CAST_DURATION_MS);
 }
+export function sceneTensionTarget(state, externalTension, holding = false, biteWave = 0) {
+  // Fish-provided tension belongs only to an active retrieve. Never let the
+  // previous fish's load leak into waiting, bite, hookset, or idle visuals.
+  if (state === "reeling" && Number.isFinite(externalTension)) return clamp01(externalTension);
+  if (state === "reeling") return holding ? 1 : 0.42;
+  if (state === "hookset") return 1;
+  if (state === "bite") return 0.82 + clamp01(biteWave) * 0.16;
+  if (state === "waiting") return 0.12;
+  return 0;
+}
 export function smoothSceneValue(current, target, deltaSeconds, rate) {
   const dt = Math.max(0, Math.min(0.1, Number(deltaSeconds) || 0));
   const speed = Math.max(0, Number(rate) || 0);
@@ -314,12 +324,7 @@ export class FishingScene {
     const step = Math.max(0, Math.min(0.1, Number(dt) || 0));
     const biteWave = (Math.sin(time / 118) + 1) / 2;
     const reelLoad = this.state === "reeling" ? (holding ? 1 : 0.72) * (0.88 + Math.sin(time / 235) * 0.12) : 0;
-    const tensionTarget = Number.isFinite(this.externalTension)
-      ? clamp01(this.externalTension)
-      : this.state === "reeling" ? (holding ? 1 : 0.42)
-        : this.state === "hookset" ? 1
-          : this.state === "bite" ? 0.82 + biteWave * 0.16
-            : this.state === "waiting" ? 0.12 : 0;
+    const tensionTarget = sceneTensionTarget(this.state, this.externalTension, holding, biteWave);
 
     // Visual values deliberately lag behind the gameplay values. This keeps
     // the rod, line and float moving continuously without changing catch logic.
