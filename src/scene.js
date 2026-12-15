@@ -64,6 +64,7 @@ export class FishingScene {
     this.rodId = "rod01";
     this.rodImage = new Image();
     this.rodCanvas = null;
+    this.rodAlignedMeta = null;
     this.rodImage.decoding = "async";
     this.rodImage.onload = () => this.prepareRodArtwork(this.rodImage);
     this.rodImage.src = "./assets/rods/rod-01.png";
@@ -249,6 +250,8 @@ export class FishingScene {
   }
   setRod(rodId) {
     this.rodId = /^rod(0[1-9]|1[0-2])$/.test(rodId) ? rodId : "rod01";
+    this.rodCanvas = null;
+    this.rodAlignedMeta = null;
     const fileNumber = this.rodId.slice(3);
     const image = new Image();
     image.decoding = "async";
