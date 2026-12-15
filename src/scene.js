@@ -193,9 +193,59 @@ export class FishingScene {
       resultCtx.imageSmoothingQuality = "high";
       resultCtx.drawImage(canvas, minX, minY, resultCanvas.width, resultCanvas.height, 0, 0, resultCanvas.width, resultCanvas.height);
     }
-    this.rodCropOrigin = { x: maxX >= minX ? minX : 0, y: maxY >= minY ? minY : 0 };
-    if (setActive) this.rodCanvas = resultCanvas;
-    return resultCanvas;
+    const cropX = maxX >= minX ? minX : 0;
+    const cropY = maxY >= minY ? minY : 0;
+    // Align each source illustration to its actual butt-to-tip axis before
+    // bending. This makes the strips true cross-sections of the blank.
+    const sourceButtX = ROD_ART_BUTT_X * width - cropX;
+    const sourceButtY = ROD_ART_BUTT_Y * height - cropY;
+    const axisDX = (ROD_ART_TIP_X - ROD_ART_BUTT_X) * width;
+    const axisDY = (ROD_ART_TIP_Y - ROD_ART_BUTT_Y) * height;
+    const sourceLength = Math.hypot(axisDX, axisDY);
+    const sourceAngle = Math.atan2(axisDY, axisDX);
+    const diagonal = Math.ceil(Math.hypot(resultCanvas.width, resultCanvas.height));
+    const aligned = document.createElement("canvas");
+    aligned.width = diagonal * 2 + 16;
+    aligned.height = diagonal * 2 + 16;
+    const alignedCtx = aligned.getContext("2d");
+    alignedCtx.imageSmoothingEnabled = true;
+    alignedCtx.imageSmoothingQuality = "high";
+    const alignedButtX = aligned.width / 2;
+    const alignedButtY = aligned.height / 2;
+    alignedCtx.translate(alignedButtX, alignedButtY);
+    alignedCtx.rotate(-sourceAngle);
+    alignedCtx.drawImage(resultCanvas, -sourceButtX, -sourceButtY);
+
+    const alignedPixels = alignedCtx.getImageData(0, 0, aligned.width, aligned.height).data;
+    let ax0 = aligned.width, ay0 = aligned.height, ax1 = -1, ay1 = -1;
+    for (let y = 0; y < aligned.height; y++) for (let x = 0; x < aligned.width; x++) {
+      if (alignedPixels[(y * aligned.width + x) * 4 + 3] > 18) {
+        if (x < ax0) ax0 = x;
+        if (x > ax1) ax1 = x;
+        if (y < ay0) ay0 = y;
+        if (y > ay1) ay1 = y;
+      }
+    }
+    let finalArtwork = aligned;
+    if (ax1 >= ax0 && ay1 >= ay0) {
+      const alignedPad = Math.max(2, Math.round(Math.min(aligned.width, aligned.height) * 0.001));
+      ax0 = Math.max(0, ax0 - alignedPad);
+      ay0 = Math.max(0, ay0 - alignedPad);
+      ax1 = Math.min(aligned.width - 1, ax1 + alignedPad);
+      ay1 = Math.min(aligned.height - 1, ay1 + alignedPad);
+      finalArtwork = document.createElement("canvas");
+      finalArtwork.width = ax1 - ax0 + 1;
+      finalArtwork.height = ay1 - ay0 + 1;
+      const finalCtx = finalArtwork.getContext("2d");
+      finalCtx.imageSmoothingEnabled = true;
+      finalCtx.imageSmoothingQuality = "high";
+      finalCtx.drawImage(aligned, ax0, ay0, finalArtwork.width, finalArtwork.height, 0, 0, finalArtwork.width, finalArtwork.height);
+    }
+    if (setActive) {
+      this.rodCanvas = finalArtwork;
+      this.rodAlignedMeta = { buttX: alignedButtX - ax0, buttY: alignedButtY - ay0, sourceLength };
+    }
+    return finalArtwork;
   }
   setRod(rodId) {
     this.rodId = /^rod(0[1-9]|1[0-2])$/.test(rodId) ? rodId : "rod01";
@@ -603,7 +653,9 @@ export class FishingScene {
   getRodPose() {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
     const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
-    const load=Math.max(0,Math.min(1,Number(this.bend)||0));
+    const rodRank=Math.max(1,Math.min(12,Number(String(this.rodId||"rod01").slice(3))||1));
+    const rodFlexFactor=1.18-(rodRank-1)*0.045;
+    const load=Math.max(0,Math.min(1,(Number(this.bend)||0)*rodFlexFactor));
     const retrieve=Math.max(0,Math.min(1,Number(this.reelProgress)||0));
     const flexX=ROD_IDLE_BEND_X+ROD_LOAD_BEND_X*load;
     const flexY=ROD_IDLE_BEND_Y+ROD_LOAD_BEND_Y*load;
@@ -627,15 +679,11 @@ export class FishingScene {
     const dx=tipX-anchorX,dy=tipY-anchorY;
     const angle=Math.atan2(dy,dx);
     if(!artwork||!artwork.width||!artwork.height)return {fallback:true,baseX:anchorX,baseY:anchorY,tipX,tipY,angle,path:p,load};
-    const origin=this.rodCropOrigin||{x:0,y:0};
-    const buttX=ROD_ART_BUTT_X*this.rodImage.naturalWidth-origin.x;
-    const buttY=ROD_ART_BUTT_Y*this.rodImage.naturalHeight-origin.y;
-    const sourceDX=(ROD_ART_TIP_X-ROD_ART_BUTT_X)*this.rodImage.naturalWidth;
-    const sourceDY=(ROD_ART_TIP_Y-ROD_ART_BUTT_Y)*this.rodImage.naturalHeight;
-    const sourceLength=Math.hypot(sourceDX,sourceDY);
+    const aligned=this.rodAlignedMeta||{buttX:artwork.width*.08,buttY:artwork.height*.5,sourceLength:artwork.width*.84};
+    const buttX=aligned.buttX,buttY=aligned.buttY,sourceLength=aligned.sourceLength;
     const scale=(h*.43)/sourceLength;
     return {artwork,scale,anchorX,anchorY,buttX,buttY,tipX,tipY,angle,path:p,load,sourceLength,
-      sourceAngle:FISHING_SCENE_CONFIG.rod.sourceAngle+ROD_SPRITE_ORIENTATION_DEG*Math.PI/180};
+      sourceAngle:ROD_SPRITE_ORIENTATION_DEG*Math.PI/180};
   }
   getRodTip() {
     const pose = this.getRodPose();
@@ -701,20 +749,21 @@ export class FishingScene {
   drawRod() {
     const c=this.ctx,pose=this.getRodPose(),artwork=pose.artwork;
     if(artwork&&artwork.width&&artwork.height){
-      const strips=180,stripWidth=artwork.width/strips;
+      const strips=220,stripWidth=pose.sourceLength/strips;
       c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
       c.shadowColor="rgba(0,0,0,.24)";c.shadowBlur=3;c.shadowOffsetY=2;
       for(let i=0;i<strips;i++){
-        const sx=i*stripWidth,sw=Math.min(stripWidth+.8,artwork.width-sx);
+        const sx=pose.buttX+i*stripWidth,sw=Math.min(stripWidth+1.1,artwork.width-sx);
+        if(sw<=0)continue;
         const centerX=sx+sw*.5;
-        const t=Math.max(0,Math.min(1,(centerX-pose.buttX)/(ROD_ART_TIP_X*this.rodImage.naturalWidth-ROD_ART_BUTT_X*this.rodImage.naturalWidth)));
+        const t=Math.max(0,Math.min(1,(centerX-pose.buttX)/pose.sourceLength));
         const point=this.rodPoint(t,pose.path);
-        const epsilon=.003;
+        const epsilon=.0025;
         const before=this.rodPoint(Math.max(0,t-epsilon),pose.path);
         const after=this.rodPoint(Math.min(1,t+epsilon),pose.path);
         const tangent=Math.atan2(after.y-before.y,after.x-before.x);
         c.save();c.translate(point.x,point.y);
-        c.rotate(tangent-pose.sourceAngle);
+        c.rotate(tangent);
         c.scale(pose.scale,pose.scale);
         c.drawImage(artwork,sx,0,sw,artwork.height,
           -(centerX-pose.buttX),-pose.buttY,sw,artwork.height);
