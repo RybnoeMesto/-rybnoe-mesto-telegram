@@ -12,19 +12,34 @@ const artMarkup=(art)=>{
 };
 const fishImage=(fish,extra="")=>fish.image?'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">':'<span class="unknown-fish" aria-label="'+fish.name+'">🐟</span>';
 const gearIcon=(id)=>{
+ const rodNames=["Лёгкая тростинка","Рыбацкая классика","Тихая заводь","Карбоновый старт","Речной охотник","Стальной характер","Мощь глубин","Чёрная акула","Золотой трофей","Железный гигант","Титановый шторм","Легенда глубин"];
  const catalog={
-  starter:["starter","Поплавочное удилище"],carbon:["carbon","Карбоновое удилище"],master:["master","Мастерское удилище"],
-  spinning:["spinning","Спиннинг"],sea:["sea","Морское удилище"],bait:["worms","Черви"],
-  reel:["reel","Безынерционная катушка"],baitcast:["baitcast","Мультипликаторная катушка"],
+  bait:["worms","Черви"],reel:["reel","Безынерционная катушка"],baitcast:["baitcast","Мультипликаторная катушка"],
   line:["line","Леска"],float:["float","Поплавок"],floatSlim:["floatSlim","Скользящий поплавок"],
   hooks:["hooks","Крючки"],sinkers:["sinkers","Грузила"],swivels:["swivels","Вертлюги"],net:["net","Подсак"],
   maggots:["maggots","Опарыш"],bloodworms:["bloodworms","Мотыль"],corn:["corn","Кукуруза"]
  };
- const item=catalog[id]||catalog.starter;
- return '<img class="gear-photo" src="./assets/gear/'+item[0]+'.svg" alt="'+item[1]+'" loading="lazy">';
+ const rodMatch=id.match(/^rod(\\d{2})$/);
+ const item=rodMatch?["../rods/rod-"+rodMatch[1]+".png",rodNames[Number(rodMatch[1])-1]]:catalog[id]||catalog.bait;
+ const folder=rodMatch?"assets":"gear";
+ const prefix=rodMatch?"./assets/rods/":"./assets/gear/";
+ return '<img class="gear-photo" src="'+prefix+(rodMatch?"rod-"+rodMatch[1]+".png":item[0]+".svg")+'" alt="'+item[1]+'" loading="lazy">';
 };
 
-const RODS=[{id:"starter",name:"Поплавочное удилище",price:0,speed:0.34,description:"Надёжная снасть для первых уловов."},{id:"carbon",name:"Лёгкое карбоновое",price:600,speed:0.42,description:"Лёгкое и отзывчивое удилище."},{id:"master",name:"Мастерское удилище",price:1400,speed:0.5,description:"Премиальная снасть для опытного рыбака."},{id:"spinning",name:"Спиннинг «Речной»",price:2100,speed:0.46,description:"Без поплавка — для активной ловли на блесну."},{id:"sea",name:"Морское удилище",price:4200,speed:0.38,description:"Мощная снасть с усиленным бланком для крупной рыбы."}];
+const RODS=[
+ {id:"rod01",name:"Лёгкая тростинка",price:0,speed:0.30,description:"Самая лёгкая и хрупкая удочка для первых уловов."},
+ {id:"rod02",name:"Рыбацкая классика",price:450,speed:0.33,description:"Простая универсальная удочка для спокойной рыбалки."},
+ {id:"rod03",name:"Тихая заводь",price:900,speed:0.36,description:"Послушная удочка для аккуратной ловли."},
+ {id:"rod04",name:"Карбоновый старт",price:1500,speed:0.39,description:"Лёгкий карбоновый бланк с хорошим запасом прочности."},
+ {id:"rod05",name:"Речной охотник",price:2300,speed:0.42,description:"Уверенная снасть для рыбалки на реке."},
+ {id:"rod06",name:"Стальной характер",price:3300,speed:0.45,description:"Усиленная конструкция для серьёзного улова."},
+ {id:"rod07",name:"Мощь глубин",price:4600,speed:0.48,description:"Мощная удочка для тяжёлой оснастки."},
+ {id:"rod08",name:"Чёрная акула",price:6200,speed:0.51,description:"Крепкая снасть для сильной рыбы."},
+ {id:"rod09",name:"Золотой трофей",price:8200,speed:0.54,description:"Профессиональная удочка с высоким запасом прочности."},
+ {id:"rod10",name:"Железный гигант",price:10500,speed:0.57,description:"Тяжёлая и надёжная удочка для крупной добычи."},
+ {id:"rod11",name:"Титановый шторм",price:13200,speed:0.60,description:"Почти не уступает по прочности самым мощным моделям."},
+ {id:"rod12",name:"Легенда глубин",price:16500,speed:0.64,description:"Самая крепкая удочка в первой коллекции."}
+];
 
 class Game{
  constructor(){this.inventorySort="newest";this.fishFilter="local";this.data=loadSave();this.resetDaily();this.resetMarketOrder();this.playerName=getTelegramPlayerName(window.Telegram?.WebApp?.initDataUnsafe?.user);this.scene=new FishingScene($("fx"));this.scene.setRod(this.data.equipment.rod);this.applyLocation();this.state="idle";this.biteTimer=null;this.castTimer=null;this.progress=0;this.holding=false;this.last=0;this.activeCatch=null;this.castUsedBait=false;this.lastEnvironmentUpdate=0;this.bind();this.updateWallet();this.updateIdentity();this.persist();this.say("Добро пожаловать, "+this.playerName+"! Ты на "+this.currentLocation().name+". Забрасывай удочку — удачного клёва!");this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);}
@@ -101,7 +116,7 @@ class Game{
     ["bloodworms","Мотыль","Натуральная наживка для осторожной рыбы."],
     ["corn","Кукуруза и тесто","Сладкая насадка для карпа и карася."]
    ].map(([id,name,desc])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id)+'</div><b>'+name+'</b><small>'+desc+'</small></div>').join("");
-   return '<div class="gear-section-title">Удилища и спиннинги</div>'+rods+'<div class="gear-section-title">Катушки и оснастка</div>'+gear+'<div class="gear-section-title">Наживки</div>'+bait+[
+   return '<div class="gear-section-title">Удочки · 12 моделей</div>'+rods+'<div class="gear-section-title">Катушки и оснастка</div>'+gear+'<div class="gear-section-title">Наживки</div>'+bait+[
     ["maggots","Опарыш"],["bloodworms","Мотыль"],["corn","Кукуруза"]
    ].map(([id,name])=>'<div class="tile gear-catalog-item"><div class="art gear-art">'+gearIcon(id)+'</div><b>'+name+'</b><small>Отдельная иллюстрация наживки в каталоге снастей.</small></div>').join("");
   }
