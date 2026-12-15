@@ -5,12 +5,18 @@ export const BACKGROUND_CONFIG = Object.freeze({
 });
 
 // Fishing-scene tuning. Coordinates are normalized to the current viewport.
+// Rod placement: tune these four values to move, scale and rotate the rod.
+export const ROD_ANCHOR_X = 0.56;
+export const ROD_ANCHOR_Y = 0.84;
+export const ROD_LENGTH_RATIO = 0.38;
+export const ROD_BASE_ANGLE_DEG = -32;
+
 export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
 
 export const FISHING_SCENE_CONFIG = Object.freeze({
   waterBounds: Object.freeze({ left: 0.035, right: 0.965, top: 0.515, bottom: 0.985 }),
   // Rod artwork is scaled to stay inside the visible water frame on portrait and landscape screens.
-  rod: Object.freeze({ maxWidth: 0.90, maxHeight: 0.18, bottom: 0.955, angle: -0.045 }),
+  rod: Object.freeze({ angle: ROD_BASE_ANGLE_DEG * Math.PI / 180 }),
   // Compact leader: distance is the smaller of these viewport-relative limits.
   line: Object.freeze({ maxLengthWidth: 0.065, maxLengthHeight: 0.052, waterY: 0.91, tensionSag: 0.009 }),
   // Small, crisp float; all dimensions are scaled together.
@@ -544,41 +550,30 @@ export class FishingScene {
 
   getRodPose() {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
-    const bounds=FISHING_SCENE_CONFIG.waterBounds,rodCfg=FISHING_SCENE_CONFIG.rod;
-    if(!artwork||!artwork.width||!artwork.height){
-      const baseX=Math.max(w*bounds.left,Math.min(w*bounds.right-w*.62,w*.19));
-      const baseY=Math.max(h*bounds.top,Math.min(h*bounds.bottom,h*.94));
-      return {fallback:true,baseX,baseY,tipX:Math.max(w*bounds.left,Math.min(w*bounds.right,baseX+w*.62)),
-        tipY:Math.max(h*bounds.top,Math.min(h*bounds.bottom,baseY-h*.10))};
-    }
-    // Source rod artwork is horizontal: butt at left and tip at right.
-    const waterWidth=w*(bounds.right-bounds.left);
-    const maxLength=Math.min(waterWidth*rodCfg.maxWidth,h*.82);
-    const maxThickness=Math.min(w*.25,h*rodCfg.maxHeight);
-    const scale=Math.min(maxLength/artwork.width,maxThickness/artwork.height);
-    const dw=artwork.width*scale,dh=artwork.height*scale;
+    const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
     const castSwing=this.state==="casting"?.34*Math.sin(castProgress*Math.PI*2):0;
     const idleSway=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*.012:0;
     const reelSwing=this.state==="reeling"||this.state==="hookset"?-.035*this.bend:0;
-    const angle=rodCfg.angle+idleSway+castSwing+reelSwing;
+    const angle=FISHING_SCENE_CONFIG.rod.angle+idleSway+castSwing+reelSwing;
     const flex=Math.max(0,Math.min(h*.105,(Number(this.bend)||0)*h*.105));
     const castLift=this.state==="casting"?-Math.sin(castProgress*Math.PI)*h*.035:0;
-    // Calculate rotated artwork bounds and clamp its anchor, not just its tip.
+    const targetLength=Math.min(w,h)*ROD_LENGTH_RATIO;
+    if(!artwork||!artwork.width||!artwork.height){
+      const tipX=anchorX+Math.cos(angle)*targetLength;
+      const tipY=anchorY+Math.sin(angle)*targetLength;
+      return {fallback:true,baseX:anchorX,baseY:anchorY,tipX,tipY,angle};
+    }
+    // Artwork is horizontal: its butt end is anchored at the configured screen point.
+    const scale=targetLength/artwork.width;
+    const dw=artwork.width*scale,dh=artwork.height*scale;
     const cos=Math.cos(angle),sin=Math.sin(angle);
-    const localCorners=[[0,-dh],[dw,-dh],[dw,0],[0,0],[dw,-dh*.5+flex+castLift]];
-    const rotated=localCorners.map(([x,y])=>({x:cos*x-sin*y,y:sin*x+cos*y}));
-    const minX=Math.min(...rotated.map(p=>p.x)),maxX=Math.max(...rotated.map(p=>p.x));
-    const minY=Math.min(...rotated.map(p=>p.y)),maxY=Math.max(...rotated.map(p=>p.y));
-    const left=w*bounds.left,right=w*bounds.right,top=h*bounds.top,bottomBound=h*bounds.bottom;
-    const originX=Math.max(left-minX,Math.min(right-maxX,(w-dw)*.5));
-    const bottom=Math.max(top-minY,Math.min(bottomBound-maxY,h*rodCfg.bottom));
-    const tipLocal=rotated[4];
-    return {artwork,dw,dh,scale,angle,bottom,originX,flex,castLift,
-      tipX:Math.max(left,Math.min(right,originX+tipLocal.x)),
-      tipY:Math.max(top,Math.min(bottomBound,bottom+tipLocal.y))};
+    // The tip follows the same bend and cast lift used by drawRod().
+    const tipLocal={x:cos*dw-sin*(-dh+flex+castLift),
+      y:sin*dw+cos*(-dh+flex+castLift)};
+    return {artwork,dw,dh,scale,angle,bottom:anchorY,originX:anchorX,flex,castLift,
+      tipX:anchorX+tipLocal.x,tipY:anchorY+tipLocal.y};
   }
-
   getRodTip() {
     const pose = this.getRodPose();
     return { x: pose.tipX, y: pose.tipY };
