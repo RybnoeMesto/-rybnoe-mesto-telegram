@@ -1,8 +1,8 @@
-import {FishingScene} from "./scene.js?v=20261215-8";
+import {FishingScene} from "./scene.js?v=20261215-9";
 import {loadSave, SAVE_KEY} from "./save.js";
 import {FISH, chooseFish} from "./fish.js?v=20261215-2";
 import {getFishGuide} from "./fish-guide.js";
-import { getBiteDelay, ReelingMechanic, calculateCatch, partitionFishForSale, sortFishInventory } from "./mechanics.js";
+import { getBiteDelay, ReelingMechanic, calculateCatch, partitionFishForSale, sortFishInventory } from "./mechanics.js?v=20261215-1";
 import { getTelegramPlayerName, escapeHtml } from "./identity.js";
 import { LOCATIONS, getLocation } from "./locations.js";
 const $=id=>document.getElementById(id);
