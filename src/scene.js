@@ -1,3 +1,12 @@
+// Fishing-scene tuning. Water bounds are normalized to the visible play area.
+export const FISHING_SCENE_CONFIG = Object.freeze({
+  waterBounds: Object.freeze({ left: 0.035, right: 0.965, top: 0.515, bottom: 0.985 }),
+  rod: Object.freeze({ maxWidth: 0.82, maxHeight: 0.145, bottom: 0.965, angle: -0.045 }),
+  line: Object.freeze({ maxLengthWidth: 0.145, maxLengthHeight: 0.115, waterY: 0.615, tensionSag: 0.018 }),
+  float: Object.freeze({ scale: 0.58, bodyWidth: 1.9, stemHeight: 3 }),
+  ripples: Object.freeze({ idlePeriod: 1850, bitePeriod: 560, retrievePeriod: 690, idleRadius: 17, biteRadius: 25, retrieveRadius: 29, idleAlpha: 0.16, biteAlpha: 0.34, retrieveAlpha: 0.30 })
+});
+
 export function rodBendTarget(state, progress = 1, holding = false) {
   if (state === "bite") return 0.58;
   if (state !== "reeling") return 0;
@@ -117,7 +126,7 @@ export class FishingScene {
     image.decoding = "async";
     image.onload = () => { this.rodImage = image; this.prepareRodArtwork(image); };
     image.src = "./assets/rods/rod-" + fileNumber + ".png";
-    this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(this.state);
+    this.floatVisible = ["waiting", "bite"].includes(this.state);
   }
 
   setState(state) {
@@ -125,7 +134,7 @@ export class FishingScene {
     if (state === "casting") this.castStarted = performance.now();
     if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
     this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
-    this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
+    this.floatVisible = ["waiting", "bite"].includes(state);
   }
 
   update(dt, time, progress = 1, holding = false) {
@@ -150,7 +159,7 @@ export class FishingScene {
     // Keep the uploaded landscape untouched; draw only fishing equipment.
     this.drawRod();
     this.drawFishingLine();
-    if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || ["casting","hookset","reeling"].includes(this.state))) this.drawFloat();
+    if (this.rodId !== "spinning" && this.rodId !== "sea" && this.floatVisible && ["waiting","bite"].includes(this.state)) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
   }
 
@@ -513,23 +522,27 @@ export class FishingScene {
       return {fallback:true,baseX,baseY,tipX:w*.82,tipY:h*.84+this.bend*h*.025};
     }
     // Source rod artwork is horizontal: butt at left, tip at right.
-    const maxLength=Math.min(w*.90,h*.78);
-    const maxThickness=Math.min(w*.23,h*.14);
+    const bounds=FISHING_SCENE_CONFIG.waterBounds,rodCfg=FISHING_SCENE_CONFIG.rod;
+    const waterWidth=w*(bounds.right-bounds.left);
+    const maxLength=Math.min(waterWidth*rodCfg.maxWidth,h*.78);
+    const maxThickness=Math.min(w*.23,h*rodCfg.maxHeight);
     const scale=Math.min(maxLength/artwork.width,maxThickness/artwork.height);
     const dw=artwork.width*scale,dh=artwork.height*scale;
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
     const castSwing=this.state==="casting"?.34*Math.sin(castProgress*Math.PI*2):0;
     const idleSway=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*.012:0;
     const reelSwing=this.state==="reeling"||this.state==="hookset"?-.035*this.bend:0;
-    const angle=-.055+idleSway+castSwing+reelSwing;
-    const originX=(w-dw)*.5;
-    const bottom=h*.955;
+    const angle=rodCfg.angle+idleSway+castSwing+reelSwing;
+    const originX=Math.max(w*bounds.left,Math.min(w*bounds.right-dw,(w-dw)*.5));
+    const bottom=Math.min(h*bounds.bottom,Math.max(h*bounds.top+dh,h*rodCfg.bottom));
     const flex=this.bend*h*.105;
     const castLift=this.state==="casting"?-Math.sin(castProgress*Math.PI)*h*.035:0;
     const localX=dw,localY=-dh*.5+flex+castLift;
+    const rawTipX=originX+Math.cos(angle)*localX-Math.sin(angle)*localY;
+    const rawTipY=bottom+Math.sin(angle)*localX+Math.cos(angle)*localY;
     return {artwork,dw,dh,scale,angle,bottom,originX,flex,castLift,
-      tipX:originX+Math.cos(angle)*localX-Math.sin(angle)*localY,
-      tipY:bottom+Math.sin(angle)*localX+Math.cos(angle)*localY};
+      tipX:Math.max(w*bounds.left,Math.min(w*bounds.right,rawTipX)),
+      tipY:Math.max(h*bounds.top,Math.min(h*bounds.bottom,rawTipY))};
   }
 
   getRodTip() {
@@ -541,7 +554,10 @@ export class FishingScene {
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):1;
     const ease=castProgress*castProgress*(3-2*castProgress);
     const tip=this.getRodTip();
-    const landingX=this.width*.745,landingY=this.height*.588;
+    const bounds=FISHING_SCENE_CONFIG.waterBounds,lineCfg=FISHING_SCENE_CONFIG.line;
+    const compactLength=Math.min(this.width*lineCfg.maxLengthWidth,this.height*lineCfg.maxLengthHeight);
+    const landingX=Math.max(this.width*bounds.left,Math.min(this.width*bounds.right,tip.x-compactLength));
+    const landingY=this.height*lineCfg.waterY;
     if(this.state==="casting"){
       return {x:tip.x+(landingX-tip.x)*ease,
         y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.20,
@@ -549,8 +565,8 @@ export class FishingScene {
     }
     if(this.state==="reeling"||this.state==="hookset"){
       const pull=Math.max(0,Math.min(1,this.reelProgress??0));
-      const x=landingX+(this.width*.59-landingX)*pull;
-      const y=landingY+(this.height*.72-landingY)*pull+this.floatSink;
+      const x=landingX+(this.width*.53-landingX)*pull;
+      const y=landingY+(this.height*(bounds.bottom-.035)-landingY)*pull;
       return {x:x+Math.sin(this.time/115)*1.8,y:y+Math.sin(this.time/150)*1.4,castProgress,castEase:ease};
     }
     const bob=this.state==="bite"?(Math.sin(this.time/92)*4+Math.max(0,Math.sin(this.time/165))*5):0;
@@ -587,32 +603,44 @@ export class FishingScene {
     if(!this.lineVisible&&this.state!=="casting")return;
     const c=this.ctx,w=this.width,h=this.height,tip=this.getRodTip(),float=this.getFloatPosition();
     const tension=Math.max(0,Math.min(1,this.lineTension));
-    const slack=(1-tension)*Math.min(h*.14,Math.abs(float.x-tip.x)*.20);
+    const slack=(1-tension)*Math.min(h*FISHING_SCENE_CONFIG.line.tensionSag,Math.abs(float.x-tip.x)*.11);
     c.save();c.beginPath();c.moveTo(tip.x,tip.y);
     if(this.state==="casting"){
       c.quadraticCurveTo((tip.x+float.x)*.5,Math.min(tip.y,float.y)-h*.12,float.x,float.y);
     }else{
       const dx=float.x-tip.x,dy=float.y-tip.y;
-      const sag=slack*(this.state==="bite"?.35:1);
+      const sag=slack*(this.state==="bite"?.25:1);
       c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag,
         tip.x+dx*.72,float.y-dy*.08+sag*.35,float.x,float.y);
     }
     c.strokeStyle="rgba(231,244,239,.94)";c.lineWidth=1;c.lineCap="round";
-    c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();c.restore();
+    c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();
+    if(this.state==="hookset"||this.state==="reeling"){
+      const ringCfg=FISHING_SCENE_CONFIG.ripples,period=ringCfg.retrievePeriod;
+      const contactPhase=(this.time%period)/period;
+      for(let i=0;i<3;i++){
+        const phase=(contactPhase+i/3)%1,radius=3+phase*ringCfg.retrieveRadius;
+        c.globalAlpha=(1-phase)*ringCfg.retrieveAlpha;
+        c.strokeStyle="#e7f2e8";c.lineWidth=1.05;
+        c.beginPath();c.ellipse(float.x,float.y+5,radius,radius*.19,0,0,Math.PI*2);c.stroke();
+      }
+    }
+    c.restore();
   }
 
   drawFloat() {
     const c=this.ctx,{x,y,castProgress}=this.getFloatPosition();
+    const floatCfg=FISHING_SCENE_CONFIG.float,ringCfg=FISHING_SCENE_CONFIG.ripples;
     const bite=this.state==="bite",pulse=(Math.sin(this.time/360)+1)/2;
     const surfaceY=y+9-(this.floatSink||0);
     c.save();
     // Expanding, fading rings at the float; faster and stronger during a bite.
     const ringCount=bite?3:2;
     for(let i=0;i<ringCount;i++){
-      const period=bite?560:1850;
+      const period=bite?ringCfg.bitePeriod:ringCfg.idlePeriod;
       const phase=((this.time+(i*period/ringCount))%period)/period;
-      const radius=4+phase*(bite?31:23);
-      c.globalAlpha=(1-phase)*(bite?.34:.18);
+      const radius=3+phase*(bite?ringCfg.biteRadius:ringCfg.idleRadius);
+      c.globalAlpha=(1-phase)*(bite?ringCfg.biteAlpha:ringCfg.idleAlpha);
       c.strokeStyle="#e7f2e8";c.lineWidth=bite?1.25:1;
       c.beginPath();c.ellipse(x,surfaceY,radius,radius*.18,0,0,Math.PI*2);c.stroke();
     }
@@ -627,14 +655,15 @@ export class FishingScene {
     const dip=(bite?Math.max(0,Math.sin(this.time/92))*8:0)+(this.state==="reeling"||this.state==="hookset"?this.floatSink*.12:0);
     c.globalAlpha=1-(bite?Math.max(0,Math.sin(this.time/92))*.38:0)-Math.min(.38,(this.floatSink||0)/Math.max(1,this.height*.075)*.38);
     c.shadowColor="rgba(4,20,17,.7)";c.shadowBlur=5;
+    c.translate(x,y);c.scale(floatCfg.scale,floatCfg.scale);
     c.fillStyle="#eee5ce";c.beginPath();
-    c.moveTo(x,y-9+dip);c.quadraticCurveTo(x+3.3,y-4+dip,x+2.7,y+4+dip);
-    c.quadraticCurveTo(x+2,y+10+dip,x,y+12+dip);c.quadraticCurveTo(x-2,y+10+dip,x-2.7,y+4+dip);
-    c.quadraticCurveTo(x-3.3,y-4+dip,x,y-9+dip);c.fill();
+    c.moveTo(0,-9+dip);c.quadraticCurveTo(3.3,-4+dip,2.7,4+dip);
+    c.quadraticCurveTo(2,10+dip,0,12+dip);c.quadraticCurveTo(-2,10+dip,-2.7,4+dip);
+    c.quadraticCurveTo(-3.3,-4+dip,0,-9+dip);c.fill();
     c.shadowBlur=0;c.fillStyle="#b83f32";c.beginPath();
-    c.moveTo(x,y-11+dip);c.quadraticCurveTo(x+2.3,y-8+dip,x+2,y-3+dip);
-    c.lineTo(x-2,y-3+dip);c.quadraticCurveTo(x-2.3,y-8+dip,x,y-11+dip);c.fill();
-    c.strokeStyle="#f3e6c9";c.lineWidth=.9;c.beginPath();c.moveTo(x,y+11+dip);c.lineTo(x,y+16+dip);c.stroke();
+    c.moveTo(0,-11+dip);c.quadraticCurveTo(2.3,-8+dip,2,-3+dip);
+    c.lineTo(-2,-3+dip);c.quadraticCurveTo(-2.3,-8+dip,0,-11+dip);c.fill();
+    c.strokeStyle="#f3e6c9";c.lineWidth=.9;c.beginPath();c.moveTo(0,11+dip);c.lineTo(0,11+floatCfg.stemHeight+dip);c.stroke();
     c.restore();
   }
 }
