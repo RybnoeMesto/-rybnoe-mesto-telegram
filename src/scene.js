@@ -51,6 +51,13 @@ export function rodBendTarget(state, progress = 1, holding = false) {
 }
 
 const clamp01 = value => Math.max(0, Math.min(1, Number(value) || 0));
+export function smoothSceneValue(current, target, deltaSeconds, rate) {
+  const dt = Math.max(0, Math.min(0.1, Number(deltaSeconds) || 0));
+  const speed = Math.max(0, Number(rate) || 0);
+  const from = Number.isFinite(current) ? current : 0;
+  const to = Number.isFinite(target) ? target : from;
+  return from + (to - from) * (1 - Math.exp(-dt * speed));
+}
 const smoothStep = (edge0, edge1, value) => {
   const t = clamp01((value - edge0) / (edge1 - edge0));
   return t * t * (3 - 2 * t);
@@ -110,6 +117,8 @@ export class FishingScene {
     this.floatSink = 0;
     this.floatSway = 0;
     this.lineTension = 0;
+    this.visualReelProgress = 0;
+    this.visualTension = 0;
     this.resize();
     window.addEventListener("resize", () => this.resize());
   }
@@ -136,6 +145,7 @@ export class FishingScene {
   resetForLocation() {
     this.state="idle";this.bend=0;this.lineVisible=false;this.floatVisible=false;
     this.floatDip=0;this.floatSink=0;this.floatSway=0;this.lineTension=0;
+    this.visualReelProgress=0;this.visualTension=0;
     this.externalTension=0;this.reelProgress=0;this.castStarted=0;this.castTarget=null;
     this.catchSplash=null;
   }
@@ -308,19 +318,43 @@ export class FishingScene {
 
   update(dt, time, progress = 1, holding = false) {
     this.time = time;
+    const step = Math.max(0, Math.min(0.1, Number(dt) || 0));
     const biteWave = (Math.sin(time / 118) + 1) / 2;
     const reelLoad = this.state === "reeling" ? (holding ? 1 : 0.72) * (0.88 + Math.sin(time / 235) * 0.12) : 0;
-    const fishLoad = Number.isFinite(this.externalTension) ? Math.max(0, Math.min(1, this.externalTension)) : reelLoad;
-    const target = this.state === "bite" ? 0.48 + biteWave * 0.22 : this.state === "hookset" ? 0.62 : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.62 + fishLoad * 0.72) : 0;
-    const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" || this.state === "hookset" ? 7.5 : this.state === "bite" ? 10 : 4.8));
-    this.bend += (target - this.bend) * smoothing;
+    const tensionTarget = Number.isFinite(this.externalTension)
+      ? clamp01(this.externalTension)
+      : this.state === "reeling" ? (holding ? 1 : 0.42)
+        : this.state === "hookset" ? 1
+          : this.state === "bite" ? 0.82 + biteWave * 0.16
+            : this.state === "waiting" ? 0.12 : 0;
+
+    // Visual values deliberately lag behind the gameplay values. This keeps
+    // the rod, line and float moving continuously without changing catch logic.
+    const retrieving = this.state === "reeling" || this.state === "hookset";
+    this.visualReelProgress = smoothSceneValue(
+      this.visualReelProgress,
+      retrieving ? clamp01(this.reelProgress) : 0,
+      step,
+      retrieving ? 3.8 : 5.2
+    );
+    this.visualTension = smoothSceneValue(this.visualTension, tensionTarget, step, 4.6);
+
+    const fishLoad = this.visualTension;
+    const target = this.state === "bite" ? 0.48 + biteWave * 0.22
+      : this.state === "hookset" ? 0.62
+        : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.62 + fishLoad * 0.72)
+          : 0;
+    this.bend = smoothSceneValue(this.bend, target, step,
+      this.state === "bite" ? 8.5 : this.state === "reeling" || this.state === "hookset" ? 4.6 : 4.0);
+
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
     this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.8 : 0;
-    const sinkTarget=this.state==="reeling"?(holding?this.height*.075:this.height*.025):this.state==="hookset"?this.height*.035:0;
-    this.floatSink+=(sinkTarget-this.floatSink)*(1-Math.exp(-dt*(holding?5.5:2.8)));
+    const sinkTarget = this.state === "reeling" ? (holding ? this.height * 0.075 : this.height * 0.025)
+      : this.state === "hookset" ? this.height * 0.035 : 0;
+    this.floatSink = smoothSceneValue(this.floatSink, sinkTarget, step, holding ? 3.8 : 2.4);
     this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
-    const tensionTarget = Number.isFinite(this.externalTension) ? this.externalTension : this.state === "reeling" ? (holding ? 1 : 0.42) : this.state === "hookset" ? 1 : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.12 : 0;
-    this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" || this.state === "hookset" ? 12 : 5.5)));
+    this.lineTension = smoothSceneValue(this.lineTension, tensionTarget, step,
+      this.state === "bite" || this.state === "hookset" ? 8.0 : 4.2);
   }
 
   draw() {
@@ -694,7 +728,7 @@ export class FishingScene {
     const rodRank=Math.max(1,Math.min(12,Number(String(this.rodId||"rod01").slice(3))||1));
     const rodFlexFactor=1.18-(rodRank-1)*0.045;
     const load=Math.max(0,Math.min(1,(Number(this.bend)||0)*rodFlexFactor));
-    const retrieve=Math.max(0,Math.min(1,Number(this.reelProgress)||0));
+    const retrieve=clamp01(this.visualReelProgress);
     const castFlex=castMotion.flex*(1.08-(rodRank-1)*0.035);
     const totalFlex=Math.min(1.35,load+castFlex);
     const flexX=ROD_IDLE_BEND_X+ROD_LOAD_BEND_X*totalFlex;
@@ -736,10 +770,13 @@ export class FishingScene {
     if(this.state==="casting")return {x:tip.x+(landingX-tip.x)*ease,
       y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.055,castProgress,castEase:ease};
     if(this.state==="reeling"||this.state==="hookset"){
-      const pull=Math.max(0,Math.min(1,this.reelProgress??0))*LINE_RETRIEVE_EASE;
-      const x=landingX+(this.width*LINE_RETRIEVE_SHORE_X-landingX)*pull;
-      const y=landingY+(this.height*LINE_RETRIEVE_SHORE_Y-landingY)*pull;
-      return {x:x+Math.sin(this.time/115)*1.2,y:y+Math.sin(this.time/150)*1.1,castProgress,castEase:ease};
+      const pull=smoothStep(0,1,clamp01(this.visualReelProgress))*LINE_RETRIEVE_EASE;
+      const shoreX=this.width*LINE_RETRIEVE_SHORE_X,shoreY=this.height*LINE_RETRIEVE_SHORE_Y;
+      const dx=shoreX-landingX,dy=shoreY-landingY;
+      const sway=(1-pull)*Math.sin(this.time/310)*this.width*0.0018;
+      const x=landingX+dx*pull+sway;
+      const y=landingY+dy*pull-Math.sin(Math.PI*pull)*this.height*0.012;
+      return {x,y,castProgress,castEase:ease};
     }
     const bob=this.state==="bite"?(Math.sin(this.time/92)*4+Math.max(0,Math.sin(this.time/165))*5):0;
     return {x:landingX+(this.state==="waiting"?Math.sin(this.time/760)*1.2:0),
