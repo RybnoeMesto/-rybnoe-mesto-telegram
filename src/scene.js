@@ -364,7 +364,7 @@ export class FishingScene {
     this.drawRod();
     this.drawFishingLine();
     this.drawCatchSplash();
-    if (this.rodId !== "spinning" && this.rodId !== "sea" && this.floatVisible && ["waiting","bite","hookset","reeling"].includes(this.state)) this.drawFloat();
+    if (this.rodId !== "spinning" && this.rodId !== "sea" && this.floatVisible && ["waiting","bite"].includes(this.state)) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
   }
 
@@ -773,9 +773,9 @@ export class FishingScene {
       const pull=smoothStep(0,1,clamp01(this.visualReelProgress))*LINE_RETRIEVE_EASE;
       const shoreX=this.width*LINE_RETRIEVE_SHORE_X,shoreY=this.height*LINE_RETRIEVE_SHORE_Y;
       const dx=shoreX-landingX,dy=shoreY-landingY;
-      const sway=(1-pull)*Math.sin(this.time/310)*this.width*0.0018;
-      const x=landingX+dx*pull+sway;
-      const y=landingY+dy*pull-Math.sin(Math.PI*pull)*this.height*0.012;
+      // Keep the water contact on a stable, shoreward path during retrieval.
+      const x=landingX+dx*pull;
+      const y=landingY+dy*pull-Math.sin(Math.PI*pull)*this.height*0.008;
       return {x,y,castProgress,castEase:ease};
     }
     const bob=this.state==="bite"?(Math.sin(this.time/92)*4+Math.max(0,Math.sin(this.time/165))*5):0;
@@ -863,28 +863,23 @@ export class FishingScene {
       c.quadraticCurveTo((tip.x+float.x)*.5,Math.min(tip.y,float.y)-h*FISHING_SCENE_CONFIG.line.castArc,float.x,float.y);
     }else{
       const dx=float.x-tip.x,dy=float.y-tip.y;
-      const sag=slack*(this.state==="bite"?.22:1);
-      const tensionPull=tension*(this.state==="reeling"||this.state==="hookset"?.035:0);
-      c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag-tensionPull*h*.12,
-        tip.x+dx*.72,float.y-dy*.08+sag*.35-tensionPull*h*.04,float.x,float.y);
+      const retrieving=this.state==="reeling"||this.state==="hookset";
+      const sag=retrieving?0:slack*(this.state==="bite"?.22:1);
+      const tensionPull=tension*(retrieving?.018:0);
+      c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag-tensionPull*h*.045,
+        tip.x+dx*.72,tip.y+dy*.72+sag*.35-tensionPull*h*.015,float.x,float.y);
     }
     c.strokeStyle="rgba(231,244,239,.94)";c.lineWidth=1;c.lineCap="round";
     c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();
     if(["waiting","bite","hookset","reeling"].includes(this.state)){
-      // Expanding rings and tiny bubbles mark the exact line-to-water contact.
+      // Stable contact ripples only; no sideways bubble drift during retrieval.
       const ringCfg=FISHING_SCENE_CONFIG.ripples,period=this.state==="bite"?ringCfg.bitePeriod:ringCfg.retrievePeriod;
       const contactPhase=(this.time%period)/period;
       for(let i=0;i<3;i++){
         const phase=(contactPhase+i/3)%1,radius=2.5+phase*(this.state==="bite"?ringCfg.biteRadius:ringCfg.retrieveRadius);
-        c.globalAlpha=(1-phase)*(this.state==="bite"?.38:.25);
+        c.globalAlpha=(1-phase)*(this.state==="bite"?.38:.18);
         c.strokeStyle="#e7f2e8";c.lineWidth=1;
         c.beginPath();c.ellipse(float.x,float.y+2,radius,radius*.20,0,0,Math.PI*2);c.stroke();
-      }
-      c.globalAlpha=.24;
-      for(let i=0;i<3;i++){
-        const drift=((this.time/420+i*.34)%1);
-        c.fillStyle="#f3fff9";c.beginPath();
-        c.arc(float.x+Math.sin(this.time/370+i*2)*4,float.y-2-drift*10,1+drift*.45,0,Math.PI*2);c.fill();
       }
     }
     c.restore();
