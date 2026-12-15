@@ -1,3 +1,12 @@
+// Весовые диапазоны можно уточнять отдельно для каждой локации и вида.
+export const LOCATION_FISH_WEIGHT_RANGES = Object.freeze({
+  kamysh: Object.freeze({
+    karas: { min: .25, max: 1.8 }, plotva: { min: .15, max: .8 },
+    okun: { min: .3, max: 1.4 }, leshch: { min: .7, max: 3.2 },
+    shchuka: { min: 1.2, max: 8.5 }, karp: { min: .8, max: 7.5 }
+  })
+});
+
 export const FISH = [
  {id:"karas",name:"Карась",image:"karas.svg",min:.25,max:1.8,coins:75,rarity:"Обычная",chance:23},
  {id:"plotva",name:"Плотва",image:"plotva.svg",min:.15,max:.8,coins:55,rarity:"Обычная",chance:22},
