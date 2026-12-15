@@ -10,7 +10,7 @@ const artMarkup=(art)=>{
  const symbol=symbols[art];
  return symbol?'<svg class="menu-art-image" viewBox="0 0 64 64" role="img" aria-label="Иллюстрация"><use href="./assets/ui/illustrations.svg#'+symbol+'"></use></svg>':art;
 };
-const fishImage=(fish,extra="")=>'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">';
+const fishImage=(fish,extra="")=>fish.image?'<img class="fish-thumb '+extra+'" src="./assets/fish/'+fish.image+'" alt="'+fish.name+'" loading="lazy">':'<span class="unknown-fish" aria-label="'+fish.name+'">🐟</span>';
 const gearIcon=(id)=>{
  const catalog={
   starter:["starter","Поплавочное удилище"],carbon:["carbon","Карбоновое удилище"],master:["master","Мастерское удилище"],
