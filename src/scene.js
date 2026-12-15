@@ -96,6 +96,8 @@ export class FishingScene {
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(image, 0, 0);
     const width = canvas.width, height = canvas.height;
     const pixels = ctx.getImageData(0, 0, width, height);
@@ -103,47 +105,58 @@ export class FishingScene {
     const corners = [0, (width - 1) * 4, (height - 1) * width * 4, (height * width - 1) * 4];
     const bg = [0, 1, 2].map(channel => corners.reduce((sum, offset) => sum + data[offset + channel], 0) / corners.length);
     const cornerSpread = Math.max(...corners.map(offset => Math.hypot(data[offset] - bg[0], data[offset + 1] - bg[1], data[offset + 2] - bg[2])));
-    // Remove a plain studio/background color from the edges, leaving a clean rod silhouette.
-    if (cornerSpread < 48) {
-      const total = width * height, seen = new Uint8Array(total), queue = new Int32Array(total);
-      let head = 0, tail = 0;
-      const add = index => { if (index >= 0 && index < total && !seen[index]) { seen[index] = 1; queue[tail++] = index; } };
-      for (let x = 0; x < width; x++) { add(x); add((height - 1) * width + x); }
-      for (let y = 1; y < height - 1; y++) { add(y * width); add(y * width + width - 1); }
-      while (head < tail) {
-        const index = queue[head++], p = index * 4;
+
+    // Knock out the sampled studio background everywhere, not just at the outer edge.
+    // This also clears white islands trapped inside rod rings, guides and narrow gaps.
+    if (cornerSpread < 64) {
+      for (let p = 0; p < data.length; p += 4) {
         const distance = Math.hypot(data[p] - bg[0], data[p + 1] - bg[1], data[p + 2] - bg[2]);
-        if (distance > 76) continue;
-        data[p + 3] = Math.max(0, Math.min(data[p + 3], Math.round((distance - 28) * 255 / 48)));
-        const x = index % width, y = (index / width) | 0;
-        if (x) add(index - 1); if (x + 1 < width) add(index + 1);
-        if (y) add(index - width); if (y + 1 < height) add(index + width);
+        if (distance >= 78) continue;
+        const matte = Math.max(0, Math.min(1, (distance - 18) / 60));
+        const alpha = (data[p + 3] / 255) * matte;
+        if (alpha < 0.035) {
+          data[p + 3] = 0;
+          continue;
+        }
+        // Remove the white matte from partially covered edge pixels to prevent halos.
+        for (let channel = 0; channel < 3; channel++) {
+          const foreground = (data[p + channel] - bg[channel] * (1 - alpha)) / alpha;
+          data[p + channel] = Math.max(0, Math.min(255, Math.round(foreground)));
+        }
+        data[p + 3] = Math.round(alpha * 255);
       }
       ctx.putImageData(pixels, 0, 0);
     }
-    // Trim empty/background margins so the rod itself, not the full source photo,
-    // determines its on-screen position and size.
+
+    // Tight alpha bounds with a small transparent safety margin around the silhouette.
     const finalPixels = ctx.getImageData(0, 0, width, height).data;
     let minX = width, minY = height, maxX = -1, maxY = -1;
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-      if (finalPixels[(y * width + x) * 4 + 3] > 24) {
-        if (x < minX) minX = x; if (x > maxX) maxX = x;
-        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (finalPixels[(y * width + x) * 4 + 3] > 18) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
       }
     }
     let resultCanvas = canvas;
     if (maxX >= minX && maxY >= minY) {
-      const pad = Math.max(2, Math.round(Math.min(width, height) * 0.008));
-      minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
-      maxX = Math.min(width - 1, maxX + pad); maxY = Math.min(height - 1, maxY + pad);
+      const pad = Math.max(3, Math.round(Math.min(width, height) * 0.006));
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(width - 1, maxX + pad);
+      maxY = Math.min(height - 1, maxY + pad);
       resultCanvas = document.createElement("canvas");
-      resultCanvas.width = maxX - minX + 1; resultCanvas.height = maxY - minY + 1;
-      resultCanvas.getContext("2d").drawImage(canvas, minX, minY, resultCanvas.width, resultCanvas.height, 0, 0, resultCanvas.width, resultCanvas.height);
+      resultCanvas.width = maxX - minX + 1;
+      resultCanvas.height = maxY - minY + 1;
+      const resultCtx = resultCanvas.getContext("2d");
+      resultCtx.imageSmoothingEnabled = true;
+      resultCtx.imageSmoothingQuality = "high";
+      resultCtx.drawImage(canvas, minX, minY, resultCanvas.width, resultCanvas.height, 0, 0, resultCanvas.width, resultCanvas.height);
     }
     if (setActive) this.rodCanvas = resultCanvas;
     return resultCanvas;
   }
-
   setRod(rodId) {
     this.rodId = /^rod(0[1-9]|1[0-2])$/.test(rodId) ? rodId : "rod01";
     const fileNumber = this.rodId.slice(3);
@@ -646,7 +659,8 @@ export class FishingScene {
   drawRod() {
     const c=this.ctx,pose=this.getRodPose(),artwork=pose.artwork;
     if(artwork&&artwork.width&&artwork.height){
-      const strips=96,stripWidth=artwork.width/strips;
+      const strips=128,stripWidth=artwork.width/strips;
+      c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
       c.save();c.translate(pose.originX,pose.bottom);c.rotate(pose.angle);
       c.shadowColor="rgba(0,0,0,.24)";c.shadowBlur=3;c.shadowOffsetY=2;
       for(let i=0;i<strips;i++){
