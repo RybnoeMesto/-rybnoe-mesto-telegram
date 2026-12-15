@@ -57,6 +57,9 @@ export function rodBendTarget(state, progress = 1, holding = false) {
 }
 
 const clamp01 = value => Math.max(0, Math.min(1, Number(value) || 0));
+export function castProgressAt(time, startedAt = 0) {
+  return clamp01((Number(time) - Number(startedAt)) / CAST_DURATION_MS);
+}
 export function smoothSceneValue(current, target, deltaSeconds, rate) {
   const dt = Math.max(0, Math.min(0.1, Number(deltaSeconds) || 0));
   const speed = Math.max(0, Number(rate) || 0);
@@ -711,7 +714,7 @@ export class FishingScene {
 
   getRodPose() {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
-    const castProgress=this.state==="casting"?clamp01((this.time-this.castStarted)/CAST_DURATION_MS):0;
+    const castProgress=this.state==="casting"?castProgressAt(this.time,this.castStarted):0;
     const castMotion=this.state==="casting"?castRodMotion(castProgress):{angle:0};
     const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
     const rodRank=Math.max(1,Math.min(12,Number(String(this.rodId||"rod01").slice(3))||1));
@@ -762,7 +765,7 @@ export class FishingScene {
   }
 
   getFloatPosition() {
-    const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):1;
+    const castProgress=this.state==="casting"?castProgressAt(this.time,this.castStarted):1;
     const ease=castProgress*castProgress*(3-2*castProgress),tip=this.getRodTip();
     const lineLength=this.height*LINE_LENGTH_RATIO;
     const liveLanding={x:tip.x-this.width*.018,y:tip.y+lineLength};
