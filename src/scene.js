@@ -7,24 +7,23 @@ export const BACKGROUND_CONFIG = Object.freeze({
 // Fishing-scene tuning. Coordinates are normalized to the current viewport.
 // Rod placement: tune these four values to move, scale and rotate the rod.
 // Screen-space fishing equipment layout. Adjust these values to tune the scene.
-export const ROD_ANCHOR_X = 0.58;          // Сдвиг основания правее центра.
-export const ROD_ANCHOR_Y = 1.025;         // Основание за нижним краем.
-export const ROD_LENGTH_RATIO = 0.78;      // Длина бланка.
-export const ROD_BASE_ANGLE_DEG = -101;    // В сторону водоёма, вверх-влево.
-export const ROD_SPRITE_ORIENTATION_DEG = -2.5; // Кольца слегка развёрнуты влево/вниз.
-export const ROD_IDLE_CURVE = 0.035;       // Постоянная плавная дуга вершины.
-export const ROD_LOAD_CURVE = 0.17;        // Дополнительный изгиб под нагрузкой.
-export const ROD_CURVE_POWER = 2.15;       // Распределение изгиба к тонкой вершине.
-export const ROD_CURVE_DIRECTION = -1;     // Изгиб в сторону воды.
-export const ROD_ART_BUTT_X = 0.145;       // Точка основания в исходном спрайте.
+export const ROD_ANCHOR_X = 0.56; // Base: width * 0.56.
+export const ROD_ANCHOR_Y = 0.88; // Base: height * 0.88.
+export const ROD_LENGTH_HEIGHT_RATIO = 0.36; // Rod length: height * 0.36.
+export const ROD_BASE_ANGLE_DEG = -132; // Up-left toward the water.
+export const ROD_SPRITE_ORIENTATION_DEG = -2.5; // Guides rings to the lower/inner side.
+export const ROD_IDLE_BEND_DEG = 14; // Natural unloaded bend.
+export const ROD_LOAD_BEND_DEG = 22; // Maximum total bend under fish load.
+export const ROD_CURVE_POWER = 2.15; // Bend increases toward the tip.
+export const ROD_CURVE_DIRECTION = -1; // Bend direction toward the water.
+export const ROD_ART_BUTT_X = 0.145;
 export const ROD_ART_BUTT_Y = 0.875;
-export const ROD_ART_TIP_X = 0.865;       // Точка кончика в исходном спрайте.
+export const ROD_ART_TIP_X = 0.865;
 export const ROD_ART_TIP_Y = 0.115;
-export const FISHING_LINE_LENGTH_WIDTH = 0.18;
-export const FISHING_LINE_LENGTH_HEIGHT = 0.19;
-export const LINE_RETRIEVE_SHORE_X = 0.565; // Куда смещается поплавок при вываживании.
+export const LINE_LENGTH_RATIO = 0.12; // Fishing line length: height * 0.12.
+export const LINE_RETRIEVE_SHORE_X = 0.565;
 export const LINE_RETRIEVE_SHORE_Y = 0.835;
-export const LINE_RETRIEVE_EASE = 1.0;       // Полнота приближения к берегу.
+export const LINE_RETRIEVE_EASE = 1.0;
 export const FIGHT_GAUGE_POSITION = Object.freeze({ bottom: 0.19, width: 0.68 });
 
 export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
@@ -37,7 +36,7 @@ export const FISHING_SCENE_CONFIG = Object.freeze({
     sourceAngle: Math.atan2(ROD_ART_TIP_Y - ROD_ART_BUTT_Y, ROD_ART_TIP_X - ROD_ART_BUTT_X)
   }),
   // Compact leader: distance is the smaller of these viewport-relative limits.
-  line: Object.freeze({ maxLengthWidth: FISHING_LINE_LENGTH_WIDTH, maxLengthHeight: FISHING_LINE_LENGTH_HEIGHT, waterY: 0.78, tensionSag: 0.018, castArc: 0.10 }),
+  line: Object.freeze({ lengthRatio: LINE_LENGTH_RATIO, tensionSag: 0.018, castArc: 0.10 }),
   // Small, crisp float; all dimensions are scaled together.
   float: Object.freeze({ scale: 0.40, bodyWidth: 1.5, stemHeight: 2.5 }),
   ripples: Object.freeze({ idlePeriod: 1850, bitePeriod: 560, retrievePeriod: 690, idleRadius: 17, biteRadius: 25, retrieveRadius: 29, idleAlpha: 0.16, biteAlpha: 0.34, retrieveAlpha: 0.30 })
@@ -211,7 +210,7 @@ export class FishingScene {
     if (state === "casting") {
       this.castStarted = performance.now();
       const tip=this.getRodTip();
-      this.castTarget={x:tip.x-this.width*.018,y:tip.y+Math.min(this.width*FISHING_LINE_LENGTH_WIDTH,this.height*FISHING_LINE_LENGTH_HEIGHT)};
+      this.castTarget={x:tip.x-this.width*.018,y:tip.y+this.height*LINE_LENGTH_RATIO};
     }
     if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
      if (state === "result") { this.bend = Math.min(this.bend, .18); this.lineTension = 0; }
@@ -603,27 +602,27 @@ export class FishingScene {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
     const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
-    const castSwing=this.state==="casting"?.035*Math.sin(castProgress*Math.PI*2):0;
-    const idleSway=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*.006:0;
+    const castSwing=this.state==="casting"?.025*Math.sin(castProgress*Math.PI*2):0;
+    const idleSway=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*.004:0;
     const load=Math.max(0,Math.min(1,Number(this.bend)||0));
-    const curve=ROD_IDLE_CURVE+load*ROD_LOAD_CURVE;
+    const bendDeg=ROD_IDLE_BEND_DEG+(ROD_LOAD_BEND_DEG-ROD_IDLE_BEND_DEG)*load;
+    const curve=1-Math.cos(bendDeg*Math.PI/180);
     const angle=FISHING_SCENE_CONFIG.rod.angle+idleSway+castSwing;
     const spriteAngle=angle+ROD_SPRITE_ORIENTATION_DEG*Math.PI/180;
-    const targetLength=Math.min(w,h)*ROD_LENGTH_RATIO;
+    const targetLength=h*ROD_LENGTH_HEIGHT_RATIO;
     const normalX=-Math.sin(spriteAngle)*ROD_CURVE_DIRECTION;
     const normalY=Math.cos(spriteAngle)*ROD_CURVE_DIRECTION;
-    const tipX=anchorX+Math.cos(spriteAngle)*targetLength+normalX*targetLength*curve;
-    const tipY=anchorY+Math.sin(spriteAngle)*targetLength+normalY*targetLength*curve;
-    if(!artwork||!artwork.width||!artwork.height)return {fallback:true,baseX:anchorX,baseY:anchorY,tipX,tipY,angle,curve,normalX,normalY,targetLength};
+    const bendOffset=targetLength*curve;
+    const tipX=anchorX+Math.cos(spriteAngle)*targetLength+normalX*bendOffset;
+    const tipY=anchorY+Math.sin(spriteAngle)*targetLength+normalY*bendOffset;
+    if(!artwork||!artwork.width||!artwork.height)return {fallback:true,baseX:anchorX,baseY:anchorY,tipX,tipY,angle,curve,bendDeg,normalX,normalY,targetLength,bendOffset};
     const origin=this.rodCropOrigin||{x:0,y:0};
     const buttX=ROD_ART_BUTT_X*this.rodImage.naturalWidth-origin.x;
     const buttY=ROD_ART_BUTT_Y*this.rodImage.naturalHeight-origin.y;
     const sourceDX=(ROD_ART_TIP_X-ROD_ART_BUTT_X)*this.rodImage.naturalWidth;
     const sourceDY=(ROD_ART_TIP_Y-ROD_ART_BUTT_Y)*this.rodImage.naturalHeight;
     const scale=targetLength/Math.hypot(sourceDX,sourceDY);
-    return {artwork,scale,angle,anchorX,anchorY,buttX,buttY,curve,normalX,normalY,
-      rotation:spriteAngle-FISHING_SCENE_CONFIG.rod.sourceAngle,
-      tipX,tipY,targetLength};
+    return {artwork,scale,angle,anchorX,anchorY,buttX,buttY,curve,bendDeg,normalX,normalY,bendOffset,rotation:spriteAngle-FISHING_SCENE_CONFIG.rod.sourceAngle,tipX,tipY,targetLength};
   }
   getRodTip() {
     const pose = this.getRodPose();
@@ -633,7 +632,7 @@ export class FishingScene {
   getFloatPosition() {
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):1;
     const ease=castProgress*castProgress*(3-2*castProgress),tip=this.getRodTip();
-    const lineLength=Math.min(this.width*FISHING_LINE_LENGTH_WIDTH,this.height*FISHING_LINE_LENGTH_HEIGHT);
+    const lineLength=this.height*LINE_LENGTH_RATIO;
     const landingX=tip.x-this.width*.018,landingY=tip.y+lineLength;
     if(this.state==="casting")return {x:tip.x+(landingX-tip.x)*ease,
       y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.055,castProgress,castEase:ease};
@@ -697,14 +696,14 @@ export class FishingScene {
         const sx=i*stripWidth,sw=i===strips-1?artwork.width-sx:stripWidth+.65;
         const sourceT=Math.max(0,Math.min(1,(sx+sw*.5-pose.buttX)/(ROD_ART_TIP_X*this.rodImage.naturalWidth-ROD_ART_BUTT_X*this.rodImage.naturalWidth)));
         const t=Math.pow(sourceT,ROD_CURVE_POWER);
-        const bendOffset=ROD_CURVE_DIRECTION*pose.curve*pose.targetLength/pose.scale*t;
+        const bendOffset=ROD_CURVE_DIRECTION*pose.bendOffset/pose.scale*t;
         c.drawImage(artwork,sx,0,sw,artwork.height,
           sx-pose.buttX,-pose.buttY+bendOffset,sw+.35,artwork.height);
       }
       c.restore();
     }else{
-      const midX=(pose.baseX+pose.tipX)*.5+pose.normalX*pose.targetLength*pose.curve*.22;
-      const midY=(pose.baseY+pose.tipY)*.5+pose.normalY*pose.targetLength*pose.curve*.22;
+      const midX=(pose.baseX+pose.tipX)*.5+pose.normalX*pose.bendOffset*.22;
+      const midY=(pose.baseY+pose.tipY)*.5+pose.normalY*pose.bendOffset*.22;
       c.save();c.strokeStyle="#293d35";c.lineWidth=Math.max(5,this.width*.009);c.lineCap="round";
       c.beginPath();c.moveTo(pose.baseX,pose.baseY);c.quadraticCurveTo(midX,midY,pose.tipX,pose.tipY);c.stroke();c.restore();
     }
