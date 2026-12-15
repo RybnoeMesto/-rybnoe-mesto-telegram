@@ -1435,3 +1435,11 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
   .shop-panel .gear-art{height:clamp(70px,12vh,100px)!important;min-height:clamp(70px,12vh,100px)!important}
   .shop-panel .shop-item>b,.shop-panel .gear-catalog-item>b{font-size:11px}
 }
+
+/* Unified catch card and personal record highlight */
+.result{width:min(92vw,380px);padding:20px 22px;border-radius:22px}
+.result-art{display:grid;place-items:center;min-height:132px;margin:2px auto 9px;padding:8px;border:1px solid rgba(245,222,174,.25);border-radius:16px;background:linear-gradient(145deg,rgba(5,25,22,.34),rgba(255,255,255,.07))}
+.result-art .fish-thumb{display:block;width:min(100%,250px);height:116px;object-fit:contain}
+.result #fishName{margin:4px 0 8px}
+.result #fishInfo{margin:0 0 12px;font-size:13px}
+.result #fishInfo.new-record{color:#ffe39a;font-weight:900;text-shadow:0 1px 8px rgba(255,208,100,.32)}
