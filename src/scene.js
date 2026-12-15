@@ -16,7 +16,10 @@ export class FishingScene {
     const weatherDate = new Date();
     this.weather = ["clear", "cloudy", "rain"][(weatherDate.getDate() + weatherDate.getMonth()) % 3];
     this.state = "idle";
-    this.rodId = "starter";
+    this.rodId = "rod01";
+    this.rodImage = new Image();
+    this.rodImage.decoding = "async";
+    this.rodImage.src = "./assets/rods/rod-01.png";
     this.locationId = "kamysh";
     this.castStarted = 0;
     this.bend = 0;
@@ -52,6 +55,11 @@ export class FishingScene {
 
   setRod(rodId) {
     this.rodId = /^rod(0[1-9]|1[0-2])$/.test(rodId) ? rodId : "rod01";
+    const fileNumber = this.rodId.slice(3);
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => { this.rodImage = image; };
+    image.src = "./assets/rods/rod-" + fileNumber + ".png";
     this.floatVisible = ["waiting", "bite"].includes(this.state);
   }
 
@@ -439,283 +447,70 @@ export class FishingScene {
 
   drawRod() {
     const c = this.ctx, w = this.width, h = this.height;
+    const image = this.rodImage;
+    if (image && image.complete && image.naturalWidth > 0) {
+      // The equipped rod artwork is the actual uploaded model, not the old procedural placeholder.
+      const box = { x: w * 0.015, y: h * 0.565, width: w * 0.60, height: h * 0.43 };
+      const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
+      const dw = image.naturalWidth * scale;
+      const dh = image.naturalHeight * scale;
+      c.save();
+      c.shadowColor = "rgba(0,0,0,.22)";
+      c.shadowBlur = 3;
+      c.drawImage(image, box.x, box.y + box.height - dh, dw, dh);
+      c.restore();
+
+      // Keep the fishing line and its movement connected to the selected rod.
+      if (this.lineVisible || this.state === "casting") {
+        const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
+        const castEase = castProgress * castProgress * (3 - 2 * castProgress);
+        const tipX = box.x + dw * 0.92;
+        const tipY = box.y + box.height - dh * 0.94;
+        const fx = w * 0.685 + this.floatSway;
+        const fy = h * (0.588 + this.floatDip * 0.028);
+        const path = () => {
+          c.beginPath();
+          c.moveTo(tipX, tipY);
+          if (this.state === "casting") {
+            const ex = tipX + (fx - tipX) * castEase;
+            const ey = tipY + (fy - tipY) * castEase - Math.sin(castProgress * Math.PI) * h * 0.12;
+            c.quadraticCurveTo(tipX + (ex - tipX) * 0.52, Math.min(tipY, ey) - h * 0.12, ex, ey);
+          } else if (this.state === "reeling") {
+            const slack = 1 - this.lineTension;
+            c.bezierCurveTo(w * (.53 + slack * .035), h * (.55 + slack * .08), w * .60, h * .64, w * .625, h * .705);
+          } else {
+            const slack = 1 - this.lineTension;
+            c.bezierCurveTo(w * .535, h * (.49 + slack * .085), w * .61, h * (.55 + slack * .07), fx, fy);
+          }
+        };
+        c.save();
+        c.strokeStyle = "rgba(4,13,14,.72)";
+        c.lineWidth = 2;
+        c.shadowColor = "rgba(0,0,0,.4)";
+        c.shadowBlur = 2;
+        path(); c.stroke();
+        c.strokeStyle = "rgba(226,244,238,.96)";
+        c.lineWidth = .72;
+        c.shadowBlur = 0;
+        path(); c.stroke();
+        c.restore();
+      }
+      return;
+    }
+
+    // Fallback while the uploaded image is loading.
     const sx = w * 0.105, sy = h * 0.935;
     const grip = { x: w * 0.151, y: h * 0.815 };
-    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
-    const castKick = this.state === "casting" ? Math.sin(castProgress * Math.PI) : 0;
-    const biteTwitch = this.state === "bite" ? Math.sin(this.time / 118) * 0.008 : 0;
-    const tip = {
-      x: w * (0.475 + castKick * 0.035 + biteTwitch),
-      y: h * (0.535 + this.bend * 0.105 - castKick * 0.045 + Math.abs(biteTwitch) * 0.5)
-    };
-    const curve = {
-      x0: grip.x, y0: grip.y,
-      x1: w * (0.245 + castKick * 0.012), y1: h * (0.765 - castKick * 0.012 + this.bend * 0.018),
-      x2: w * (0.355 + castKick * 0.024), y2: h * (0.605 - castKick * 0.028 + this.bend * 0.085),
-      x3: tip.x, y3: tip.y
-    };
-
+    const tip = { x: w * 0.475, y: h * (0.535 + this.bend * 0.105) };
     c.save();
     c.translate(w * 0.2, 0);
+    c.strokeStyle = "#263b32";
+    c.lineWidth = Math.max(5, w * 0.008);
     c.lineCap = "round";
-    c.lineJoin = "round";
-
-    const isSea = this.rodId === "sea";
-    const isSpinning = this.rodId === "spinning";
-    const isPremium = this.rodId === "master";
-    const finish = isSea
-      ? { dark: "#101d2a", mid: "#31516c", shine: "#d5e8f3", grip: "#253443", gripLight: "#718493", metal: "#b9d0df" }
-      : isSpinning
-        ? { dark: "#0c2021", mid: "#17616a", shine: "#c2f0e9", grip: "#182a29", gripLight: "#526b66", metal: "#c3ded8" }
-        : isPremium
-          ? { dark: "#17251c", mid: "#456a48", shine: "#e5d09a", grip: "#463521", gripLight: "#c49a62", metal: "#d8bd83" }
-          : this.rodId === "carbon"
-            ? { dark: "#101b1b", mid: "#354f49", shine: "#c3d9cf", grip: "#172522", gripLight: "#6c8076", metal: "#b7c9bd" }
-            : { dark: "#29251f", mid: "#80613e", shine: "#f0d8aa", grip: "#6a4b31", gripLight: "#d0a879", metal: "#d8bd8c" };
-
-    // Natural shadow under the rod gives it a solid, three-dimensional profile.
-    c.strokeStyle = "rgba(5,12,10,.58)";
-    c.lineWidth = Math.max(8, w * 0.014);
     c.beginPath();
     c.moveTo(sx, sy);
-    c.lineTo(grip.x, grip.y);
+    c.quadraticCurveTo(w * 0.26, h * 0.72, tip.x, tip.y);
     c.stroke();
-
-    // Ergonomic cork/EVA handle: a shaped grip, not a plain coloured line.
-    const gripAngle = Math.atan2(grip.y - sy, grip.x - sx);
-    c.save();
-    c.translate((sx + grip.x) / 2, (sy + grip.y) / 2);
-    c.rotate(gripAngle);
-    const gripLength = Math.hypot(grip.x - sx, grip.y - sy);
-    const gripWidth = Math.max(7, w * (isSea ? 0.018 : 0.014));
-    const gripGradient = c.createLinearGradient(0, -gripWidth, 0, gripWidth);
-    gripGradient.addColorStop(0, finish.gripLight);
-    gripGradient.addColorStop(.35, finish.grip);
-    gripGradient.addColorStop(.72, "#171b17");
-    gripGradient.addColorStop(1, "rgba(5,10,9,.9)");
-    c.fillStyle = gripGradient;
-    c.beginPath();
-    c.roundRect(-gripLength * .52, -gripWidth / 2, gripLength * 1.04, gripWidth, gripWidth / 2);
-    c.fill();
-    c.strokeStyle = "rgba(238,222,190,.45)";
-    c.lineWidth = 1;
-    for (let i = 0; i < 8; i++) {
-      const x = -gripLength * .43 + i * gripLength * .115;
-      c.beginPath();
-      c.moveTo(x, -gripWidth * .37);
-      c.lineTo(x + 1.3, gripWidth * .37);
-      c.stroke();
-    }
-    c.restore();
-
-    // Rear cap and the two machined collars of the reel seat.
-    c.strokeStyle = finish.metal;
-    c.lineWidth = 2.3;
-    c.beginPath();
-    c.moveTo(sx - 3, sy + 2);
-    c.lineTo(sx + 4, sy - 5);
-    c.stroke();
-    c.strokeStyle = "rgba(245,235,210,.75)";
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.moveTo(grip.x - 3, grip.y - 7);
-    c.lineTo(grip.x + 3, grip.y + 7);
-    c.stroke();
-
-    // Reel stem, foot, body and spool are drawn as separate physical parts.
-    const reelX = w * 0.188, reelY = h * 0.842;
-    const reelScale = isSea ? 1.48 : isSpinning ? 1.18 : 1.08;
-    const reelCenterX = reelX + 18 * reelScale;
-    const reelCenterY = reelY + 13 * reelScale;
-    const handleAngle = this.state === "reeling"
-      ? this.time / (isSea ? 145 : 105)
-      : this.state === "casting" ? this.time / 260 : -0.45;
-
-    c.strokeStyle = "rgba(5,12,13,.75)";
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(reelX - 2, reelY - 8);
-    c.quadraticCurveTo(reelX + 7, reelY - 1, reelCenterX - 2, reelCenterY - 1);
-    c.stroke();
-
-    const body = c.createLinearGradient(reelX, reelY - 9, reelCenterX + 9, reelCenterY + 12);
-    body.addColorStop(0, finish.metal);
-    body.addColorStop(.28, finish.mid);
-    body.addColorStop(.72, "#172522");
-    body.addColorStop(1, "#080f10");
-    c.fillStyle = body;
-    c.strokeStyle = "rgba(220,231,216,.8)";
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.moveTo(reelX - 5, reelY - 8);
-    c.quadraticCurveTo(reelX + 4, reelY - 15, reelX + 13, reelY - 5);
-    c.lineTo(reelCenterX + 7, reelCenterY + 5);
-    c.quadraticCurveTo(reelCenterX + 5, reelCenterY + 14, reelCenterX - 5, reelCenterY + 12);
-    c.lineTo(reelX - 7, reelY + 2);
-    c.closePath();
-    c.fill();
-    c.stroke();
-
-    // Spool axis and the bright, ridged spool lip.
-    c.fillStyle = "#10191a";
-    c.strokeStyle = finish.metal;
-    c.lineWidth = 2;
-    c.beginPath();
-    c.ellipse(reelCenterX, reelCenterY, 10.5 * reelScale, 7.2 * reelScale, -.32, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    const spool = c.createLinearGradient(reelCenterX - 8, reelCenterY - 8, reelCenterX + 8, reelCenterY + 8);
-    spool.addColorStop(0, "#dce6dc");
-    spool.addColorStop(.2, finish.mid);
-    spool.addColorStop(.55, "#263b39");
-    spool.addColorStop(1, "#0b1213");
-    c.fillStyle = spool;
-    c.strokeStyle = "rgba(241,246,231,.88)";
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.ellipse(reelCenterX, reelCenterY, 7.6 * reelScale, 5.2 * reelScale, -.32, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.strokeStyle = "rgba(235,239,222,.55)";
-    c.lineWidth = .65;
-    for (let i = -2; i <= 2; i++) {
-      c.beginPath();
-      c.ellipse(reelCenterX + i * 1.6, reelCenterY, 7.2 * reelScale, 4.8 * reelScale, -.32, 0, Math.PI * 2);
-      c.stroke();
-    }
-    c.fillStyle = finish.metal;
-    c.beginPath();
-    c.arc(reelCenterX, reelCenterY, 2.6 * reelScale, 0, Math.PI * 2);
-    c.fill();
-
-    // Rotor arm, crank and rubber handle; the crank turns during retrieval.
-    c.strokeStyle = finish.metal;
-    c.lineWidth = 2.1;
-    c.beginPath();
-    c.moveTo(reelCenterX, reelCenterY);
-    c.lineTo(reelCenterX + Math.cos(handleAngle) * 14 * reelScale, reelCenterY + Math.sin(handleAngle) * 11 * reelScale);
-    c.stroke();
-    const knobX = reelCenterX + Math.cos(handleAngle) * 14 * reelScale;
-    const knobY = reelCenterY + Math.sin(handleAngle) * 11 * reelScale;
-    c.fillStyle = "#111b1c";
-    c.beginPath();
-    c.ellipse(knobX, knobY, 3.2 * reelScale, 4.2 * reelScale, handleAngle, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = finish.metal;
-    c.lineWidth = .9;
-    c.stroke();
-
-    // Tapered rod blank, layered to read as glossy graphite/fibreglass.
-    const blankWidth = Math.max(3.1, w * (isSea ? .0062 : .0048));
-    c.strokeStyle = "rgba(3,10,10,.72)";
-    c.lineWidth = blankWidth + 3;
-    c.beginPath();
-    c.moveTo(curve.x0, curve.y0);
-    c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
-    c.stroke();
-
-    const blank = c.createLinearGradient(grip.x, grip.y, tip.x, tip.y);
-    blank.addColorStop(0, finish.dark);
-    blank.addColorStop(.24, finish.mid);
-    blank.addColorStop(.62, finish.dark);
-    blank.addColorStop(.88, finish.mid);
-    blank.addColorStop(1, finish.shine);
-    c.strokeStyle = blank;
-    c.lineWidth = blankWidth;
-    c.beginPath();
-    c.moveTo(curve.x0, curve.y0);
-    c.bezierCurveTo(curve.x1, curve.y1, curve.x2, curve.y2, curve.x3, curve.y3);
-    c.stroke();
-
-    // Fine reflected stripe along the upper edge of the curved blank.
-    c.strokeStyle = "rgba(255,255,255,.62)";
-    c.lineWidth = Math.max(.8, w * .00135);
-    c.beginPath();
-    c.moveTo(curve.x0 + 1.1, curve.y0 - 1.2);
-    c.bezierCurveTo(curve.x1 + 1.1, curve.y1 - 1.2, curve.x2 + .8, curve.y2 - .8, curve.x3 + .3, curve.y3 - .35);
-    c.stroke();
-    c.strokeStyle = "rgba(0,0,0,.42)";
-    c.lineWidth = .8;
-    c.beginPath();
-    c.moveTo(curve.x0 - 1.2, curve.y0 + 1.5);
-    c.bezierCurveTo(curve.x1 - 1.2, curve.y1 + 1.5, curve.x2 - .8, curve.y2 + .8, curve.x3 - .4, curve.y3 + .4);
-    c.stroke();
-
-    // Properly oriented metal line guides with tiny double-foot bindings.
-    const guideTs = isSea ? [.27,.43,.58,.71,.82,.91,.975] : [.3,.48,.64,.78,.89,.975];
-    for (const t of guideTs) {
-      const p = this.rodPoint(t, curve);
-      const before = this.rodPoint(Math.max(0, t - .012), curve);
-      const after = this.rodPoint(Math.min(1, t + .012), curve);
-      const angle = Math.atan2(after.y - before.y, after.x - before.x) + Math.PI / 2;
-      const radius = (isSea ? 4.1 : 3.2) * (1 - t * .48);
-      c.save();
-      c.translate(p.x, p.y);
-      c.rotate(angle);
-      c.strokeStyle = "rgba(7,15,15,.85)";
-      c.lineWidth = 2.2;
-      c.beginPath();
-      c.ellipse(0, 0, radius, radius * .62, 0, 0, Math.PI * 2);
-      c.stroke();
-      c.strokeStyle = finish.metal;
-      c.lineWidth = 1.25;
-      c.beginPath();
-      c.ellipse(0, 0, radius, radius * .62, 0, 0, Math.PI * 2);
-      c.stroke();
-      c.strokeStyle = "rgba(247,239,211,.8)";
-      c.lineWidth = .7;
-      c.beginPath();
-      c.moveTo(-radius * .72, -radius * .4);
-      c.lineTo(-radius * .72, radius * .4);
-      c.moveTo(radius * .72, -radius * .4);
-      c.lineTo(radius * .72, radius * .4);
-      c.stroke();
-      c.restore();
-    }
-
-    // Reel-seat locking rings and a short decorative winding above the grip.
-    c.strokeStyle = finish.metal;
-    c.lineWidth = 2;
-    for (const t of [.18,.24]) {
-      const p = this.rodPoint(t, curve);
-      c.beginPath();
-      c.arc(p.x, p.y, 3.2, -.8, .8);
-      c.stroke();
-    }
-
-    // The line starts exactly at the tip and changes slack with the fishing state.
-    if (this.lineVisible || this.state === "casting") {
-      const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
-      const castEase = castProgress * castProgress * (3 - 2 * castProgress);
-      const fx = w * .685 + this.floatSway;
-      const fy = h * (.588 + this.floatDip * .028);
-      const drawLinePath = () => {
-        c.beginPath();
-        c.moveTo(tip.x, tip.y);
-        if (this.state === "casting") {
-          const endX = tip.x + (fx - tip.x) * castEase;
-          const endY = tip.y + (fy - tip.y) * castEase - Math.sin(castProgress * Math.PI) * h * .12;
-          c.quadraticCurveTo(tip.x + (endX - tip.x) * .52, Math.min(tip.y, endY) - h * .12, endX, endY);
-        } else if (this.state === "reeling") {
-          const slack = 1 - this.lineTension;
-          c.bezierCurveTo(w * (.53 + slack * .035), h * (.55 + slack * .08), w * .60, h * .64, w * .625, h * .705);
-        } else {
-          const slack = 1 - this.lineTension;
-          c.bezierCurveTo(w * .535, h * (.49 + slack * .085), w * .61, h * (.55 + slack * .07), fx, fy);
-        }
-      };
-      c.strokeStyle = "rgba(4,13,14,.72)";
-      c.lineWidth = 2;
-      c.shadowColor = "rgba(0,0,0,.45)";
-      c.shadowBlur = 2;
-      drawLinePath();
-      c.stroke();
-      c.strokeStyle = "rgba(226,244,238,.96)";
-      c.lineWidth = .72;
-      c.shadowBlur = 0;
-      drawLinePath();
-      c.stroke();
-    }
     c.restore();
   }
 
