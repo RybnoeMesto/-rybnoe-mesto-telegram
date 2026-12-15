@@ -4,7 +4,7 @@ body{background-image:url("../assets/1797268023235.jpg");background-size:cover;b
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #f4d69c;outline-offset:3px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .vignette{display:none}
-.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
+.hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(calc(env(safe-area-inset-top) + 12px), 104px) 12px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.brand,.wallet,.menu-button,.location,.hint{background:var(--glass);border:1px solid var(--edge);box-shadow:0 6px 20px #06171455;backdrop-filter:blur(9px)}
 .brand{padding:9px 13px;border-radius:15px}.brand strong{display:block;font:700 17px Georgia,serif;letter-spacing:.7px}.brand small{display:block;margin-top:2px;font-size:9px;letter-spacing:1.35px;color:#dfd3b5}
 .top-right{display:flex;gap:7px;pointer-events:auto}.wallet{border-radius:13px;padding:10px 12px;color:#f5d99e;font-size:13px;font-weight:800;white-space:nowrap}.fullscreen-button{width:42px;height:42px;border:1px solid var(--edge);border-radius:13px;background:var(--glass);color:#fff1d2;font-size:26px;line-height:1;box-shadow:0 6px 20px #06171455;pointer-events:auto}.menu-button{width:42px;height:42px;border-radius:13px;color:#fff1d2;font-size:20px}
@@ -561,4 +561,4 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .location-card.location-selected{border-color:#e8ce96;background:#d6b77a1c;box-shadow:inset 0 0 0 1px #e8ce9633}
 @media(max-width:360px){.region-filters button{font-size:9px;padding:7px 9px}.location-card .location-preview{height:70px}}
 
-:fullscreen{background:#000} :fullscreen body{width:100vw;height:100vh;min-height:100%;} :fullscreen .hud{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+:fullscreen{background:#000} :fullscreen body{width:100vw;height:100vh;min-height:100%;} :fullscreen .hud{padding-top:max(calc(env(safe-area-inset-top) + 8px), 104px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
