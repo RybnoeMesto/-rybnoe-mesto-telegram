@@ -51,15 +51,15 @@ export class FishingScene {
   }
 
   setRod(rodId) {
-    this.rodId = ["starter", "carbon", "master", "spinning", "sea"].includes(rodId) ? rodId : "starter";
-    this.floatVisible = ["starter", "carbon", "master"].includes(this.rodId) && ["waiting", "bite"].includes(this.state);
+    this.rodId = /^rod(0[1-9]|1[0-2])$/.test(rodId) ? rodId : "rod01";
+    this.floatVisible = ["waiting", "bite"].includes(this.state);
   }
 
   setState(state) {
     this.state = state;
     if (state === "casting") this.castStarted = performance.now();
     this.lineVisible = ["waiting", "bite", "reeling"].includes(state);
-    this.floatVisible = ["starter", "carbon", "master"].includes(this.rodId) && ["waiting", "bite"].includes(state);
+    this.floatVisible = ["waiting", "bite"].includes(state);
   }
 
   update(dt, time, progress = 1, holding = false) {
