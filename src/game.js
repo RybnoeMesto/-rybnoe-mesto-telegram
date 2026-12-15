@@ -1,4 +1,4 @@
-import {FishingScene} from "./scene.js?v=fish-fight-20261215-3";
+import {FishingScene} from "./scene.js?v=rod-bottom-anchor-20261215-1";
 import {loadSave, SAVE_KEY} from "./save.js";
 import {FISH, chooseFish, LOCATION_FISH_WEIGHT_RANGES} from "./fish.js?v=fish-fight-20261215-3";
 import {getFishGuide} from "./fish-guide.js";
