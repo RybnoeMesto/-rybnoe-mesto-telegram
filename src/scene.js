@@ -26,7 +26,7 @@ export const LINE_LENGTH_RATIO = 0.13;      // Short line: 13% of screen height.
 export const LINE_RETRIEVE_SHORE_X = 0.565;
 export const LINE_RETRIEVE_SHORE_Y = 0.82;
 export const LINE_RETRIEVE_EASE = 1.0;
-export const FIGHT_GAUGE_POSITION = Object.freeze({ top: 0.83, width: 0.78 });
+export const FIGHT_GAUGE_POSITION = Object.freeze({ top: 0.805, width: 0.78 });
 
 export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
 
