@@ -118,5 +118,5 @@ test("rod bend uses filtered fish load once and stays coupled to line tension", 
   assert.ok(Math.abs(lowLoad - 0.7 * (0.62 + 0.2 * 0.72)) < 1e-9);
   assert.ok(Math.abs(highLoad - 0.7 * (0.62 + 0.9 * 0.72)) < 1e-9);
   assert.equal(rodBendFromFilteredLoad("idle", 0.5, 0.9), 0.5);
-  assert.equal(rodBendFromFilteredLoad("hookset", 1, 1), 1.34);
+  assert.ok(Math.abs(rodBendFromFilteredLoad("hookset", 1, 1) - 1.34) < 1e-9);
 });
