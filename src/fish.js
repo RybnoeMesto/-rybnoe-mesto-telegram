@@ -13,7 +13,7 @@ export const FISH = [
  {id:"arapaima",name:"Арапайма",image:"arapaima.svg",min:8,max:85,coins:1250,rarity:"Легендарная",chance:1},
  {id:"tuna",name:"Жёлтопёрый тунец",image:"tuna.svg",min:5,max:65,coins:980,rarity:"Очень редкая",chance:2},
  {id:"marlin",name:"Синий марлин",image:"marlin.svg",min:12,max:160,coins:2400,rarity:"Легендарная",chance:1},
- {id:"barracuda",name:"Барракуда",image:"barracuda.svg",min:3,max:32,coins:760,rarity:"Редкая",chance:2}
+ {id:"barracuda",name:"Барракуда",image:"barracuda.svg",min:3,max:32,coins:760,rarity:"Редкая",chance:2}},
  {id:"catfish",name:"Обыкновенный сом",min:0.8,max:45,coins:210,rarity:"Редкая",chance:5},
  {id:"albino_catfish",name:"Сом-альбинос",min:1,max:55,coins:430,rarity:"Легендарная",chance:1},
  {id:"lake_sturgeon",name:"Озёрный осётр",min:2,max:35,coins:560,rarity:"Легендарная",chance:1},
