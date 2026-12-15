@@ -48,7 +48,9 @@ try {
   // Check the main navigation and the rod catalogue.
   await page.locator("#menu").click();
   await page.locator("#modal.open").waitFor();
-  await page.getByText("Магазин", { exact: true }).first().click();
+  if ((await page.locator("#panelTitle").innerText()) !== "Меню") throw new Error("Main menu did not open");
+  await page.locator("#close").click();
+  await page.locator('[data-panel="Магазин"]').click();
   await page.locator('[data-shop-category="gear"]').waitFor();
   const rodCount = await page.locator(".shop-item").count();
   if (rodCount !== 12) throw new Error(`Expected 12 rods in the shop, found ${rodCount}`);
