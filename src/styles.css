@@ -547,3 +547,16 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .fish-tag{display:inline-flex;padding:6px 9px;border:1px solid #e6d2a13b;border-radius:18px;background:#ffffff0d;color:#f0e3c8;font-size:10px}
 .fish-muted,.fish-guide-note{color:#cbd6c8;font-size:11px;line-height:1.5}
 .fish-guide-note{margin:9px 0 0;padding:10px;border-radius:10px;background:#071e1838}
+
+
+/* Карта мира: навигация по регионам */
+.region-intro{grid-column:1/-1;padding:13px 14px;border:1px solid #e5cb9660;border-radius:14px;background:linear-gradient(135deg,#66532f66,#17372f)}
+.region-intro b{display:block;color:#f5e2b7;font:700 17px Georgia,serif}
+.region-intro small{display:block;margin-top:5px;color:#d8dfd2;font-size:11px;line-height:1.45}
+.region-filters{display:flex;grid-column:1/-1;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
+.region-filters button{flex:0 0 auto;min-height:34px;padding:7px 11px;border:1px solid #e5cb9650;border-radius:20px;background:#ffffff0d;color:#e9e1cc;font-size:10px;font-weight:750;white-space:nowrap}
+.region-filters button.active{border-color:#f0d39a;background:linear-gradient(145deg,#f2d59a,#bd9257);color:#263a2e}
+.location-card{min-width:0}
+.location-card .location-preview{height:82px;margin:-4px -2px 9px;border-radius:10px;background-position:center;background-size:cover;border:1px solid #ffffff20}
+.location-card.location-selected{border-color:#e8ce96;background:#d6b77a1c;box-shadow:inset 0 0 0 1px #e8ce9633}
+@media(max-width:360px){.region-filters button{font-size:9px;padding:7px 9px}.location-card .location-preview{height:70px}}
