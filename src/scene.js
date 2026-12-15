@@ -501,30 +501,50 @@ export class FishingScene {
     };
   }
 
-  getRodTip() {
+  getRodPose() {
     const w = this.width, h = this.height, artwork = this.rodCanvas;
     if (!artwork || !artwork.width || !artwork.height) {
-      return { x: w * 0.5, y: h * 0.37 + this.bend * h * 0.04 };
+      return { fallback: true, baseX: w * 0.5, baseY: h * 0.985,
+        tipX: w * 0.5, tipY: h * 0.40 + this.bend * h * 0.035 };
     }
-    const targetLength = h * 0.60;
-    const targetThickness = Math.min(w * 0.30, h * 0.20);
+
+    // Keep the rod slender and fully readable on narrow phone screens.
+    // The source artwork is horizontal (butt at left, tip at right).
+    const targetLength = h * 0.57;
+    const targetThickness = Math.min(w * 0.19, h * 0.12);
     const scale = Math.min(targetLength / artwork.width, targetThickness / artwork.height);
-    const dw = artwork.width * scale, dh = artwork.height * scale;
-    const cast = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
-    const castEase = cast * cast * (3 - 2 * cast);
-    const idleSway = this.state === "idle" || this.state === "waiting" ? Math.sin(this.time / 900) * 0.004 : 0;
-    const swing = idleSway + (this.state === "casting" ? -0.055 * Math.sin(castEase * Math.PI) : 0)
-      + (this.state === "reeling" ? -this.bend * 0.025 : 0);
-    const theta = -Math.PI / 2 + swing;
-    const flex = this.bend * h * 0.065;
-    const castLift = this.state === "casting" ? -Math.sin(castEase * Math.PI) * h * 0.018 : 0;
+    const dw = artwork.width * scale;
+    const dh = artwork.height * scale;
+
+    const castProgress = this.state === "casting"
+      ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
+    const castEase = castProgress * castProgress * (3 - 2 * castProgress);
+    const idleSway = this.state === "idle" || this.state === "waiting"
+      ? Math.sin(this.time / 1050) * 0.0025 : 0;
+    const castSwing = this.state === "casting"
+      ? -0.035 * Math.sin(castEase * Math.PI) : 0;
+    const reelSwing = this.state === "reeling" ? -this.bend * 0.018 : 0;
+    const angle = -Math.PI / 2 + idleSway + castSwing + reelSwing;
+    const bottom = h * 0.985;
+    const flex = this.bend * h * 0.045;
+    const castLift = this.state === "casting"
+      ? -Math.sin(castEase * Math.PI) * h * 0.012 : 0;
+
+    // This is the exact same transform used to paint every rod segment.
+    // The tip point is at the centre of the last source-image strip.
+    const originX = w * 0.5 + dh * 0.5;
     const localX = dw;
     const localY = -dh * 0.5 + flex + castLift;
-    const bottom = h * 0.995;
     return {
-      x: w * 0.5 + dh * 0.5 + Math.cos(theta) * localX - Math.sin(theta) * localY,
-      y: bottom + Math.sin(theta) * localX + Math.cos(theta) * localY
+      artwork, dw, dh, scale, angle, bottom, originX, flex, castLift,
+      tipX: originX + Math.cos(angle) * localX - Math.sin(angle) * localY,
+      tipY: bottom + Math.sin(angle) * localX + Math.cos(angle) * localY
     };
+  }
+
+  getRodTip() {
+    const pose = this.getRodPose();
+    return { x: pose.tipX, y: pose.tipY };
   }
 
   getFloatPosition() {
@@ -551,73 +571,83 @@ export class FishingScene {
 
   drawRod() {
     const c = this.ctx, w = this.width, h = this.height;
-    const artwork = this.rodCanvas;
+    const pose = this.getRodPose();
+    const artwork = pose.artwork;
+
     if (artwork && artwork.width && artwork.height) {
-      // Upright rod: centered horizontally, with its handle anchored at the bottom.
-      // The source artwork is laid along its long (horizontal) axis, then turned upright.
-      const targetLength = h * 0.60;
-      const targetThickness = Math.min(w * 0.30, h * 0.20);
-      const scale = Math.min(targetLength / artwork.width, targetThickness / artwork.height);
-      const dw = artwork.width * scale, dh = artwork.height * scale;
-      const cast = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
-      const castEase = cast * cast * (3 - 2 * cast);
-      const idleSway = this.state === "idle" || this.state === "waiting" ? Math.sin(this.time / 900) * 0.004 : 0;
-      const swing = idleSway + (this.state === "casting" ? -0.055 * Math.sin(castEase * Math.PI) : 0)
-        + (this.state === "reeling" ? -this.bend * 0.025 : 0);
-      const strips = 72, stripWidth = artwork.width / strips;
-      const bottom = h * 0.995;
+      const strips = 96;
+      const stripWidth = artwork.width / strips;
       c.save();
-      // Rotating the long axis upward places the grip at bottom-center.
-      c.translate(w * 0.5 + dh * 0.5, bottom);
-      c.rotate(-Math.PI / 2 + swing);
-      c.shadowColor = "rgba(0,0,0,.24)"; c.shadowBlur = 2.5;
+      c.translate(pose.originX, pose.bottom);
+      c.rotate(pose.angle);
+      c.shadowColor = "rgba(0,0,0,.22)";
+      c.shadowBlur = 2;
+      c.shadowOffsetX = 1;
+      c.shadowOffsetY = 1;
+
+      // Small overlapping slices create a continuous, gentle blank bend
+      // without stretching the reel, handle, or guides as one rubber shape.
       for (let i = 0; i < strips; i++) {
-        const sx = i * stripWidth, sw = i === strips - 1 ? artwork.width - sx : stripWidth + 1;
+        const sx = i * stripWidth;
+        const sw = i === strips - 1 ? artwork.width - sx : stripWidth + 0.8;
         const t = (i + 0.5) / strips;
-        const flex = this.bend * Math.pow(t, 2.15) * h * 0.065;
-        const castLift = this.state === "casting" ? -Math.sin(castEase * Math.PI) * h * 0.018 * t : 0;
-        c.drawImage(artwork, sx, 0, sw, artwork.height, sx * scale, -dh + flex + castLift, sw * scale + 1, dh);
+        const bendOffset = pose.flex * Math.pow(t, 2.25);
+        const castOffset = pose.castLift * t;
+        c.drawImage(
+          artwork, sx, 0, sw, artwork.height,
+          sx * pose.scale, -pose.dh + bendOffset + castOffset,
+          sw * pose.scale + 0.5, pose.dh
+        );
       }
       c.restore();
 
       if (this.lineVisible || this.state === "casting") {
-        // One continuous line starts at the actual rod tip and ends at the
-        // same float coordinates used by drawFloat().
         const tip = this.getRodTip();
         const float = this.getFloatPosition();
-        const path = () => {
-          c.beginPath();
-          c.moveTo(tip.x, tip.y);
-          if (this.state === "casting") {
-            const controlX = tip.x + (float.x - tip.x) * 0.48;
-            const controlY = Math.min(tip.y, float.y) - h * 0.10;
-            c.quadraticCurveTo(controlX, controlY, float.x, float.y);
-          } else if (this.state === "reeling") {
-            const slack = 1 - this.lineTension;
-            c.bezierCurveTo(w * (.53 + slack * .035), h * (.55 + slack * .08), w * .60, h * .64, w * .625, h * .705);
-          } else {
-            const slack = 1 - this.lineTension;
-            c.bezierCurveTo(tip.x + (float.x - tip.x) * .32, tip.y + h * (.10 + slack * .055),
-              tip.x + (float.x - tip.x) * .72, float.y - h * (.045 + slack * .025), float.x, float.y);
-          }
-        };
         c.save();
-        c.strokeStyle = "rgba(226,239,233,.86)";
-        c.lineWidth = 0.9;
+        c.beginPath();
+        c.moveTo(tip.x, tip.y);
+        if (this.state === "casting") {
+          c.quadraticCurveTo(
+            tip.x + (float.x - tip.x) * 0.48,
+            Math.min(tip.y, float.y) - h * 0.085,
+            float.x, float.y
+          );
+        } else if (this.state === "reeling") {
+          const slack = 1 - this.lineTension;
+          c.bezierCurveTo(
+            tip.x + (float.x - tip.x) * 0.30, tip.y + h * (0.10 + slack * 0.05),
+            w * 0.60, h * 0.64, w * 0.625, h * 0.705
+          );
+        } else {
+          const slack = 1 - this.lineTension;
+          c.bezierCurveTo(
+            tip.x + (float.x - tip.x) * 0.32, tip.y + h * (0.10 + slack * 0.055),
+            tip.x + (float.x - tip.x) * 0.72, float.y - h * (0.045 + slack * 0.025),
+            float.x, float.y
+          );
+        }
+        c.strokeStyle = "rgba(229,240,232,.9)";
+        c.lineWidth = 0.85;
         c.lineCap = "round";
         c.lineJoin = "round";
         c.shadowBlur = 0;
-        path();
         c.stroke();
         c.restore();
       }
       return;
     }
-    // Fallback silhouette also stands upright at the bottom-center.
-    const base = { x: w * 0.5, y: h * 0.995 };
-    const tip = { x: w * 0.5, y: h * 0.37 + this.bend * h * 0.04 };
-    c.save(); c.strokeStyle = "#263b32"; c.lineWidth = Math.max(5, w * 0.008); c.lineCap = "round";
-    c.beginPath(); c.moveTo(base.x, base.y); c.quadraticCurveTo(w * 0.47, h * 0.68, tip.x, tip.y); c.stroke(); c.restore();
+
+    // Fallback rod uses the same centred, bottom-anchored composition.
+    c.save();
+    c.strokeStyle = "#293d35";
+    c.lineWidth = Math.max(4, w * 0.006);
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(pose.baseX, pose.baseY);
+    c.quadraticCurveTo(w * 0.49, h * 0.70, pose.tipX, pose.tipY);
+    c.stroke();
+    c.restore();
   }
 
   drawFloat() {
