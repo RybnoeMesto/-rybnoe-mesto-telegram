@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
-          for file in src/*.js api/*.js tests/*.js; do
+          for file in src/*.js api/*.js tests/*.js tests/*.mjs; do
             node --input-type=module --check < "$file"
           done
       - name: Install browser test runner
