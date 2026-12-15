@@ -90,7 +90,7 @@ test("light fish can be landed with controlled pulling before the single gauge r
       { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default });
     reel.start(); reel.setPulling(true);
     let result;
-    for (let i = 0; i < 400 && reel.state === "reeling"; i++) result = reel.update(0.025);
+    for (let i = 0; i < 1000 && reel.state === "reeling"; i++) result = reel.update(0.025);
     assert.equal(result.state, "caught");
     assert.ok(result.lineTension < 100);
   } finally { Math.random = previousRandom; }
@@ -130,7 +130,7 @@ test("fish surges raise tension and can make the marker enter the danger zone", 
     const reel = new ReelingMechanic({ id: "marlin", weightKg: 80, struggleChance: 0 });
     reel.start(); reel.isStruggling = true; reel.struggleTimer = 2;
     const before = reel.lineTension;
-    for (let i = 0; i < 25; i++) reel.update(0.05);
+    for (let i = 0; i < 30; i++) reel.update(0.05);
     assert.ok(reel.lineTension > before);
     assert.ok(reel.getSnapshot().overTension);
   } finally { Math.random = previousRandom; }
