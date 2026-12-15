@@ -66,28 +66,12 @@ const smoothStep = (edge0, edge1, value) => {
 // Normalized cast motion shared by every rod. Values describe the tip's
 // travel relative to the grip, plus the elastic flex applied to the blank.
 export function castRodMotion(progress) {
-  const p = clamp01(progress);
-  const backswing = smoothStep(0, 0.24, p);
-  const forward = smoothStep(0.24, 0.58, p);
-  const followThrough = smoothStep(0.58, 0.82, p);
-  const settle = smoothStep(0.82, 1, p);
-  const backX = 0.055 * backswing * (1 - forward);
-  const forwardX = -0.045 * forward * (1 - followThrough);
-  const followX = -0.018 * followThrough * (1 - settle);
-  const backY = 0.030 * backswing * (1 - forward);
-  const forwardY = -0.026 * forward * (1 - followThrough);
-  const followY = 0.004 * followThrough * (1 - settle);
-  const backFlex = 0.20 * backswing * (1 - forward);
-  const forwardFlex = 0.92 * forward * (1 - followThrough);
-  const followFlex = 0.26 * followThrough * (1 - settle);
-  const gripEase = Math.sin(Math.PI * p);
-  return {
-    tipX: backX + forwardX + followX,
-    tipY: backY + forwardY + followY,
-    gripX: 0.006 * gripEase,
-    gripY: 0.004 * gripEase,
-    flex: Math.min(1, backFlex + forwardFlex + followFlex)
-  };
+  // Move the complete rod as one rigid object: a short forward glide and
+  // a smooth return. Casting must never stretch or flex the rod artwork.
+  const travel = Math.sin(Math.PI * clamp01(progress));
+  const x = -0.026 * travel;
+  const y = -0.018 * travel;
+  return { tipX: x, tipY: y, gripX: x, gripY: y, flex: 0 };
 }
 
 export class FishingScene {
@@ -766,21 +750,28 @@ export class FishingScene {
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):1;
     const ease=castProgress*castProgress*(3-2*castProgress),tip=this.getRodTip();
     const lineLength=this.height*LINE_LENGTH_RATIO;
-    const landingX=tip.x-this.width*.018,landingY=tip.y+lineLength;
-    if(this.state==="casting")return {x:tip.x+(landingX-tip.x)*ease,
-      y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.055,castProgress,castEase:ease};
+    const liveLanding={x:tip.x-this.width*.018,y:tip.y+lineLength};
+    if(this.state==="casting")return {x:tip.x+(liveLanding.x-tip.x)*ease,
+      y:tip.y+(liveLanding.y-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.055,castProgress,castEase:ease};
+
+    // Freeze the actual cast/bite point. Rod movement must not drag the
+    // water contact sideways while the player is retrieving the fish.
+    const landing=this.castTarget||liveLanding;
     if(this.state==="reeling"||this.state==="hookset"){
       const pull=smoothStep(0,1,clamp01(this.visualReelProgress))*LINE_RETRIEVE_EASE;
       const shoreX=this.width*LINE_RETRIEVE_SHORE_X,shoreY=this.height*LINE_RETRIEVE_SHORE_Y;
-      const dx=shoreX-landingX,dy=shoreY-landingY;
-      // Keep the water contact on a stable, shoreward path during retrieval.
-      const x=landingX+dx*pull;
-      const y=landingY+dy*pull-Math.sin(Math.PI*pull)*this.height*0.008;
-      return {x,y,castProgress,castEase:ease};
+      return {
+        x:landing.x+(shoreX-landing.x)*pull,
+        y:landing.y+(shoreY-landing.y)*pull,
+        castProgress,castEase:ease
+      };
     }
     const bob=this.state==="bite"?(Math.sin(this.time/92)*4+Math.max(0,Math.sin(this.time/165))*5):0;
-    return {x:landingX+(this.state==="waiting"?Math.sin(this.time/760)*1.2:0),
-      y:landingY+(this.state==="waiting"?Math.sin(this.time/530)*1.1:0)+bob-this.floatDip*1.5,castProgress,castEase:ease};
+    return {
+      x:landing.x+(this.state==="waiting"?Math.sin(this.time/760)*1.2:0),
+      y:landing.y+(this.state==="waiting"?Math.sin(this.time/530)*1.1:0)+bob-this.floatDip*1.5,
+      castProgress,castEase:ease
+    };
   }
 
   triggerCatchSplash(point = null) {
@@ -862,12 +853,17 @@ export class FishingScene {
     if(this.state==="casting"){
       c.quadraticCurveTo((tip.x+float.x)*.5,Math.min(tip.y,float.y)-h*FISHING_SCENE_CONFIG.line.castArc,float.x,float.y);
     }else{
-      const dx=float.x-tip.x,dy=float.y-tip.y;
       const retrieving=this.state==="reeling"||this.state==="hookset";
-      const sag=retrieving?0:slack*(this.state==="bite"?.22:1);
-      const tensionPull=tension*(retrieving?.018:0);
-      c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag-tensionPull*h*.045,
-        tip.x+dx*.72,tip.y+dy*.72+sag*.35-tensionPull*h*.015,float.x,float.y);
+      if(retrieving){
+        // During retrieval draw one direct segment from the live rod tip
+        // to the fixed bite point's smooth shoreward position.
+        c.lineTo(float.x,float.y);
+      }else{
+        const dx=float.x-tip.x,dy=float.y-tip.y;
+        const sag=slack*(this.state==="bite"?.22:1);
+        c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag,
+          tip.x+dx*.72,tip.y+dy*.72+sag*.35,float.x,float.y);
+      }
     }
     c.strokeStyle="rgba(231,244,239,.94)";c.lineWidth=1;c.lineCap="round";
     c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();
