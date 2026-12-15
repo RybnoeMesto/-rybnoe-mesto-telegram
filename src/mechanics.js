@@ -258,7 +258,7 @@ export class ReelingMechanic {
       const inputTensionMultiplier = this.lightHold && this.isPulling
         ? 0.35
         : tapActive && !this.isPulling
-          ? input.tapTensionMultiplier * tapDrive * (1 + this.overPacing * (this.isStruggling ? 1.75 : 0.3))
+          ? input.tapTensionMultiplier * tapDrive * (1 + this.overPacing * (this.isStruggling ? 3.5 : 0.3))
           : 1;
       this.lineTension += tensionGain * struggle * inputTensionMultiplier * step;
       if (this.lightHold && this.isPulling) {
