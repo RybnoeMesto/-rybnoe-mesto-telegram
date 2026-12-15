@@ -12,7 +12,7 @@ export const FISHING_SCENE_CONFIG = Object.freeze({
   // Rod artwork is scaled to stay inside the visible water frame on portrait and landscape screens.
   rod: Object.freeze({ maxWidth: 0.90, maxHeight: 0.18, bottom: 0.955, angle: -0.045 }),
   // Compact leader: distance is the smaller of these viewport-relative limits.
-  line: Object.freeze({ maxLengthWidth: 0.065, maxLengthHeight: 0.052, waterY: 0.615, tensionSag: 0.009 }),
+  line: Object.freeze({ maxLengthWidth: 0.065, maxLengthHeight: 0.052, waterY: 0.91, tensionSag: 0.009 }),
   // Small, crisp float; all dimensions are scaled together.
   float: Object.freeze({ scale: 0.40, bodyWidth: 1.5, stemHeight: 2.5 }),
   ripples: Object.freeze({ idlePeriod: 1850, bitePeriod: 560, retrievePeriod: 690, idleRadius: 17, biteRadius: 25, retrieveRadius: 29, idleAlpha: 0.16, biteAlpha: 0.34, retrieveAlpha: 0.30 })
@@ -658,8 +658,9 @@ export class FishingScene {
       c.restore();
     }else{
       c.save();c.strokeStyle="#293d35";c.lineWidth=Math.max(4,this.width*.006);c.lineCap="round";
-      c.beginPath();c.moveTo(this.width*.16,this.height*.94);
-      c.quadraticCurveTo(this.width*.48,this.height*.91,this.width*.84,pose.tipY);c.stroke();c.restore();
+      c.beginPath();c.moveTo(pose.baseX,pose.baseY);
+      c.quadraticCurveTo((pose.baseX+pose.tipX)*.5,(pose.baseY+pose.tipY)*.5-this.height*.025,pose.tipX,pose.tipY);
+      c.stroke();c.restore();
     }
   }
 
