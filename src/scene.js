@@ -41,7 +41,13 @@ export class FishingScene {
   }
 
   setLocation(locationId) {
-    this.locationId = typeof locationId === "string" ? locationId : "kamysh";
+    const profiles = {
+      kamysh: "kamysh", calm_corner: "forest", forest: "forest", lazy_river: "forest",
+      mississippi: "forest", nile: "amazon", mekong: "amazon", amazon: "amazon",
+      fjord: "ocean", paradise_beach: "ocean", lost_world_2: "ocean",
+      small_lake: "mountain", lost_world_1: "mountain", sturgeon_land: "mountain"
+    };
+    this.locationId = profiles[locationId] || "kamysh";
   }
 
   setRod(rodId) {
