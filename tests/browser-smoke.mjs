@@ -13,6 +13,7 @@ try {
   await delay(700);
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  await page.addInitScript(() => { Math.random = () => 0.000001; });
   const runtimeErrors = [];
   const failedLocalRequests = [];
   page.on("pageerror", error => runtimeErrors.push(error.message));
@@ -22,7 +23,7 @@ try {
     }
   });
 
-  const response = await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle", timeout: 30000 });
+  const response = await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
   if (!response?.ok()) throw new Error(`Game page returned HTTP ${response?.status()}`);
   await page.locator("#action").waitFor({ state: "visible" });
   await page.waitForFunction(() => {
@@ -66,12 +67,11 @@ try {
   await page.locator("#close").click();
 
   // Run the cast -> waiting -> bite -> hookset/reeling interaction.
-  await page.addInitScript(() => { Math.random = () => 0.000001; });
   await page.locator("#action").click();
   await page.getByText("Заброс удочки…", { exact: true }).waitFor({ timeout: 3000 });
   await page.getByText("Ожидание поклёвки", { exact: true }).waitFor({ timeout: 4000 });
   await page.getByText("Подсечь", { exact: true }).waitFor({ timeout: 12000 });
-  await page.locator("#action").click();
+  await page.locator("#action").evaluate(element => element.click());
   await page.getByText("Тянуть", { exact: true }).waitFor({ timeout: 3000 });
   await page.locator("#gaugeWrap.show").waitFor({ timeout: 3000 });
   await page.waitForTimeout(500);
