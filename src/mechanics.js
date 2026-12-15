@@ -139,7 +139,7 @@ export const REELING_INPUT_CONFIG = Object.freeze({
   lightHoldReelMultiplier: 1.0,  // Полная скорость подмотки при удержании мелочи.
   heavyHoldReelMultiplier: 0.12,// Удержание сильной рыбы даёт лишь небольшой прирост.
   tapReelMultiplier: 1.0,        // Сила короткого отдельного нажатия.
-  tapDuration: 0.16              // Длительность импульса от одного нажатия, сек.
+  tapDuration: 0.28              // Длительность импульса от одного нажатия, сек.
 });
 
 export class ReelingMechanic {
