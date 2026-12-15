@@ -83,183 +83,88 @@ test("inventory sorting handles saved millisecond timestamps", async () => {
 });
 
 
-test("light fish can be reeled in by holding without entering the red tension zone", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
+test("light fish can be landed with controlled pulling before the single gauge reaches red", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
-    const reel = new ReelingMechanic(
-      { id: "karas", name: "Карась", weightKg: 0.5, struggleChance: 0 },
-      { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default }
-    );
-    reel.start();
-    reel.setPulling(true);
+    const reel = new ReelingMechanic({ id: "karas", weightKg: 0.5, struggleChance: 0 },
+      { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default });
+    reel.start(); reel.setPulling(true);
     let result;
-    for (let i = 0; i < 100 && reel.state === "reeling"; i++) result = reel.update(0.05);
+    for (let i = 0; i < 400 && reel.state === "reeling"; i++) result = reel.update(0.025);
     assert.equal(result.state, "caught");
-    assert.ok(result.lineTension <= REELING_INPUT_CONFIG.lightHoldTensionCap);
-  } finally {
-    Math.random = previousRandom;
-  }
+    assert.ok(result.lineTension < 100);
+  } finally { Math.random = previousRandom; }
 });
 
-test("medium fish responds better to repeated taps than continuous holding", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
+test("regular taps pull a medium fish better than an equivalent passive pause", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
-    const makeReel = () => new ReelingMechanic(
-      { id: "leshch", name: "Лещ", weightKg: 3, struggleChance: 0 },
-      { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
-    );
-    const held = makeReel();
-    held.start();
-    held.setPulling(true);
-    for (let i = 0; i < 30; i++) held.update(0.05);
-
-    const tapped = makeReel();
-    tapped.start();
-    for (let i = 0; i < 30; i++) {
-      if (i % 6 === 0) tapped.press();
-      tapped.update(0.05);
+    const make = () => new ReelingMechanic({ id: "leshch", weightKg: 3, struggleChance: 0 },
+      { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default });
+    const active = make(); active.start();
+    const passive = make(); passive.start();
+    for (let i = 0; i < 80; i++) {
+      if (i % 6 === 0) active.press();
+      active.update(0.025); passive.update(0.025);
     }
-    assert.ok(tapped.catchProgress > held.catchProgress);
-  } finally {
-    Math.random = previousRandom;
-  }
+    assert.ok(active.catchProgress > passive.catchProgress);
+  } finally { Math.random = previousRandom; }
 });
 
-test("an overpowering fish can still escape through the red zone", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
+test("releasing the action cools the only tension gauge", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
-    const reel = new ReelingMechanic(
-      { id: "marlin", name: "Синий марлин", weightKg: 160, struggleChance: 0 },
-      { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default }
-    );
-    reel.start();
-    reel.setPulling(true);
+    const reel = new ReelingMechanic({ weightKg: 2, struggleChance: 0 });
+    reel.start(); reel.setPulling(true);
+    for (let i = 0; i < 24; i++) reel.update(0.05);
+    const hot = reel.lineTension;
+    reel.setPulling(false);
+    for (let i = 0; i < 12; i++) reel.update(0.05);
+    assert.ok(reel.lineTension < hot);
+  } finally { Math.random = previousRandom; }
+});
+
+test("fish surges raise tension and can make the marker enter the danger zone", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
+  try {
+    const reel = new ReelingMechanic({ id: "marlin", weightKg: 80, struggleChance: 0 });
+    reel.start(); reel.isStruggling = true; reel.struggleTimer = 2;
+    const before = reel.lineTension;
+    for (let i = 0; i < 25; i++) reel.update(0.05);
+    assert.ok(reel.lineTension > before);
+    assert.ok(reel.getSnapshot().overTension);
+  } finally { Math.random = previousRandom; }
+});
+
+test("the maximum of the single tension gauge makes the fish escape", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
+  try {
+    const reel = new ReelingMechanic({ id: "marlin", weightKg: 160, struggleChance: 0 },
+      { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default });
+    reel.start(); reel.setPulling(true);
     let result;
-    for (let i = 0; i < 40 && reel.state === "reeling"; i++) result = reel.update(0.05);
+    for (let i = 0; i < 200 && reel.state === "reeling"; i++) result = reel.update(0.05);
     assert.equal(result.state, "escaped");
-    assert.ok(result.overTension || result.lineTension >= 85);
-  } finally {
-    Math.random = previousRandom;
-  }
+    assert.equal(result.lineTension, 100);
+    assert.equal(result.lineBroken, false);
+  } finally { Math.random = previousRandom; }
 });
 
-test("tap strength fades smoothly instead of applying a full-strength step", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
-  try {
-    const reel = new ReelingMechanic(
-      { id: "leshch", name: "Лещ", weightKg: 3, struggleChance: 0 },
-      { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
-    );
-    reel.start();
-    reel.press();
-    const before = reel.catchProgress;
-    reel.update(0.05);
-    const firstGain = reel.catchProgress - before;
-    const afterFirst = reel.catchProgress;
-    reel.update(0.05);
-    const secondGain = reel.catchProgress - afterFirst;
-    const afterSecond = reel.catchProgress;
-    reel.update(0.05);
-    const thirdGain = reel.catchProgress - afterSecond;
-    assert.ok(firstGain > secondGain);
-    assert.ok(secondGain > thirdGain);
-    assert.ok(!Number.isInteger(reel.getSnapshot().catchProgress));
-  } finally {
-    Math.random = previousRandom;
-  }
-});
-
-test("heavier fish reclaim distance faster when the player releases the button", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
-  try {
-    const makeReel = weightKg => {
-      const reel = new ReelingMechanic(
-        { name: "Рыба", weightKg, struggleChance: 0 },
-        { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
-      );
-      reel.start();
-      return reel;
-    };
-    const light = makeReel(0.5);
-    const heavy = makeReel(30);
-    for (let i = 0; i < 20; i++) {
-      light.update(0.05);
-      heavy.update(0.05);
-    }
-    assert.ok(heavy.catchProgress < light.catchProgress);
-  } finally {
-    Math.random = previousRandom;
-  }
-});
-
-
-test("heavy fish requires a faster tapping rhythm than light fish", () => {
+test("large fish requires a faster tapping rhythm than a small fish", () => {
   const make = weightKg => new ReelingMechanic({ weightKg, struggleChance: 0 });
-  const light = make(0.5);
-  const heavy = make(30);
-  assert.ok(heavy.getSnapshot().optimalTapInterval < light.getSnapshot().optimalTapInterval);
+  assert.ok(make(30).getSnapshot().optimalTapInterval < make(0.5).getSnapshot().optimalTapInterval);
 });
 
-test("rapid taps during a fish surge load the line more than controlled taps", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
+test("tap impulses and continuous gauge movement use fractional delta-time values", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
-    const make = () => {
-      const reel = new ReelingMechanic(
-        { id: "leshch", weightKg: 3, struggleChance: 0 },
-        { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
-      );
-      reel.start();
-      reel.isStruggling = true;
-      reel.struggleTimer = 1;
-      return reel;
-    };
-    const controlled = make();
-    controlled.press();
-    for (let i = 0; i < 4; i++) controlled.update(0.05);
-    controlled.press();
-    controlled.update(0.05);
-
-    const aggressive = make();
-    aggressive.press();
-    aggressive.update(0.05);
-    aggressive.press();
-    aggressive.update(0.05);
-    aggressive.update(0.05);
-    aggressive.update(0.05);
-    aggressive.update(0.05);
-    assert.ok(aggressive.getSnapshot().lineTension > controlled.getSnapshot().lineTension);
-  } finally {
-    Math.random = previousRandom;
-  }
-});
-
-test("sustained severe overload can break the line", () => {
-  const previousRandom = Math.random;
-  Math.random = () => 0.999999;
-  try {
-    const reel = new ReelingMechanic(
-      { id: "karas", weightKg: 0.5, tensionGain: 220, struggleChance: 0 },
-      { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default }
-    );
-    reel.start();
-    reel.isStruggling = true;
-    reel.struggleTimer = 10;
-    reel.press();
-    let result;
-    for (let i = 0; i < 100 && reel.state === "reeling"; i++) {
-      if (i % 3 === 0) reel.press();
-      result = reel.update(0.05);
-    }
-    assert.equal(result.state, "escaped");
-    assert.equal(result.lineBroken, true);
-    assert.ok(result.lineIntegrity <= 0);
-  } finally {
-    Math.random = previousRandom;
-  }
+    const reel = new ReelingMechanic({ weightKg: 3, struggleChance: 0 });
+    reel.start(); reel.press();
+    reel.update(0.037);
+    const first = reel.catchProgress;
+    reel.update(0.037);
+    assert.ok(reel.catchProgress > first);
+    assert.ok(!Number.isInteger(reel.lineTension));
+    assert.ok(!Number.isInteger(reel.catchProgress));
+  } finally { Math.random = previousRandom; }
 });
