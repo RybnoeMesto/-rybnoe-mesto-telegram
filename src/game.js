@@ -1,4 +1,4 @@
-import {FishingScene} from "./scene.js?v=water-rod-float-20261215-3";
+import {FishingScene} from "./scene.js?v=water-rod-float-20261215-4";
 import {loadSave, SAVE_KEY} from "./save.js";
 import {FISH, chooseFish} from "./fish.js?v=20261215-2";
 import {getFishGuide} from "./fish-guide.js";
