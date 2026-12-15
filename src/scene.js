@@ -74,6 +74,13 @@ export class FishingScene {
     this.canvas.style.width = this.width + "px";
     this.canvas.style.height = this.height + "px";
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const gauge = document.getElementById("gaugeWrap");
+    if (gauge) {
+      gauge.style.left = "50%";
+      gauge.style.bottom = Math.max(12, this.height * FIGHT_GAUGE_POSITION.bottom) + "px";
+      gauge.style.width = Math.min(this.width * FIGHT_GAUGE_POSITION.width, 360) + "px";
+      gauge.style.transform = "translateX(-50%)";
+    }
   }
 
   resetForLocation() {
