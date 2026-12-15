@@ -46,7 +46,7 @@ export function normalizeSaveData(value) {
       caught: Math.max(0, Math.floor(finiteNumber(value.daily?.caught))),
       claimed: value.daily?.claimed === true
     },
-    location: ["kamysh","forest","calm_corner","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(value.location) && (value.location === "kamysh" || (Array.isArray(value.ownedLocations) && value.ownedLocations.includes(value.location))) ? value.location : "kamysh",
+    location: ["kamysh","forest","calm_corner","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(value.location) ? value.location : "kamysh",
     ownedLocations: Array.isArray(value.ownedLocations) ? [...new Set(["kamysh", ...value.ownedLocations.filter(id => ["forest","calm_corner","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(id))])] : ["kamysh"],
     marketOrder: {
       date: typeof value.marketOrder?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.marketOrder.date) ? value.marketOrder.date : "",
