@@ -28,6 +28,7 @@ export class FishingScene {
     this.lineVisible = false;
     this.floatVisible = false;
     this.floatDip = 0;
+    this.floatSink = 0;
     this.floatSway = 0;
     this.lineTension = 0;
     this.resize();
@@ -136,6 +137,8 @@ export class FishingScene {
     this.bend += (target - this.bend) * smoothing;
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
     this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.8 : 0;
+    const sinkTarget=this.state==="reeling"?(holding?this.height*.075:this.height*.025):this.state==="hookset"?this.height*.035:0;
+    this.floatSink+=(sinkTarget-this.floatSink)*(1-Math.exp(-dt*(holding?5.5:2.8)));
     this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
     const tensionTarget = Number.isFinite(this.externalTension) ? this.externalTension : this.state === "reeling" ? (holding ? 1 : 0.42) : this.state === "hookset" ? 1 : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.12 : 0;
     this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" || this.state === "hookset" ? 12 : 5.5)));
@@ -510,8 +513,8 @@ export class FishingScene {
       return {fallback:true,baseX,baseY,tipX:w*.82,tipY:h*.84+this.bend*h*.025};
     }
     // Source rod artwork is horizontal: butt at left, tip at right.
-    const maxLength=Math.min(w*.76,h*.66);
-    const maxThickness=Math.min(w*.18,h*.105);
+    const maxLength=Math.min(w*.90,h*.78);
+    const maxThickness=Math.min(w*.23,h*.14);
     const scale=Math.min(maxLength/artwork.width,maxThickness/artwork.height);
     const dw=artwork.width*scale,dh=artwork.height*scale;
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
@@ -520,7 +523,7 @@ export class FishingScene {
     const reelSwing=this.state==="reeling"||this.state==="hookset"?-.035*this.bend:0;
     const angle=-.055+idleSway+castSwing+reelSwing;
     const originX=(w-dw)*.5;
-    const bottom=h*.945;
+    const bottom=h*.955;
     const flex=this.bend*h*.105;
     const castLift=this.state==="casting"?-Math.sin(castProgress*Math.PI)*h*.035:0;
     const localX=dw,localY=-dh*.5+flex+castLift;
@@ -538,7 +541,7 @@ export class FishingScene {
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):1;
     const ease=castProgress*castProgress*(3-2*castProgress);
     const tip=this.getRodTip();
-    const landingX=this.width*.68,landingY=this.height*.588;
+    const landingX=this.width*.745,landingY=this.height*.588;
     if(this.state==="casting"){
       return {x:tip.x+(landingX-tip.x)*ease,
         y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.20,
@@ -546,8 +549,8 @@ export class FishingScene {
     }
     if(this.state==="reeling"||this.state==="hookset"){
       const pull=Math.max(0,Math.min(1,this.reelProgress??0));
-      const x=landingX+(this.width*.53-landingX)*pull;
-      const y=landingY+(this.height*.79-landingY)*pull;
+      const x=landingX+(this.width*.59-landingX)*pull;
+      const y=landingY+(this.height*.72-landingY)*pull+this.floatSink;
       return {x:x+Math.sin(this.time/115)*1.8,y:y+Math.sin(this.time/150)*1.4,castProgress,castEase:ease};
     }
     const bob=this.state==="bite"?(Math.sin(this.time/92)*4+Math.max(0,Math.sin(this.time/165))*5):0;
@@ -621,7 +624,7 @@ export class FishingScene {
       const splash=(castProgress-.88)/.12;c.globalAlpha=(1-splash)*.42;
       c.strokeStyle="#f3f7ed";c.beginPath();c.ellipse(x,surfaceY,4+splash*18,1+splash*4,0,0,Math.PI*2);c.stroke();
     }
-    const dip=bite?Math.max(0,Math.sin(this.time/92))*8:0;
+    const dip=(bite?Math.max(0,Math.sin(this.time/92))*8:0)+(this.state==="reeling"||this.state==="hookset"?this.floatSink*.12:0);
     c.globalAlpha=1-(bite?Math.max(0,Math.sin(this.time/92))*.38:0);
     c.shadowColor="rgba(4,20,17,.7)";c.shadowBlur=5;
     c.fillStyle="#eee5ce";c.beginPath();
