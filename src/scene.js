@@ -66,6 +66,13 @@ export class FishingScene {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
+  resetForLocation() {
+    this.state="idle";this.bend=0;this.lineVisible=false;this.floatVisible=false;
+    this.floatDip=0;this.floatSink=0;this.floatSway=0;this.lineTension=0;
+    this.externalTension=0;this.reelProgress=0;this.castStarted=0;this.castTarget=null;
+    this.catchSplash=null;
+  }
+
   setLocation(locationId) {
     const profiles = {
       kamysh: "kamysh", calm_corner: "forest", forest: "forest", lazy_river: "forest",
@@ -73,6 +80,7 @@ export class FishingScene {
       fjord: "ocean", paradise_beach: "ocean", lost_world_2: "ocean",
       small_lake: "mountain", lost_world_1: "mountain", sturgeon_land: "mountain"
     };
+    this.resetForLocation();
     this.locationId = profiles[locationId] || "kamysh";
   }
 
