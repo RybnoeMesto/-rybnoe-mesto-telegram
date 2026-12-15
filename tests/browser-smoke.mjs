@@ -25,6 +25,14 @@ try {
 
   const response = await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
   if (!response?.ok()) throw new Error(`Game page returned HTTP ${response?.status()}`);
+  // The game intentionally locks the fishing scene to landscape. Verify the portrait
+  // rotation notice first, then rotate the emulated phone before testing gameplay.
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("#fx")).visibility === "hidden");
+  const portraitNotice = await page.locator("body").evaluate(element => getComputedStyle(element, "::after").content);
+  if (!portraitNotice.includes("Поверните телефон горизонтально")) {
+    throw new Error("Portrait orientation does not show the landscape rotation notice");
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
   await page.locator("#action").waitFor({ state: "visible" });
   await page.waitForFunction(() => {
     const canvas = document.querySelector("#fx");
