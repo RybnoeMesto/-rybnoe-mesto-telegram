@@ -96,7 +96,7 @@ test("fish tension is isolated to active reeling and cannot leak into the next c
   assert.equal(sceneTensionTarget("reeling", 0.93, false, 0), 0.93);
   assert.equal(sceneTensionTarget("reeling", null, true, 0), 1);
   assert.equal(sceneTensionTarget("hookset", 0.93, false, 0), 1);
-  assert.equal(sceneTensionTarget("bite", 0.93, false, 0.5), 0.9);
+  assert.ok(Math.abs(sceneTensionTarget("bite", 0.93, false, 0.5) - 0.9) < 1e-9);
   assert.equal(sceneTensionTarget("waiting", 0.93, false, 0), 0.12);
   assert.equal(sceneTensionTarget("idle", 0.93, false, 0), 0);
 });
