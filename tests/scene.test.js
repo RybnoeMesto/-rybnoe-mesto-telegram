@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue } from "../src/scene.js";
+import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue, sceneTensionTarget } from "../src/scene.js";
 
 test("rod bends progressively while the player holds to reel", () => {
   assert.equal(rodBendTarget("idle"), 0);
@@ -82,4 +82,13 @@ test("line retrieval follows the already-smoothed progress without a second easi
   assert.equal(retrieveLineProgress(1), 1);
   assert.equal(retrieveLineProgress(-1), 0);
   assert.equal(retrieveLineProgress(2), 1);
+});
+
+test("fish tension is isolated to active reeling and cannot leak into the next cast", () => {
+  assert.equal(sceneTensionTarget("reeling", 0.93, false, 0), 0.93);
+  assert.equal(sceneTensionTarget("reeling", null, true, 0), 1);
+  assert.equal(sceneTensionTarget("hookset", 0.93, false, 0), 1);
+  assert.equal(sceneTensionTarget("bite", 0.93, false, 0.5), 0.9);
+  assert.equal(sceneTensionTarget("waiting", 0.93, false, 0), 0.12);
+  assert.equal(sceneTensionTarget("idle", 0.93, false, 0), 0);
 });
