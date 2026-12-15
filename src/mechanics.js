@@ -139,7 +139,10 @@ export const REELING_INPUT_CONFIG = Object.freeze({
   lightHoldReelMultiplier: 1.0,  // Полная скорость подмотки при удержании мелочи.
   heavyHoldReelMultiplier: 0.12,// Удержание сильной рыбы даёт лишь небольшой прирост.
   tapReelMultiplier: 1.0,        // Сила короткого отдельного нажатия.
-  tapDuration: 0.28              // Длительность импульса от одного нажатия, сек.
+  tapDuration: 0.28,             // Длительность импульса от одного нажатия, сек.
+  tapTensionMultiplier: 0.55,     // Импульс создаёт меньше натяжения, чем постоянное удержание.
+  lightHoldTensionCap: 64,        // Мелкая рыба не загоняет леску в красную зону при спокойной подмотке.
+  idleResistanceMultiplier: 0.10 // Насколько сильно рыба оттягивает прогресс между нажатиями.
 });
 
 export class ReelingMechanic {
@@ -204,7 +207,15 @@ export class ReelingMechanic {
     const tensionLoss = this.fish.tensionLoss ?? cfg.baseTensionLoss;
     const activePull = this.isPulling || tapActive;
     if (activePull) {
-      this.lineTension += tensionGain * struggle * step;
+      const inputTensionMultiplier = this.lightHold && this.isPulling
+        ? 0.35
+        : tapActive && !this.isPulling
+          ? input.tapTensionMultiplier
+          : 1;
+      this.lineTension += tensionGain * struggle * inputTensionMultiplier * step;
+      if (this.lightHold && this.isPulling) {
+        this.lineTension = Math.min(this.lineTension, input.lightHoldTensionCap);
+      }
     } else {
       this.lineTension -= tensionLoss * (this.isStruggling ? 0.55 : 1) * step;
     }
@@ -227,7 +238,7 @@ export class ReelingMechanic {
         this.catchProgress += (this.fish.reelSpeed ?? force.retrieveSpeed) * reelMultiplier *
           (this.isStruggling ? cfg.struggleReelMultiplier : 1) * step;
       } else {
-        this.catchProgress -= force.effectivePullPower * (this.isStruggling ? 0.62 : 0.22) * step;
+        this.catchProgress -= force.effectivePullPower * (this.isStruggling ? 0.62 : input.idleResistanceMultiplier) * step;
       }
     }
     this.catchProgress = clamp(this.catchProgress, 0, 100);
