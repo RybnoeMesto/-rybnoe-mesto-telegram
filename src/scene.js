@@ -145,7 +145,7 @@ export class FishingScene {
     c.clearRect(0, 0, this.width, this.height);
     // Keep the uploaded landscape untouched; draw only fishing equipment.
     this.drawRod();
-    if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || (this.state === "casting" && this.time - this.castStarted > 390))) this.drawFloat();
+    if (this.rodId !== "spinning" && this.rodId !== "sea" && (this.floatVisible || this.state === "casting")) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
   }
 
@@ -501,6 +501,54 @@ export class FishingScene {
     };
   }
 
+  getRodTip() {
+    const w = this.width, h = this.height, artwork = this.rodCanvas;
+    if (!artwork || !artwork.width || !artwork.height) {
+      return { x: w * 0.5, y: h * 0.37 + this.bend * h * 0.04 };
+    }
+    const targetLength = h * 0.60;
+    const targetThickness = Math.min(w * 0.30, h * 0.20);
+    const scale = Math.min(targetLength / artwork.width, targetThickness / artwork.height);
+    const dw = artwork.width * scale, dh = artwork.height * scale;
+    const cast = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
+    const castEase = cast * cast * (3 - 2 * cast);
+    const idleSway = this.state === "idle" || this.state === "waiting" ? Math.sin(this.time / 900) * 0.004 : 0;
+    const swing = idleSway + (this.state === "casting" ? -0.055 * Math.sin(castEase * Math.PI) : 0)
+      + (this.state === "reeling" ? -this.bend * 0.025 : 0);
+    const theta = -Math.PI / 2 + swing;
+    const flex = this.bend * h * 0.065;
+    const castLift = this.state === "casting" ? -Math.sin(castEase * Math.PI) * h * 0.018 : 0;
+    const localX = dw;
+    const localY = -dh * 0.5 + flex + castLift;
+    const bottom = h * 0.995;
+    return {
+      x: w * 0.5 + dh * 0.5 + Math.cos(theta) * localX - Math.sin(theta) * localY,
+      y: bottom + Math.sin(theta) * localX + Math.cos(theta) * localY
+    };
+  }
+
+  getFloatPosition() {
+    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
+    const castEase = castProgress * castProgress * (3 - 2 * castProgress);
+    const tip = this.getRodTip();
+    const landingX = this.width * 0.66;
+    const landingY = this.height * 0.588;
+    if (this.state === "casting") {
+      return {
+        x: tip.x + (landingX - tip.x) * castEase,
+        y: tip.y + (landingY - tip.y) * castEase - Math.sin(castEase * Math.PI) * this.height * 0.12,
+        castProgress,
+        castEase
+      };
+    }
+    return {
+      x: landingX + this.floatSway,
+      y: landingY + this.floatDip * 0.028,
+      castProgress,
+      castEase
+    };
+  }
+
   drawRod() {
     const c = this.ctx, w = this.width, h = this.height;
     const artwork = this.rodCanvas;
@@ -533,29 +581,35 @@ export class FishingScene {
       c.restore();
 
       if (this.lineVisible || this.state === "casting") {
-        // The rotated source rod is centered around the screen axis; its tip
-        // sits on the left edge of the narrow rod blank, not at its center.
-        const tipX = w * 0.5 - dh * 0.5 + this.bend * h * 0.065;
-        const tipY = bottom - dw * 0.94;
-        const fx = w * 0.685 + this.floatSway;
-        const fy = h * (0.588 + this.floatDip * 0.028);
+        // One continuous line starts at the actual rod tip and ends at the
+        // same float coordinates used by drawFloat().
+        const tip = this.getRodTip();
+        const float = this.getFloatPosition();
         const path = () => {
-          c.beginPath(); c.moveTo(tipX, tipY);
+          c.beginPath();
+          c.moveTo(tip.x, tip.y);
           if (this.state === "casting") {
-            const ex = tipX + (fx - tipX) * castEase;
-            const ey = tipY + (fy - tipY) * castEase - Math.sin(castEase * Math.PI) * h * 0.12;
-            c.quadraticCurveTo(tipX + (ex - tipX) * 0.52, Math.min(tipY, ey) - h * 0.12, ex, ey);
+            const controlX = tip.x + (float.x - tip.x) * 0.48;
+            const controlY = Math.min(tip.y, float.y) - h * 0.10;
+            c.quadraticCurveTo(controlX, controlY, float.x, float.y);
           } else if (this.state === "reeling") {
             const slack = 1 - this.lineTension;
             c.bezierCurveTo(w * (.53 + slack * .035), h * (.55 + slack * .08), w * .60, h * .64, w * .625, h * .705);
           } else {
             const slack = 1 - this.lineTension;
-            c.bezierCurveTo(w * .535, h * (.49 + slack * .085), w * .61, h * (.55 + slack * .07), fx, fy);
+            c.bezierCurveTo(tip.x + (float.x - tip.x) * .32, tip.y + h * (.10 + slack * .055),
+              tip.x + (float.x - tip.x) * .72, float.y - h * (.045 + slack * .025), float.x, float.y);
           }
         };
-        c.save(); c.strokeStyle = "rgba(4,13,14,.72)"; c.lineWidth = 2; c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 2;
-        path(); c.stroke(); c.strokeStyle = "rgba(226,244,238,.96)"; c.lineWidth = .72; c.shadowBlur = 0;
-        path(); c.stroke(); c.restore();
+        c.save();
+        c.strokeStyle = "rgba(226,239,233,.86)";
+        c.lineWidth = 0.9;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.shadowBlur = 0;
+        path();
+        c.stroke();
+        c.restore();
       }
       return;
     }
@@ -568,15 +622,7 @@ export class FishingScene {
 
   drawFloat() {
     const c = this.ctx;
-    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
-    const castEase = castProgress * castProgress * (3 - 2 * castProgress);
-    // Keep the float on the exact same landing point used by the fishing line.
-    const x = this.state === "casting"
-      ? this.width * (0.475 + (0.685 - 0.475) * castEase)
-      : this.width * 0.685 + this.floatSway;
-    const y = this.state === "casting"
-      ? this.height * (0.535 + (0.588 - 0.535) * castEase - Math.sin(castProgress * Math.PI) * 0.12)
-      : this.height * (0.588 + this.floatDip * 0.028);
+    const { x, y, castProgress } = this.getFloatPosition();
     const pulse = (Math.sin(this.time / 420) + 1) / 2;
     const submerged = this.state === "bite" ? Math.max(0, Math.min(1, (this.floatDip - 0.55) / 1.8)) : 0;
     c.save();
