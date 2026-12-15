@@ -5,6 +5,8 @@ export const BACKGROUND_CONFIG = Object.freeze({
 });
 
 // Fishing-scene tuning. Coordinates are normalized to the current viewport.
+export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
+
 export const FISHING_SCENE_CONFIG = Object.freeze({
   waterBounds: Object.freeze({ left: 0.035, right: 0.965, top: 0.515, bottom: 0.985 }),
   rod: Object.freeze({ maxWidth: 0.82, maxHeight: 0.145, bottom: 0.965, angle: -0.045 }),
@@ -144,6 +146,7 @@ export class FishingScene {
       this.castTarget={x:Math.max(this.width*bounds.left,Math.min(this.width*bounds.right,tip.x-distance)),y:this.height*cfg.waterY};
     }
     if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
+     if (state === "result") { this.bend = Math.min(this.bend, .18); this.lineTension = 0; }
     this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
     this.floatVisible = ["waiting", "bite"].includes(state);
   }
@@ -585,6 +588,45 @@ export class FishingScene {
     return {x:landingX+(this.state==="waiting"?Math.sin(this.time/760)*2.2:0),
       y:landingY+(this.state==="waiting"?Math.sin(this.time/530)*1.7:0)+bob-this.floatDip*1.5,
       castProgress,castEase:ease};
+  }
+
+
+  triggerCatchSplash(point = null) {
+    const position = point || { x: this.width * .53, y: this.height * .68 };
+    this.catchSplash = { x: position.x, y: position.y, startedAt: performance.now() };
+  }
+
+  drawCatchSplash() {
+    if (!this.catchSplash) return;
+    const cfg = CATCH_SPLASH_CONFIG;
+    const elapsed = performance.now() - this.catchSplash.startedAt;
+    if (elapsed >= cfg.durationMs) { this.catchSplash = null; return; }
+    const progress = Math.max(0, elapsed / cfg.durationMs);
+    const fade = 1 - progress;
+    const c = this.ctx, x = this.catchSplash.x, y = this.catchSplash.y;
+    c.save();
+    c.lineWidth = 1.8;
+    c.strokeStyle = cfg.color;
+    for (let i = 0; i < cfg.rings; i++) {
+      const phase = Math.min(1, progress * 1.35 + i * .17);
+      const radius = 5 + phase * cfg.maxRadius * (1 - i * .13);
+      c.globalAlpha = fade * (1 - i * .18);
+      c.beginPath();
+      c.ellipse(x, y + 3, radius, radius * cfg.verticalStretch, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    for (let i = 0; i < cfg.particles; i++) {
+      const angle = (Math.PI * 2 * i) / cfg.particles;
+      const travel = progress * (15 + (i % 4) * 5);
+      const px = x + Math.cos(angle) * travel;
+      const py = y - Math.abs(Math.sin(angle)) * travel - progress * (8 + (i % 3) * 3);
+      c.globalAlpha = fade * .85;
+      c.fillStyle = i % 2 ? "#d9f5ee" : "#ffffff";
+      c.beginPath();
+      c.arc(px, py, Math.max(.7, 2.1 * fade), 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
   }
 
   drawRod() {
