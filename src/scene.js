@@ -204,7 +204,7 @@ export class FishingScene {
     image.decoding = "async";
     image.onload = () => { this.rodImage = image; this.prepareRodArtwork(image); };
     image.src = "./assets/rods/rod-" + fileNumber + ".png";
-    this.floatVisible = ["waiting", "bite"].includes(this.state);
+    this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(this.state);
   }
 
   setState(state) {
@@ -217,7 +217,7 @@ export class FishingScene {
     if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
      if (state === "result") { this.bend = Math.min(this.bend, .18); this.lineTension = 0; }
     this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
-    this.floatVisible = ["waiting", "bite"].includes(state);
+    this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
   }
 
   update(dt, time, progress = 1, holding = false) {
