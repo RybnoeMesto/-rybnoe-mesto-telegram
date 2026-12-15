@@ -628,3 +628,127 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .shop-category-card b{font-size:14px;color:#f5d99e}
 .shop-category-card small{font-size:11px;line-height:1.35}
 .shop-category-card .fish-open-label{margin-top:8px;color:#f1d59b;font-size:10px;font-weight:750}
+
+
+/* Компактное оформление магазина */
+.panel.shop-panel{
+ width:min(94vw,680px);
+ max-height:88dvh;
+ padding:14px;
+ border-radius:18px;
+ background:linear-gradient(160deg,#203f34 0%,#142d26 58%,#10231e 100%);
+ border:1px solid #c9a96d66;
+}
+.shop-panel .panel-head{margin-bottom:10px;padding:0 2px 9px;border-bottom:1px solid #e7d3a126}
+.shop-panel h2{font-size:21px;letter-spacing:.2px}
+.shop-panel .panel-grid{gap:7px}
+.shop-panel .shop-category-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+.shop-panel .shop-category-card{
+ min-height:76px;
+ padding:9px 10px;
+ display:grid;
+ grid-template-columns:34px minmax(0,1fr);
+ grid-template-rows:auto auto;
+ column-gap:9px;
+ align-content:center;
+ justify-items:start;
+ text-align:left;
+ border-radius:12px;
+ border:1px solid #d6bb8050;
+ background:linear-gradient(145deg,#2a4a3d,#1b342c);
+ box-shadow:inset 0 1px #ffffff0c;
+}
+.shop-panel .shop-category-card .art{
+ grid-column:1;
+ grid-row:1/3;
+ align-self:center;
+ width:32px;
+ height:32px;
+ display:grid;
+ place-items:center;
+ margin:0;
+ font-size:21px;
+ line-height:1;
+ border-radius:9px;
+ background:#0e211b88;
+}
+.shop-panel .shop-category-card b{
+ grid-column:2;
+ margin:0 0 2px;
+ font-size:12px;
+ line-height:1.2;
+ color:#f0d6a0;
+}
+.shop-panel .shop-category-card small{
+ grid-column:2;
+ font-size:9px;
+ line-height:1.25;
+ color:#c7d2c7;
+}
+.shop-panel .shop-category-card .fish-open-label{display:none}
+.shop-panel .gear-section-title{
+ margin:7px 0 4px;
+ padding:7px 9px;
+ border-radius:9px;
+ font-size:12px;
+}
+.shop-panel .inventory-controls{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin:3px 0 7px;
+}
+.shop-panel .inventory-controls button{
+ flex:1 1 auto;
+ min-width:max-content;
+ padding:7px 9px;
+ border-radius:9px;
+ font-size:10px;
+}
+.shop-panel .fish-back{
+ min-height:32px;
+ padding:6px 10px;
+ margin-bottom:4px;
+ border-radius:9px;
+ font-size:11px;
+}
+.shop-panel .tile{
+ padding:9px 8px;
+ border-radius:11px;
+}
+.shop-panel .tile b{font-size:11px;margin:3px 0}
+.shop-panel .tile small{font-size:9px;line-height:1.3}
+.shop-panel .gear-art{
+ width:48px!important;
+ height:48px!important;
+ min-height:48px!important;
+ flex:0 0 48px;
+ margin:0 auto 5px!important;
+ padding:3px!important;
+ border-radius:9px;
+}
+.shop-panel .gear-art .gear-photo{width:100%;height:100%}
+.shop-panel .shop-item,.shop-panel .gear-catalog-item{
+ min-height:0;
+}
+.shop-panel .task-claim{
+ min-height:31px;
+ padding:6px 9px;
+ margin-top:6px;
+ border-radius:8px;
+ font-size:10px;
+}
+.shop-panel .fish-open-label{font-size:9px}
+@media(max-width:420px){
+ .panel.shop-panel{width:96vw;max-height:89dvh;padding:11px}
+ .shop-panel .shop-category-grid{gap:6px}
+ .shop-panel .shop-category-card{min-height:70px;padding:7px;grid-template-columns:29px minmax(0,1fr);column-gap:7px}
+ .shop-panel .shop-category-card .art{width:28px;height:28px;font-size:18px}
+ .shop-panel .shop-category-card b{font-size:11px}
+ .shop-panel .shop-category-card small{font-size:8px}
+ .shop-panel .gear-art{width:42px!important;height:42px!important;min-height:42px!important;flex-basis:42px}
+}
