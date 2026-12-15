@@ -604,7 +604,7 @@ export class FishingScene {
   drawFloat() {
     const c=this.ctx,{x,y,castProgress}=this.getFloatPosition();
     const bite=this.state==="bite",pulse=(Math.sin(this.time/360)+1)/2;
-    const surfaceY=y+9;
+    const surfaceY=y+9-(this.floatSink||0);
     c.save();
     // Expanding, fading rings at the float; faster and stronger during a bite.
     const ringCount=bite?3:2;
@@ -625,7 +625,7 @@ export class FishingScene {
       c.strokeStyle="#f3f7ed";c.beginPath();c.ellipse(x,surfaceY,4+splash*18,1+splash*4,0,0,Math.PI*2);c.stroke();
     }
     const dip=(bite?Math.max(0,Math.sin(this.time/92))*8:0)+(this.state==="reeling"||this.state==="hookset"?this.floatSink*.12:0);
-    c.globalAlpha=1-(bite?Math.max(0,Math.sin(this.time/92))*.38:0);
+    c.globalAlpha=1-(bite?Math.max(0,Math.sin(this.time/92))*.38:0)-Math.min(.38,(this.floatSink||0)/Math.max(1,this.height*.075)*.38);
     c.shadowColor="rgba(4,20,17,.7)";c.shadowBlur=5;
     c.fillStyle="#eee5ce";c.beginPath();
     c.moveTo(x,y-9+dip);c.quadraticCurveTo(x+3.3,y-4+dip,x+2.7,y+4+dip);
