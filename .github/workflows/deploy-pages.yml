@@ -29,6 +29,10 @@ jobs:
           for file in src/*.js api/*.js tests/*.js; do
             node --input-type=module --check < "$file"
           done
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
       - name: Verify game files
         run: |
           test -s index.html
@@ -44,6 +48,8 @@ jobs:
           grep -q 'src/game.js' index.html
           grep -q 'КАМЫШОВОЕ ОЗЕРО' index.html
           node --test tests/*.test.js
+      - name: Run mobile browser smoke test
+        run: node tests/browser-smoke.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
