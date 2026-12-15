@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9bbd9a"/><stop offset=".58" stop-color="#d0c99b"/><stop offset="1" stop-color="#e5c98c"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#7fae91"/><stop offset=".32" stop-color="#4f8875"/><stop offset="1" stop-color="#174d45"/></linearGradient>
+ <linearGradient id="bank" x2="0" y2="1"><stop stop-color="#8b9655"/><stop offset="1" stop-color="#263e2d"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff1c1" stop-opacity=".8"/><stop offset="1" stop-color="#fff1c1" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+ <g id="palm"><path d="M0 0Q12-110 48-210" fill="none" stroke="#59452c" stroke-width="17" stroke-linecap="round"/><path d="M48-210Q-30-260-115-230Q-54-220 10-190Q-60-210-120-175Q-35-180 20-174Q-28-145-63-105Q4-135 42-168Q65-112 100-82Q82-145 62-187Q132-152 184-165Q117-193 63-205Q125-215 150-260Q83-230 48-210Z" fill="#285b39"/><path d="M48-210Q-10-244-72-225Q-8-218 42-194Q83-222 133-245Q92-204 48-210Z" fill="#67904b" opacity=".8"/></g>
+ <g id="broadleaf"><path d="M0 0Q-12-70 12-125" stroke="#51432c" stroke-width="9" fill="none"/><path d="M8-95Q-65-145-112-110Q-66-72 8-95M8-90Q55-157 112-132Q70-82 8-90M4-118Q-20-185 18-210Q43-164 4-118" fill="#397044"/><path d="M8-95Q-45-132-83-111M8-90Q54-138 88-129" fill="none" stroke="#8eaa58" stroke-width="5"/></g>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="1420" cy="210" rx="360" ry="260" fill="url(#sun)"/>
+<circle cx="1420" cy="205" r="52" fill="#fff0c0" opacity=".52"/>
+<g fill="#f5e7bd" opacity=".2"><path d="M180 205q90-48 180 0 65-28 115 15-45 28-110 18H235q-72 0-55-33Z"/><path d="M850 140q70-38 130 0 55-22 100 12-35 25-90 20H900q-60 0-50-32Z"/></g>
+<!-- distant rainforest canopy -->
+<path d="M0 390Q170 270 340 350T680 320T1030 350T1390 300T1710 350T1920 315V620H0Z" fill="#557c4d"/>
+<path d="M0 445Q210 330 410 405T790 375T1170 405T1530 360T1920 410V640H0Z" fill="#315f3e"/>
+<g fill="#244c36">
+ <path d="M0 475L90 150l100 325zM130 480L245 95l120 385zM330 460L430 170l105 290zM580 465L700 110l115 355zM850 460L960 150l110 310zM1120 465L1235 90l130 375zM1430 455L1540 135l120 320zM1690 460L1805 100l115 360z"/>
+</g>
+<g opacity=".98"><use href="#palm" transform="translate(120 550) scale(1.25)"/><use href="#palm" transform="translate(390 540) scale(.88)"/><use href="#palm" transform="translate(1540 535) scale(1.2)"/><use href="#palm" transform="translate(1830 555) scale(1.4)"/><use href="#broadleaf" transform="translate(620 550) scale(1.3)"/><use href="#broadleaf" transform="translate(1290 555) scale(1.5)"/></g>
+<!-- winding broad river -->
+<path d="M0 500Q250 470 430 520Q650 580 830 520Q1050 450 1240 510Q1510 590 1920 490V1080H0Z" fill="url(#water)"/>
+<path d="M0 520Q250 495 430 540Q650 600 830 545Q1050 475 1240 535Q1510 615 1920 515" fill="none" stroke="#c1bd7b" stroke-width="20" opacity=".42"/>
+<!-- far banks and dense vegetation -->
+<path d="M0 500Q250 475 430 520Q650 575 830 520Q1050 450 1240 510Q1510 590 1920 490L1920 650Q1510 700 1240 630Q1050 570 830 635Q650 690 430 625Q250 570 0 620Z" fill="#315a39" opacity=".78"/>
+<g fill="#1e482f"><path d="M0 560q65-100 135-25 70-110 150-15 80-95 155 10v110H0z"/><path d="M1450 585q80-120 160-20 65-100 140-10 75-105 170-8v120h-470z"/></g>
+<!-- water reflections and current -->
+<g fill="none" stroke-linecap="round">
+ <path d="M120 690q130-22 260 0m180-65q110-16 220 0m250 70q150-20 300 0m180-90q120-18 240 0" stroke="#d7d4a0" stroke-width="7" opacity=".34"/>
+ <path d="M60 820q170-25 340 0m250-65q125-16 250 0m230 85q180-24 360 0m150-90q120-16 240 0" stroke="#a8c5a0" stroke-width="5" opacity=".3"/>
+ <path d="M280 960q110-15 220 0m500-65q160-18 320 0m260 75q120-15 240 0" stroke="#d3d6a3" stroke-width="6" opacity=".2"/>
+</g>
+<!-- near tropical banks -->
+<path d="M0 780Q180 720 350 785Q500 850 670 830L760 1080H0Z" fill="url(#bank)"/>
+<path d="M1920 735Q1740 700 1580 780Q1450 850 1300 830L1200 1080H1920Z" fill="url(#bank)"/>
+<g fill="#71884a"><path d="M0 780q40-100 80-5 35-125 80-12 50-100 80 20 55-75 90 25zM1600 790q45-115 85-10 45-110 85-8 45-120 90-5 35-80 60 18z"/></g>
+<g fill="#d2bd72" opacity=".8"><path d="M65 910q-35-95 12-150 35 75 8 150zM210 960q-28-110 25-175 38 92 4 175zM1710 950q-25-105 28-165 35 88 0 165zM1840 900q-30-90 20-140 34 75 5 140z"/></g>
+<g fill="none" stroke="#d9e5b2" stroke-width="4" opacity=".26"><path d="M390 740q120-18 240 0m570-35q100-14 200 0M830 900q130-15 260 0"/></g>
+<rect width="1920" height="1080" fill="#102b1e" opacity=".12"/>
+
+<!-- Tropical canopy depth: hanging lianas, layered leaf fans, lily pads and warm reflections. -->
+<g id="amazon-canopy-depth" pointer-events="none">
+ <g fill="none" stroke="#294b31" stroke-width="12" stroke-linecap="round">
+  <path d="M110 0q80 125 42 270t22 175m-65-270q-45 70-25 150"/>
+  <path d="M1810 0q-85 120-52 255t-20 190m70-270q48 65 30 150"/>
+  <path d="M470 0q45 85 15 175t18 125m-10-120q-45 45-32 100"/>
+ </g>
+ <g fill="none" stroke="#8ba75a" stroke-width="5" opacity=".8">
+  <path d="M150 170q-55 28-68 82m40-38q35 15 40 52m-20-180q-38 18-48 55m1665 35q48 24 62 76m-35-35q-32 18-42 52"/>
+ </g>
+ <g fill="#4d7d3d" stroke="#244d32" stroke-width="4">
+  <path d="M70 690q-65-80-10-125 65 42 10 125Z"/><path d="M150 730q-18-100 48-112 40 75-48 112Z"/>
+  <path d="M1800 690q65-80 10-125-65 42-10 125Z"/><path d="M1720 730q18-100-48-112-40 75 48 112Z"/>
+ </g>
+ <g fill="#a6b66a" opacity=".72">
+  <ellipse cx="730" cy="890" rx="46" ry="12"/><path d="M730 890l12-26" stroke="#5f7d43" stroke-width="4"/>
+  <ellipse cx="1110" cy="950" rx="58" ry="14"/><path d="M1110 950l16-30" stroke="#5f7d43" stroke-width="4"/>
+  <ellipse cx="1320" cy="855" rx="35" ry="10"/>
+ </g>
+ <g fill="none" stroke="#e1d69b" stroke-width="5" stroke-linecap="round" opacity=".35">
+  <path d="M540 710q125-18 245 0m260-38q115-16 225 0M760 1000q140-18 280 0m300-115q120-16 230 0"/>
+ </g>
+</g>
+</svg>

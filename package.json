@@ -1,0 +1,8 @@
+{
+  "name": "rybnoe-mesto-telegram",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
