@@ -1,7 +1,6 @@
 // Background fitting and scene layout controls.
 export const BACKGROUND_CONFIG = Object.freeze({
   fit: "contain",       // "contain" keeps the full landscape visible; "cover" fills the screen.
-  scale: 1,             // 1 = natural contain size; 0.95 = slightly smaller; 1.05 = slightly larger.
   edgeFill: "cover"     // fills the unused screen edges behind the fitted landscape.
 });
 
