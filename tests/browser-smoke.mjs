@@ -127,7 +127,9 @@ try {
   if (!catchResult.fishInfo?.includes("Вес:")) throw new Error("Fish catch result did not show its weight");
   await page.locator("#keep").click();
   if (await page.locator("#catch.open").count()) throw new Error("Catch result did not close after keeping the fish");
-  await page.locator('[data-panel="Рюкзак"]').click();
+  await page.locator("#menu").click();
+  await page.locator('[data-open-panel="Рюкзак"]').click();
+  await page.locator('[data-backpack-category="fish"]').click();
   await page.locator(".backpack-fish-list").waitFor();
   const inventoryText = await page.locator(".backpack-fish-list").innerText();
   if (!inventoryText.includes(catchResult.fishName)) throw new Error("Caught fish was not saved to the backpack");
