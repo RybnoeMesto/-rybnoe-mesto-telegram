@@ -92,8 +92,10 @@ try {
   }));
   if (!reelUi.gaugeVisible) throw new Error("Reeling gauge did not appear");
 
-  // Verify the second common phone layout does not overflow horizontally.
-  await page.setViewportSize({ width: 360, height: 800 });
+  // Verify a narrower landscape phone layout does not overflow or hide the game.
+  await page.setViewportSize({ width: 800, height: 360 });
+  await page.locator("#action").waitFor({ state: "visible" });
+  await page.locator("#gaugeWrap.show").waitFor({ state: "visible" });
   await page.waitForTimeout(300);
   const mobileLayout = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
