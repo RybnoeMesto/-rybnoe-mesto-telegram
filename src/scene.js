@@ -41,7 +41,7 @@ export class FishingScene {
   }
 
   setLocation(locationId) {
-    this.locationId = ["kamysh","forest","mountain","amazon","ocean"].includes(locationId) ? locationId : "kamysh";
+    this.locationId = typeof locationId === "string" ? locationId : "kamysh";
   }
 
   setRod(rodId) {
