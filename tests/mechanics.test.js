@@ -196,3 +196,67 @@ test("heavier fish reclaim distance faster when the player releases the button",
     Math.random = previousRandom;
   }
 });
+
+
+test("heavy fish requires a faster tapping rhythm than light fish", () => {
+  const make = weightKg => new ReelingMechanic({ weightKg, struggleChance: 0 });
+  const light = make(0.5);
+  const heavy = make(30);
+  assert.ok(heavy.getSnapshot().optimalTapInterval < light.getSnapshot().optimalTapInterval);
+});
+
+test("rapid taps during a fish surge load the line more than controlled taps", () => {
+  const previousRandom = Math.random;
+  Math.random = () => 0.999999;
+  try {
+    const make = () => {
+      const reel = new ReelingMechanic(
+        { id: "leshch", weightKg: 3, struggleChance: 0 },
+        { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
+      );
+      reel.start();
+      reel.isStruggling = true;
+      reel.struggleTimer = 1;
+      return reel;
+    };
+    const controlled = make();
+    controlled.press();
+    for (let i = 0; i < 4; i++) controlled.update(0.05);
+    controlled.press();
+    controlled.update(0.05);
+
+    const aggressive = make();
+    aggressive.press();
+    aggressive.update(0.05);
+    aggressive.press();
+    aggressive.update(0.05);
+    assert.ok(aggressive.getSnapshot().lineTension > controlled.getSnapshot().lineTension);
+  } finally {
+    Math.random = previousRandom;
+  }
+});
+
+test("sustained severe overload can break the line", () => {
+  const previousRandom = Math.random;
+  Math.random = () => 0.999999;
+  try {
+    const reel = new ReelingMechanic(
+      { id: "marlin", weightKg: 160, tensionGain: 220, struggleChance: 0 },
+      { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default }
+    );
+    reel.start();
+    reel.isStruggling = true;
+    reel.struggleTimer = 10;
+    reel.press();
+    let result;
+    for (let i = 0; i < 100 && reel.state === "reeling"; i++) {
+      if (i % 3 === 0) reel.press();
+      result = reel.update(0.05);
+    }
+    assert.equal(result.state, "escaped");
+    assert.equal(result.lineBroken, true);
+    assert.ok(result.lineIntegrity <= 0);
+  } finally {
+    Math.random = previousRandom;
+  }
+});

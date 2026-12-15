@@ -1474,3 +1474,16 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @media (orientation:landscape) and (max-height:520px){
   .bottom .gauge-wrap{width:min(34vw,300px)}
 }
+
+
+/* Рыба активно сопротивляется: отдельная полоса натяжения и короткая реакция на рывок. */
+.bottom .gauge-wrap{transform:translateX(-50%);transform-origin:center}
+.bottom .tension-meter{display:flex;align-items:center;gap:8px;margin-top:7px;color:#f2e7cc;font:700 9px/1 Arial,sans-serif;text-shadow:0 1px 3px #000}
+.bottom .tension-track{height:5px;flex:1;overflow:hidden;border:1px solid #ffffff70;border-radius:8px;background:#071b18a8;box-shadow:0 2px 5px #0008}
+.bottom .tension-track i{display:block;width:10%;height:100%;border-radius:8px;background:linear-gradient(90deg,#69c47b 0%,#e5c45d 70%,#ed5947 100%);transition:width .12s linear}
+.bottom .gauge-wrap.over-tension .tension-track i{filter:saturate(1.35);box-shadow:0 0 7px #f05b49}
+.bottom .gauge-wrap.fish-struggling{animation:gauge-fish-surge .22s ease-in-out infinite alternate}
+.bottom .fish-marker.fish-struggling{animation:marker-fish-surge .18s ease-in-out infinite alternate}
+@keyframes gauge-fish-surge{from{translate:calc(-50% - 1px) 0}to{translate:calc(-50% + 1px) 0}}
+@keyframes marker-fish-surge{from{translate:calc(-50% - 2px) -1px}to{translate:calc(-50% + 2px) 1px}}
+@media(prefers-reduced-motion:reduce){.bottom .gauge-wrap.fish-struggling,.bottom .fish-marker.fish-struggling{animation:none}}
