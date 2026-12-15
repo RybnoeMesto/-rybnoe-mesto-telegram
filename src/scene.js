@@ -174,6 +174,7 @@ export class FishingScene {
     // Keep the uploaded landscape untouched; draw only fishing equipment.
     this.drawRod();
     this.drawFishingLine();
+    this.drawCatchSplash();
     if (this.rodId !== "spinning" && this.rodId !== "sea" && this.floatVisible && ["waiting","bite"].includes(this.state)) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
   }
