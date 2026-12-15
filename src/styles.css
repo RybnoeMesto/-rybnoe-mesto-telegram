@@ -562,3 +562,48 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @media(max-width:360px){.region-filters button{font-size:9px;padding:7px 9px}.location-card .location-preview{height:70px}}
 
 :fullscreen{background:#000} :fullscreen body{width:100vw;height:100vh;min-height:100%;} :fullscreen .hud{padding-top:max(calc(env(safe-area-inset-top) + 8px), 104px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+
+/* Backpack — landscape equipment cabinet inspired by the supplied reference */
+.overlay.backpack-open{padding:2.2vh 2vw;background:rgba(4,13,16,.58);backdrop-filter:blur(5px)}
+.panel.backpack-panel{width:min(96vw,1180px);height:min(92dvh,760px);max-height:92dvh;max-width:none;padding:12px 15px 14px;border-radius:22px;background:linear-gradient(145deg,rgba(25,43,51,.97),rgba(13,29,39,.97));border:1px solid rgba(206,177,120,.55);display:flex;flex-direction:column;overflow:hidden}
+.backpack-panel .panel-head{flex:0 0 auto;margin:0 0 8px;padding:0 2px 8px;border-bottom:1px solid #ffffff20}
+.backpack-panel .panel-head h2{font:800 22px Georgia,serif;letter-spacing:1.4px;color:#f5dfad}
+.backpack-panel .close{min-width:40px;min-height:38px;border-radius:12px;background:linear-gradient(145deg,#f0d39b,#a9793f);color:#2c2419;border:1px solid #f9e4b4;font-weight:900}
+.backpack-panel .panel-grid{display:block;min-height:0;flex:1;overflow:hidden}
+.backpack-layout{height:100%;min-height:0;display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px}
+.backpack-sidebar{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;border-right:1px solid #ffffff1c;padding-right:9px}
+.backpack-category{display:flex;align-items:center;gap:8px;min-height:49px;padding:6px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:#d8e0e4;text-align:left;font-size:12px}
+.backpack-category span{width:25px;text-align:center;font-size:20px;line-height:1.1}
+.backpack-category b{font-size:11px}
+.backpack-category.active{background:linear-gradient(120deg,#246c67,#17464a);border-color:#5bb5a6;color:#fff4d5;box-shadow:inset 0 0 0 1px #ffffff13}
+.backpack-content{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;overflow:auto;padding:0 3px 4px 0}
+.backpack-tabs{display:flex;gap:7px;flex-wrap:wrap;flex:0 0 auto}
+.backpack-tabs button{min-height:36px;padding:6px 15px;border:1px solid #ffffff22;border-radius:11px;background:#ffffff0b;color:#cbd5d9;font-size:12px}
+.backpack-tabs button.active{background:linear-gradient(145deg,#36c6b9,#168b85);border-color:#70e1d2;color:#062e30;font-weight:850}
+.backpack-summary{display:flex;gap:8px;flex:0 0 auto}
+.backpack-summary span{display:flex;align-items:baseline;gap:5px;padding:7px 11px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff0b}
+.backpack-summary b{color:#f1d69c;font-size:15px}
+.backpack-summary small{color:#b8c5cb;font-size:10px}
+.backpack-section-title{padding:2px 1px;color:#e8d3a9;font-size:12px;font-weight:800;letter-spacing:.4px}
+.backpack-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.backpack-item{min-width:0;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 8px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#202f3b,#17232d);color:#edf1ed;text-align:center}
+.backpack-item.selected{border-color:#55b8a9;background:linear-gradient(145deg,#1b4848,#1a3038);box-shadow:inset 0 0 0 1px #55b8a944}
+.backpack-item-art{width:100%;height:78px;display:flex;align-items:center;justify-content:center}
+.backpack-item-art .gear-photo{max-width:100%;width:100%;height:74px;object-fit:contain;filter:drop-shadow(0 5px 5px #0008)}
+.backpack-item>b{font-size:12px;line-height:1.25}
+.backpack-item small{font-size:10px;color:#bdc9cc;line-height:1.3}
+.backpack-item em{font-size:10px;font-style:normal;color:#f0d49b}
+.backpack-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;border:1px dashed #ffffff30;border-radius:15px;background:#ffffff08;text-align:center;color:#e8edf0}
+.backpack-empty-icon{font-size:38px}
+.backpack-empty p{max-width:380px;margin:0;color:#b9c7cb;font-size:12px;line-height:1.45}
+.backpack-empty button{min-height:36px;padding:7px 16px;border:1px solid #f0d39b;border-radius:10px;background:linear-gradient(145deg,#f2d59a,#bd9257);color:#263a2e;font-weight:800}
+.backpack-fish-list{display:flex;flex-direction:column;gap:7px}
+.backpack-fish-item{display:flex;align-items:center;gap:10px;min-height:70px;padding:8px 10px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0b}
+.backpack-fish-art{width:74px;flex:0 0 74px}
+.backpack-fish-art .fish-thumb{width:70px;height:48px}
+.backpack-fish-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.backpack-fish-copy b{font-size:12px}
+.backpack-fish-copy small{font-size:10px;color:#c1cdd0}
+.backpack-fish-item .sell-button,.backpack-fish-item .order-button{flex:0 0 auto;max-width:130px}
+@media(max-height:520px) and (orientation:landscape){.panel.backpack-panel{height:94dvh;padding:8px 12px}.backpack-layout{grid-template-columns:102px minmax(0,1fr);gap:9px}.backpack-category{min-height:40px;padding:4px 6px}.backpack-item{min-height:120px;padding:6px}.backpack-item-art{height:58px}.backpack-item-art .gear-photo{height:56px}.backpack-tabs button{min-height:32px}.backpack-summary span{padding:5px 8px}}
+@media(orientation:portrait){.panel.backpack-panel{width:96vw;height:90dvh;max-height:90dvh}.backpack-layout{grid-template-columns:82px minmax(0,1fr);gap:7px}.backpack-category{min-height:44px;flex-direction:column;justify-content:center;gap:2px;padding:4px}.backpack-category b{font-size:9px}.backpack-items{grid-template-columns:repeat(2,minmax(0,1fr))}.backpack-item{min-height:130px}.backpack-summary{flex-wrap:wrap}}
