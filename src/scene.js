@@ -67,10 +67,11 @@ export function smoothSceneValue(current, target, deltaSeconds, rate) {
   const to = Number.isFinite(target) ? target : from;
   return from + (to - from) * (1 - Math.exp(-dt * speed));
 }
-const smoothStep = (edge0, edge1, value) => {
-  const t = clamp01((value - edge0) / (edge1 - edge0));
-  return t * t * (3 - 2 * t);
-};
+export function retrieveLineProgress(progress) {
+  // visualReelProgress is already low-pass filtered frame by frame.
+  // Applying a second smoothstep here adds unnecessary lag to the line endpoint.
+  return clamp01(progress) * LINE_RETRIEVE_EASE;
+}
 
 // Cast animation is a rigid-body swing around the stationary handle.
 // No scale, length, or cast-specific bend is applied to the rod artwork.
@@ -776,7 +777,7 @@ export class FishingScene {
     // water contact sideways while the player is retrieving the fish.
     const landing=this.castTarget||liveLanding;
     if(this.state==="reeling"||this.state==="hookset"){
-      const pull=smoothStep(0,1,clamp01(this.visualReelProgress))*LINE_RETRIEVE_EASE;
+      const pull=retrieveLineProgress(this.visualReelProgress);
       const shoreX=this.width*LINE_RETRIEVE_SHORE_DIRECTION_X,shoreY=this.height*LINE_RETRIEVE_SHORE_DIRECTION_Y;
       return {
         x:landing.x+(shoreX-landing.x)*pull,
