@@ -1486,5 +1486,5 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .bottom .gauge-wrap.fish-struggling{animation:gauge-fish-surge .22s ease-in-out infinite alternate}
 .bottom .fish-marker.fish-struggling{animation:marker-fish-surge .18s ease-in-out infinite alternate}
 @keyframes gauge-fish-surge{from{translate:-1px 0}to{translate:1px 0}}
-@keyframes marker-fish-surge{from{translate:-2px -1px}to{translate:2px 1px}}
+@keyframes marker-fish-surge{from{translate:var(--surge-start,-2px) -1px}to{translate:var(--surge-end,2px) 1px}}
 @media(prefers-reduced-motion:reduce){.bottom .gauge-wrap.fish-struggling,.bottom .fish-marker.fish-struggling{animation:none}}

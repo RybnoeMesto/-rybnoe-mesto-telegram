@@ -243,7 +243,7 @@ export class ReelingMechanic {
     if (this.isStruggling) {
       this.struggleTimer -= step;
       if (this.struggleTimer <= 0) this.isStruggling = false;
-    } else if (Math.random() < this.fish.struggleChance * force.weightFactor * step) {
+    } else if (Math.random() < Math.min(0.75, this.fish.struggleChance * Math.sqrt(force.weightFactor)) * step) {
       this.isStruggling = true;
       this.struggleTimer = cfg.struggleDurationMin + Math.random() * (cfg.struggleDurationMax - cfg.struggleDurationMin);
       this.struggleDirection = Math.random() < 0.5 ? -1 : 1;
