@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -26,7 +26,7 @@ test("legacy save keeps coins, catches, inventory and statistics", () => {
 test("broken or partial save data is safely normalized", () => {
   const save = normalizeSaveData({ coins: -40, caught: "bad", inventory: "bad", stats: null });
   assert.deepEqual(save, {
-    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "starter", ownedRods: ["starter"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0 }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -53,15 +53,15 @@ test("daily quest progress is normalized and invalid dates are discarded", () =>
 
 
 test("equipment and bait data are normalized safely", () => {
-  const save = normalizeSaveData({ equipment: { rod: "master", ownedRods: ["carbon", "master", "bad", "carbon"], bait: 4.8 } });
-  assert.deepEqual(save.equipment, { rod: "master", ownedRods: ["starter", "carbon", "master"], bait: 4 });
+  const save = normalizeSaveData({ equipment: { rod: "rod03", ownedRods: ["rod02", "rod03", "bad", "rod02"], bait: 4.8 } });
+  assert.deepEqual(save.equipment, { rod: "rod03", ownedRods: ["rod01", "rod02", "rod03"], bait: 4 });
   const invalid = normalizeSaveData({ equipment: { rod: "unknown", ownedRods: "bad", bait: -2 } });
-  assert.deepEqual(invalid.equipment, { rod: "starter", ownedRods: ["starter"], bait: 0 });
+  assert.deepEqual(invalid.equipment, { rod: "rod01", ownedRods: ["rod01"], bait: 0 });
 });
 
 test("equipped rod must be owned and catch history is capped", () => {
-  const invalidRod = normalizeSaveData({ equipment: { rod: "master", ownedRods: ["carbon"], bait: 101 } });
-  assert.equal(invalidRod.equipment.rod, "starter");
+  const invalidRod = normalizeSaveData({ equipment: { rod: "rod03", ownedRods: ["rod02"], bait: 101 } });
+  assert.equal(invalidRod.equipment.rod, "rod01");
   assert.equal(invalidRod.equipment.bait, 99);
   const history = Array.from({ length: 520 }, (_, i) => ({ name: "Карась", weight: i / 100, reward: i, at: i }));
   const save = normalizeSaveData({ inventory: history });
