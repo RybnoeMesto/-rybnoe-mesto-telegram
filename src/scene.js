@@ -55,7 +55,7 @@ export class FishingScene {
     this.locationId = profiles[locationId] || "kamysh";
   }
 
-  prepareRodArtwork(image) {
+  prepareRodArtwork(image, setActive = true) {
     if (!image || !image.naturalWidth || !image.naturalHeight) return;
     const canvas = document.createElement("canvas");
     canvas.width = image.naturalWidth;
@@ -86,7 +86,8 @@ export class FishingScene {
       }
       ctx.putImageData(pixels, 0, 0);
     }
-    this.rodCanvas = canvas;
+    if (setActive) this.rodCanvas = canvas;
+    return canvas;
   }
 
   setRod(rodId) {
