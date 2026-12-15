@@ -136,7 +136,7 @@ export class FishingScene {
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
     this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.8 : 0;
     this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
-    const tensionTarget = this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.16 : 0;
+    const tensionTarget = Number.isFinite(this.externalTension) ? this.externalTension : this.state === "reeling" ? (holding ? 1 : 0.68) : this.state === "bite" ? 0.82 + biteWave * 0.16 : this.state === "waiting" ? 0.16 : 0;
     this.lineTension += (tensionTarget - this.lineTension) * (1 - Math.exp(-dt * (this.state === "bite" ? 9 : 5.5)));
   }
 
