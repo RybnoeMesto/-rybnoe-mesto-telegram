@@ -8,10 +8,10 @@ export const BACKGROUND_CONFIG = Object.freeze({
 // Rod placement: tune these four values to move, scale and rotate the rod.
 // Screen-space fishing equipment layout. Adjust these values to tune the scene.
 // First-person fishing layout. All screen coordinates are normalized (0..1).
-export const ROD_ANCHOR_X = 0.57;           // Handle emerges above the lower control panel.
+export const ROD_ANCHOR_X = 0.56;           // Handle emerges above the lower control panel.
 export const ROD_ANCHOR_Y = 0.96;
-export const ROD_TIP_X = 0.535;             // Tip rests above the water, slightly left of the handle.
-export const ROD_TIP_Y = 0.605;
+export const ROD_TIP_X = 0.50;             // Tip rests above the water, slightly left of the handle.
+export const ROD_TIP_Y = 0.57;
 export const ROD_SPRITE_ORIENTATION_DEG = -2.5; // Fine rotation for the guide-ring side.
 export const ROD_IDLE_BEND_X = 0.018;       // Visible natural bow toward the left.
 export const ROD_IDLE_BEND_Y = 0.018;       // Natural bow slightly down toward water.
@@ -804,7 +804,7 @@ export class FishingScene {
         c.rotate(tangent);
         c.scale(pose.scale,pose.scale);
         c.drawImage(artwork,sx,0,sw,artwork.height,
-          -(centerX-pose.buttX),-pose.buttY,sw,artwork.height);
+          -sw*.5,-pose.buttY,sw,artwork.height);
         c.restore();
       }
       c.restore();
