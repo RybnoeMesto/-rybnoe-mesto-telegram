@@ -495,3 +495,27 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .tools .tool {
   gap:0;
 }
+
+
+/* Единый режим игры: только горизонтальная ориентация */
+@media (orientation: portrait) {
+  #fx, .hud, .tools, .overlay, .icon-defs {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body::after {
+    content: "Поверните телефон горизонтально";
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    background: linear-gradient(160deg, #183b35, #0c211e);
+    color: #f4dfad;
+    font: 700 20px/1.4 system-ui, sans-serif;
+    letter-spacing: .2px;
+    text-align: center;
+  }
+}
