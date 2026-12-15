@@ -131,7 +131,12 @@ export class FishingScene {
 
   setState(state) {
     this.state = state;
-    if (state === "casting") this.castStarted = performance.now();
+    if (state === "casting") {
+      this.castStarted = performance.now();
+      const tip=this.getRodTip(),cfg=FISHING_SCENE_CONFIG.line,bounds=FISHING_SCENE_CONFIG.waterBounds;
+      const distance=Math.min(this.width*cfg.maxLengthWidth,this.height*cfg.maxLengthHeight);
+      this.castTarget={x:Math.max(this.width*bounds.left,Math.min(this.width*bounds.right,tip.x-distance)),y:this.height*cfg.waterY};
+    }
     if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
     this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
     this.floatVisible = ["waiting", "bite"].includes(state);
@@ -556,8 +561,8 @@ export class FishingScene {
     const tip=this.getRodTip();
     const bounds=FISHING_SCENE_CONFIG.waterBounds,lineCfg=FISHING_SCENE_CONFIG.line;
     const compactLength=Math.min(this.width*lineCfg.maxLengthWidth,this.height*lineCfg.maxLengthHeight);
-    const landingX=Math.max(this.width*bounds.left,Math.min(this.width*bounds.right,tip.x-compactLength));
-    const landingY=this.height*lineCfg.waterY;
+    const landingX=this.state==="casting"&&this.castTarget?this.castTarget.x:Math.max(this.width*bounds.left,Math.min(this.width*bounds.right,tip.x-compactLength));
+    const landingY=this.state==="casting"&&this.castTarget?this.castTarget.y:this.height*lineCfg.waterY;
     if(this.state==="casting"){
       return {x:tip.x+(landingX-tip.x)*ease,
         y:tip.y+(landingY-tip.y)*ease-Math.sin(castProgress*Math.PI)*this.height*.20,
