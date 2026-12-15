@@ -145,3 +145,54 @@ test("an overpowering fish can still escape through the red zone", () => {
     Math.random = previousRandom;
   }
 });
+
+test("tap strength fades smoothly instead of applying a full-strength step", () => {
+  const previousRandom = Math.random;
+  Math.random = () => 0.999999;
+  try {
+    const reel = new ReelingMechanic(
+      { id: "leshch", name: "Лещ", weightKg: 3, struggleChance: 0 },
+      { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
+    );
+    reel.start();
+    reel.press();
+    const before = reel.catchProgress;
+    reel.update(0.05);
+    const firstGain = reel.catchProgress - before;
+    const afterFirst = reel.catchProgress;
+    reel.update(0.05);
+    const secondGain = reel.catchProgress - afterFirst;
+    const afterSecond = reel.catchProgress;
+    reel.update(0.05);
+    const thirdGain = reel.catchProgress - afterSecond;
+    assert.ok(firstGain > secondGain);
+    assert.ok(secondGain > thirdGain);
+    assert.ok(!Number.isInteger(reel.getSnapshot().catchProgress));
+  } finally {
+    Math.random = previousRandom;
+  }
+});
+
+test("heavier fish reclaim distance faster when the player releases the button", () => {
+  const previousRandom = Math.random;
+  Math.random = () => 0.999999;
+  try {
+    const makeReel = weightKg => {
+      const reel = new ReelingMechanic(
+        { name: "Рыба", weightKg, struggleChance: 0 },
+        { rod: ROD_FIGHT_CONFIG.rod05, reel: REEL_FIGHT_CONFIG.default }
+      );
+      reel.start();
+      return reel;
+    };
+    const light = makeReel(0.5);
+    const heavy = makeReel(30);
+    for (let i = 0; i < 20; i++) {
+      light.update(0.05);
+      heavy.update(0.05);
+    }
+    assert.ok(heavy.catchProgress < light.catchProgress);
+  } finally {
+    Math.random = previousRandom;
+  }
+});
