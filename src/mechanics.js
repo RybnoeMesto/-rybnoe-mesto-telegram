@@ -142,7 +142,9 @@ export const REELING_INPUT_CONFIG = Object.freeze({
   tapDuration: 0.28,             // Длительность импульса от одного нажатия, сек.
   tapTensionMultiplier: 0.55,     // Импульс создаёт меньше натяжения, чем постоянное удержание.
   lightHoldTensionCap: 64,        // Мелкая рыба не загоняет леску в красную зону при спокойной подмотке.
-  idleResistanceMultiplier: 0.10 // Насколько сильно рыба оттягивает прогресс между нажатиями.
+  idleResistanceMultiplier: 0.10, // Базовое сопротивление, пока игрок не тянет.
+  weightReturnScale: 0.035,       // Тяжёлая рыба быстрее возвращает дистанцию.
+  struggleReturnMultiplier: 0.82 // Усиленный отход во время рывка рыбы.
 });
 
 export class ReelingMechanic {
@@ -193,7 +195,9 @@ export class ReelingMechanic {
     const cfg = FISH_FIGHT_CONFIG;
     const input = REELING_INPUT_CONFIG;
     const force = this.forces;
-    const tapActive = this.tapTimer > 0;
+    const tapRatio = clamp(this.tapTimer / input.tapDuration, 0, 1);
+    const tapStrength = tapRatio * tapRatio * (3 - 2 * tapRatio);
+    const tapActive = tapStrength > 0.015;
     this.tapTimer = Math.max(0, this.tapTimer - step);
     if (this.isStruggling) {
       this.struggleTimer -= step;
@@ -210,7 +214,7 @@ export class ReelingMechanic {
       const inputTensionMultiplier = this.lightHold && this.isPulling
         ? 0.35
         : tapActive && !this.isPulling
-          ? input.tapTensionMultiplier
+          ? input.tapTensionMultiplier * tapStrength
           : 1;
       this.lineTension += tensionGain * struggle * inputTensionMultiplier * step;
       if (this.lightHold && this.isPulling) {
@@ -229,8 +233,8 @@ export class ReelingMechanic {
       if (this.lightHold && this.isPulling) {
         reelMultiplier = input.lightHoldReelMultiplier;
       } else if (tapActive) {
-        // Для средней и крупной рыбы короткое нажатие эффективнее удержания.
-        reelMultiplier = input.tapReelMultiplier;
+        // Each tap gives a smooth, decaying pull instead of a full-strength step.
+        reelMultiplier = input.tapReelMultiplier * tapStrength;
       } else if (this.isPulling) {
         reelMultiplier = input.heavyHoldReelMultiplier;
       }
@@ -238,7 +242,9 @@ export class ReelingMechanic {
         this.catchProgress += (this.fish.reelSpeed ?? force.retrieveSpeed) * reelMultiplier *
           (this.isStruggling ? cfg.struggleReelMultiplier : 1) * step;
       } else {
-        this.catchProgress -= force.effectivePullPower * (this.isStruggling ? 0.62 : input.idleResistanceMultiplier) * step;
+        const passiveReturn = input.idleResistanceMultiplier + force.weightFactor * input.weightReturnScale;
+        const returnMultiplier = this.isStruggling ? input.struggleReturnMultiplier : passiveReturn;
+        this.catchProgress -= force.effectivePullPower * returnMultiplier * step;
       }
     }
     this.catchProgress = clamp(this.catchProgress, 0, 100);
@@ -259,8 +265,9 @@ export class ReelingMechanic {
       isPulling: this.isPulling,
       isStruggling: this.isStruggling,
       overTension: this.lineTension >= FISH_FIGHT_CONFIG.overTensionThreshold,
-      catchProgress: Math.round(this.catchProgress),
-      lineTension: Math.round(this.lineTension),
+      // Keep sub-pixel precision for a genuinely smooth on-screen marker.
+      catchProgress: this.catchProgress,
+      lineTension: this.lineTension,
       fish: this.fish,
       forces: this.forces
     };
