@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, smoothSceneValue } from "../src/scene.js";
+import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue } from "../src/scene.js";
 
 test("rod bends progressively while the player holds to reel", () => {
   assert.equal(rodBendTarget("idle"), 0);
@@ -72,4 +72,14 @@ test("rod and float cast progress share one synchronized timeline", () => {
   assert.equal(castProgressAt(CAST_DURATION_MS + 250), 1);
   assert.equal(castProgressAt(-250), 0);
   assert.ok(castProgressAt(CAST_DURATION_MS - 1) < 1);
+});
+
+
+test("line retrieval follows the already-smoothed progress without a second easing delay", () => {
+  assert.equal(retrieveLineProgress(0), 0);
+  assert.equal(retrieveLineProgress(0.25), 0.25);
+  assert.equal(retrieveLineProgress(0.5), 0.5);
+  assert.equal(retrieveLineProgress(1), 1);
+  assert.equal(retrieveLineProgress(-1), 0);
+  assert.equal(retrieveLineProgress(2), 1);
 });
