@@ -13,7 +13,7 @@ try {
   await delay(700);
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  await page.addInitScript(() => { let calls = 0; Math.random = () => (++calls <= 3 ? 0.000001 : 0.999999); });
+  await page.addInitScript(() => { let calls = 0; Math.random = () => { calls++; return 0.000001; }; });
   const runtimeErrors = [];
   const failedLocalRequests = [];
   page.on("pageerror", error => runtimeErrors.push(error.message));
