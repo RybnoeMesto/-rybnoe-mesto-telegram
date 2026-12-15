@@ -26,6 +26,12 @@ export const LINE_LENGTH_RATIO = 0.135;     // Short hanging line: 13.5% of scre
 export const LINE_RETRIEVE_SHORE_X = 0.565;
 export const LINE_RETRIEVE_SHORE_Y = 0.82;
 export const LINE_RETRIEVE_EASE = 1.0;
+export const LINE_RETRIEVE_SMOOTH_RATE = 3.8; // Visual follow speed; gameplay progress is unchanged.
+export const LINE_RETRIEVE_SHORE_DIRECTION_X = LINE_RETRIEVE_SHORE_X;
+export const LINE_RETRIEVE_SHORE_DIRECTION_Y = LINE_RETRIEVE_SHORE_Y;
+export const CAST_DURATION_MS = 760;
+export const CAST_SWING_ANGLE_DEG = -7.5; // Small forward/upward swing around the fixed handle.
+export const CAST_RETURN_POWER = 1.0; // 1 = smooth sine return to the original pose.
 export const FIGHT_GAUGE_POSITION = Object.freeze({ top: 0.835, width: 0.78 });
 
 export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
@@ -63,15 +69,12 @@ const smoothStep = (edge0, edge1, value) => {
   return t * t * (3 - 2 * t);
 };
 
-// Normalized cast motion shared by every rod. Values describe the tip's
-// travel relative to the grip, plus the elastic flex applied to the blank.
+// Cast animation is a rigid-body swing around the stationary handle.
+// No scale, length, or cast-specific bend is applied to the rod artwork.
 export function castRodMotion(progress) {
-  // Move the complete rod as one rigid object: a short forward glide and
-  // a smooth return. Casting must never stretch or flex the rod artwork.
-  const travel = Math.sin(Math.PI * clamp01(progress));
-  const x = -0.026 * travel;
-  const y = -0.018 * travel;
-  return { tipX: x, tipY: y, gripX: x, gripY: y, flex: 0 };
+  const t = clamp01(progress);
+  const swing = Math.pow(Math.sin(Math.PI * t), CAST_RETURN_POWER);
+  return { angle: CAST_SWING_ANGLE_DEG * Math.PI / 180 * swing };
 }
 
 export class FishingScene {
@@ -319,7 +322,7 @@ export class FishingScene {
       this.visualReelProgress,
       retrieving ? clamp01(this.reelProgress) : 0,
       step,
-      retrieving ? 3.8 : 5.2
+      retrieving ? LINE_RETRIEVE_SMOOTH_RATE : 5.2
     );
     this.visualTension = smoothSceneValue(this.visualTension, tensionTarget, step, 4.6);
 
@@ -354,7 +357,7 @@ export class FishingScene {
 
   drawTerminalTackle() {
     const c = this.ctx, w = this.width, h = this.height;
-    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 900)) : 1;
+    const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / CAST_DURATION_MS)) : 1;
     const ease = castProgress * castProgress * (3 - 2 * castProgress);
     const x = this.state === "casting"
       ? w * (0.475 + (0.685 - 0.475) * ease)
@@ -706,22 +709,21 @@ export class FishingScene {
 
   getRodPose() {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
-    const castProgress=this.state==="casting"?clamp01((this.time-this.castStarted)/900):0;
-    const castMotion=this.state==="casting"?castRodMotion(castProgress):{tipX:0,tipY:0,gripX:0,gripY:0,flex:0};
-    const anchorX=w*(ROD_ANCHOR_X+castMotion.gripX),anchorY=h*(ROD_ANCHOR_Y+castMotion.gripY);
+    const castProgress=this.state==="casting"?clamp01((this.time-this.castStarted)/CAST_DURATION_MS):0;
+    const castMotion=this.state==="casting"?castRodMotion(castProgress):{angle:0};
+    const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
     const rodRank=Math.max(1,Math.min(12,Number(String(this.rodId||"rod01").slice(3))||1));
     const rodFlexFactor=1.18-(rodRank-1)*0.045;
     const load=Math.max(0,Math.min(1,(Number(this.bend)||0)*rodFlexFactor));
     const retrieve=clamp01(this.visualReelProgress);
-    const castFlex=castMotion.flex*(1.08-(rodRank-1)*0.035);
-    const totalFlex=Math.min(1.35,load+castFlex);
+    const totalFlex=Math.min(1.35,load);
     const flexX=ROD_IDLE_BEND_X+ROD_LOAD_BEND_X*totalFlex;
     const flexY=ROD_IDLE_BEND_Y+ROD_LOAD_BEND_Y*totalFlex;
     const swayX=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*w*.0025:0;
     const swayY=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1250)*h*.0018:0;
     const lift=this.state==="reeling"||this.state==="hookset"?retrieve*h*.025:0;
-    const tipX=w*ROD_TIP_X-w*flexX+swayX+w*castMotion.tipX;
-    const tipY=h*ROD_TIP_Y+h*flexY-lift+swayY+h*castMotion.tipY;
+    let tipX=w*ROD_TIP_X-w*flexX+swayX;
+    let tipY=h*ROD_TIP_Y+h*flexY-lift+swayY;
     // Two control points create a visible bow, not a straight stick.
     // Fish load bends the middle and tip farther left and down.
     const p={
@@ -732,6 +734,17 @@ export class FishingScene {
       y2:anchorY+(tipY-anchorY)*.72+h*(.018+flexY*.30),
       x3:tipX,y3:tipY
     };
+    // Rotate the complete rod path around its handle. This preserves the
+    // source artwork scale and rod length throughout the cast.
+    if (castMotion.angle) {
+      const cos=Math.cos(castMotion.angle),sin=Math.sin(castMotion.angle);
+      for (const pair of [["x0","y0"],["x1","y1"],["x2","y2"],["x3","y3"]]) {
+        const x=p[pair[0]]-anchorX,y=p[pair[1]]-anchorY;
+        p[pair[0]]=anchorX+x*cos-y*sin;
+        p[pair[1]]=anchorY+x*sin+y*cos;
+      }
+      tipX=p.x3; tipY=p.y3;
+    }
     const dx=tipX-anchorX,dy=tipY-anchorY;
     const angle=Math.atan2(dy,dx);
     if(!artwork||!artwork.width||!artwork.height)return {fallback:true,baseX:anchorX,baseY:anchorY,tipX,tipY,angle,path:p,load};
@@ -759,7 +772,7 @@ export class FishingScene {
     const landing=this.castTarget||liveLanding;
     if(this.state==="reeling"||this.state==="hookset"){
       const pull=smoothStep(0,1,clamp01(this.visualReelProgress))*LINE_RETRIEVE_EASE;
-      const shoreX=this.width*LINE_RETRIEVE_SHORE_X,shoreY=this.height*LINE_RETRIEVE_SHORE_Y;
+      const shoreX=this.width*LINE_RETRIEVE_SHORE_DIRECTION_X,shoreY=this.height*LINE_RETRIEVE_SHORE_DIRECTION_Y;
       return {
         x:landing.x+(shoreX-landing.x)*pull,
         y:landing.y+(shoreY-landing.y)*pull,
