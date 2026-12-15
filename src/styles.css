@@ -7,7 +7,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.brand,.wallet,.menu-button,.location,.hint{background:var(--glass);border:1px solid var(--edge);box-shadow:0 6px 20px #06171455;backdrop-filter:blur(9px)}
 .brand{padding:9px 13px;border-radius:15px}.brand strong{display:block;font:700 17px Georgia,serif;letter-spacing:.7px}.brand small{display:block;margin-top:2px;font-size:9px;letter-spacing:1.35px;color:#dfd3b5}
-.top-right{display:flex;gap:7px;pointer-events:auto}.wallet{border-radius:13px;padding:10px 12px;color:#f5d99e;font-size:13px;font-weight:800;white-space:nowrap}.menu-button{width:42px;height:42px;border-radius:13px;color:#fff1d2;font-size:20px}
+.top-right{display:flex;gap:7px;pointer-events:auto}.wallet{border-radius:13px;padding:10px 12px;color:#f5d99e;font-size:13px;font-weight:800;white-space:nowrap}.fullscreen-button{width:42px;height:42px;border:1px solid var(--edge);border-radius:13px;background:var(--glass);color:#fff1d2;font-size:26px;line-height:1;box-shadow:0 6px 20px #06171455;pointer-events:auto}.menu-button{width:42px;height:42px;border-radius:13px;color:#fff1d2;font-size:20px}
 .location{margin:10px auto 0;width:max-content;padding:7px 14px;border-radius:30px;font-size:10px;letter-spacing:1.5px;color:#f5e6c7}
 .bottom{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}.hint{max-width:min(92vw,430px);padding:8px 13px;border-radius:12px;text-align:center;font-size:12px;line-height:1.35;color:#f3e8d0}
 .action{pointer-events:auto;touch-action:none;user-select:none;min-width:218px;min-height:54px;padding:13px 22px;border:1px solid #fff0c4;border-radius:17px;background:linear-gradient(145deg,#f8e7bd,#c99b5d);color:#26382d;font-size:16px;font-weight:850;box-shadow:0 4px 0 #775537,0 10px 25px #06181799;transition:transform .12s,filter .12s}.action:active{transform:translateY(2px);filter:brightness(.96);box-shadow:0 2px 0 #775537}
@@ -560,3 +560,5 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .location-card .location-preview{height:82px;margin:-4px -2px 9px;border-radius:10px;background-position:center;background-size:cover;border:1px solid #ffffff20}
 .location-card.location-selected{border-color:#e8ce96;background:#d6b77a1c;box-shadow:inset 0 0 0 1px #e8ce9633}
 @media(max-width:360px){.region-filters button{font-size:9px;padding:7px 9px}.location-card .location-preview{height:70px}}
+
+:fullscreen{background:#000} :fullscreen body{width:100vw;height:100vh;min-height:100%;} :fullscreen .hud{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
