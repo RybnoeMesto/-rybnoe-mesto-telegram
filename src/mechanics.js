@@ -209,7 +209,7 @@ export class ReelingMechanic {
     const cadenceBonus = tapActive ? 0.82 + this.tapCadence * 0.42 : 0.72;
     const struggleMultiplier = this.isStruggling ? 2.05 : 1;
     if (active) {
-      const baseGain = 7.5 + this.forces.transmittedForce * 8.5;
+      const baseGain = 4.5 + this.forces.transmittedForce * 5.5;
       const overPacePenalty = this.isStruggling ? this.overPacing * 10 : this.overPacing * 2;
       this.lineTension += (baseGain * inputPower * cadenceBonus * struggleMultiplier + overPacePenalty) * step;
     } else {
