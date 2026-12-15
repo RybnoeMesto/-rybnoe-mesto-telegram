@@ -862,3 +862,25 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
  .shop-panel .shop-category-card small{font-size:8px}
  .shop-panel .gear-art{width:42px!important;height:42px!important;min-height:42px!important;flex-basis:42px}
 }
+
+
+/* Золотые дуэли — отдельный раздел в общем стиле игровых панелей */
+.panel.duel-panel{width:min(50vw,620px);height:92dvh;max-height:92dvh;padding:16px;background:linear-gradient(155deg,#243f3d,#101f27);border:1px solid #b99a62;border-radius:18px}
+.duel-hero{display:flex;align-items:center;gap:13px;grid-column:1/-1;padding:14px;border:1px solid #c5a56b66;border-radius:14px;background:linear-gradient(125deg,#55462d88,#142d2b)}
+.duel-emblem{display:grid;place-items:center;flex:0 0 54px;height:54px;border:1px solid #e5c98d;border-radius:14px;background:linear-gradient(145deg,#e8ce91,#956b36);color:#26332d;font-size:29px}
+.duel-kicker{color:#d9bd82;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.duel-hero h3{margin:3px 0;color:#f2dfb4;font:700 19px Georgia,serif}
+.duel-hero p{margin:0;color:#d3d9cf;font-size:11px;line-height:1.4}
+.duel-wallet{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;padding:11px 13px;border:1px solid #c4a66a55;border-radius:12px;background:#071d1b88;font-size:12px}
+.duel-wallet span{color:#d5d9cd}.duel-wallet b{color:#f4d58e;font-size:17px}
+.duel-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-column:1/-1}
+.duel-option{position:relative;min-height:95px;padding:12px 10px 10px 45px;border:1px solid #ffffff25;border-radius:12px;background:linear-gradient(145deg,#ffffff12,#ffffff07)}
+.duel-option-icon{position:absolute;left:10px;top:13px;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#d4b47722;color:#f0d294;font-size:18px}
+.duel-option b{display:block;margin:1px 0 5px;color:#f2dfb4;font-size:12px}
+.duel-option small{display:block;color:#cbd4ca;font-size:10px;line-height:1.35}
+.duel-option em{display:inline-block;margin-top:7px;color:#e4c783;font-size:9px;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.duel-rules{grid-column:1/-1;padding:12px 14px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09}
+.duel-rules>b{color:#f0d69d;font-size:12px}
+.duel-rules ul{margin:8px 0 0;padding-left:17px;color:#d2d9ce;font-size:10px;line-height:1.7}
+.duel-notice{grid-column:1/-1;padding:10px 12px;border-left:3px solid #c7a36a;border-radius:7px;background:#c7a36a14;color:#d9d4c4;font-size:10px;line-height:1.5}
+@media(orientation:portrait){.panel.duel-panel{width:50vw;height:92dvh;max-height:92dvh;padding:11px}.duel-hero{gap:8px;padding:9px}.duel-emblem{flex-basis:38px;height:38px;font-size:21px}.duel-hero h3{font-size:15px}.duel-hero p{font-size:9px}.duel-wallet{padding:8px;font-size:10px}.duel-wallet b{font-size:13px}.duel-option{min-height:86px;padding:9px 6px 8px 35px}.duel-option-icon{left:6px;top:10px;width:23px;height:23px;font-size:15px}.duel-option b{font-size:10px}.duel-option small{font-size:8px}.duel-option em{font-size:8px}.duel-rules{padding:9px}.duel-rules ul{font-size:8px;line-height:1.55}.duel-notice{font-size:8px;padding:8px}}
