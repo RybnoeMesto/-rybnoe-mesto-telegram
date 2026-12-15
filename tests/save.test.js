@@ -78,24 +78,24 @@ test("market order is persisted and safely normalized", () => {
 });
 
 test("location progress is persisted and invalid selections fall back safely", () => {
-  const save = normalizeSaveData({ location: "forest", ownedLocations: ["forest", "ocean", "bad"] });
+  const save = normalizeSaveData({ location: "forest", ownedLocations: ["forest", "fjord", "bad"] });
   assert.equal(save.location, "forest");
-  assert.deepEqual(save.ownedLocations, ["kamysh", "forest", "ocean"]);
-  const locked = normalizeSaveData({ location: "amazon", ownedLocations: ["forest"] });
-  assert.equal(locked.location, "kamysh");
+  assert.deepEqual(save.ownedLocations, ["kamysh", "forest", "fjord"]);
+  const knownLocation = normalizeSaveData({ location: "amazon", ownedLocations: ["forest"] });
+  assert.equal(knownLocation.location, "amazon");
 });
 
 test("catch history keeps its fish species and original location", () => {
- const save=normalizeSaveData({inventory:[{name:"Синий марлин",fishId:"marlin",location:"ocean",weight:24,reward:5000,at:99,sold:false}]});
+ const save=normalizeSaveData({inventory:[{name:"Синий марлин",fishId:"marlin",location:"fjord",weight:24,reward:5000,at:99,sold:false}]});
  assert.equal(save.inventory[0].fishId,"marlin");
- assert.equal(save.inventory[0].location,"ocean");
+ assert.equal(save.inventory[0].location,"fjord");
  assert.equal(save.inventory[0].sold,false);
 });
 
 
 test("market order preserves the location where it was generated", () => {
- const save = normalizeSaveData({ marketOrder: { date: "2026-12-14", fishId: "marlin", location: "ocean", claimed: false } });
- assert.deepEqual(save.marketOrder, { date: "2026-12-14", fishId: "marlin", location: "ocean", claimed: false });
+ const save = normalizeSaveData({ marketOrder: { date: "2026-12-14", fishId: "marlin", location: "fjord", claimed: false } });
+ assert.deepEqual(save.marketOrder, { date: "2026-12-14", fishId: "marlin", location: "fjord", claimed: false });
  const invalid = normalizeSaveData({ marketOrder: { date: "2026-12-14", fishId: "marlin", location: "moon" } });
  assert.equal(invalid.marketOrder.location, "kamysh");
 });
