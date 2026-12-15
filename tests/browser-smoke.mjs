@@ -106,9 +106,36 @@ try {
   }
   await page.screenshot({ path: "artifacts/game-mobile-reeling.png", fullPage: true });
 
+  // Continue the fight instead of stopping at the first reeling frame.
+  // The deterministic first fish is a light catch, so a steady controlled hold
+  // should bring it in without forcing the player into the red tension zone.
+  const actionBox = await page.locator("#action").boundingBox();
+  if (!actionBox) throw new Error("Reeling action button has no visible bounds");
+  await page.mouse.move(actionBox.x + actionBox.width / 2, actionBox.y + actionBox.height / 2);
+  await page.mouse.down();
+  try {
+    await page.locator("#catch.open").waitFor({ state: "visible", timeout: 25000 });
+  } finally {
+    await page.mouse.up();
+  }
+  const catchResult = await page.evaluate(() => ({
+    fishName: document.querySelector("#fishName")?.textContent,
+    fishInfo: document.querySelector("#fishInfo")?.textContent,
+    keepVisible: !!document.querySelector("#keep")
+  }));
+  if (!catchResult.fishName?.trim()) throw new Error("Fish catch result did not show a fish name");
+  if (!catchResult.fishInfo?.includes("Вес:")) throw new Error("Fish catch result did not show its weight");
+  await page.locator("#keep").click();
+  if (await page.locator("#catch.open").count()) throw new Error("Catch result did not close after keeping the fish");
+  await page.locator('[data-panel="Рюкзак"]').click();
+  await page.locator(".backpack-fish-list").waitFor();
+  const inventoryText = await page.locator(".backpack-fish-list").innerText();
+  if (!inventoryText.includes(catchResult.fishName)) throw new Error("Caught fish was not saved to the backpack");
+  await page.locator("#close").click();
+
   if (runtimeErrors.length) throw new Error("Browser runtime errors: " + runtimeErrors.join(" | "));
   if (failedLocalRequests.length) throw new Error("Failed game assets: " + failedLocalRequests.join(" | "));
-  console.log(JSON.stringify({ result: "PASS", initial, rodCount, reelUi, mobileLayout, runtimeErrors, failedLocalRequests }, null, 2));
+  console.log(JSON.stringify({ result: "PASS", initial, rodCount, reelUi, mobileLayout, catchResult, runtimeErrors, failedLocalRequests }, null, 2));
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
