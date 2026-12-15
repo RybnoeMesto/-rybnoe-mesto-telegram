@@ -25,7 +25,7 @@ export function normalizeSaveData(value) {
     ? value.inventory.slice(-500).filter(item => item && typeof item.name === "string").map(item => ({
         name: item.name.slice(0, 40),
         fishId: typeof item.fishId === "string" ? item.fishId.slice(0, 30) : "",
-        location: ["kamysh","forest","mountain","amazon","ocean"].includes(item.location) ? item.location : "kamysh",
+        location: ["kamysh","forest","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(item.location) ? item.location : "kamysh",
         weight: Math.max(0, finiteNumber(item.weight)),
         reward: Math.max(0, Math.floor(finiteNumber(item.reward))),
         at: Math.max(0, finiteNumber(item.at)),
@@ -46,12 +46,12 @@ export function normalizeSaveData(value) {
       caught: Math.max(0, Math.floor(finiteNumber(value.daily?.caught))),
       claimed: value.daily?.claimed === true
     },
-    location: ["kamysh","forest","mountain","amazon","ocean"].includes(value.location) && (value.location === "kamysh" || (Array.isArray(value.ownedLocations) && value.ownedLocations.includes(value.location))) ? value.location : "kamysh",
-    ownedLocations: Array.isArray(value.ownedLocations) ? [...new Set(["kamysh", ...value.ownedLocations.filter(id => ["forest","mountain","amazon","ocean"].includes(id))])] : ["kamysh"],
+    location: ["kamysh","forest","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(value.location) && (value.location === "kamysh" || (Array.isArray(value.ownedLocations) && value.ownedLocations.includes(value.location))) ? value.location : "kamysh",
+    ownedLocations: Array.isArray(value.ownedLocations) ? [...new Set(["kamysh", ...value.ownedLocations.filter(id => ["forest","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(id))])] : ["kamysh"],
     marketOrder: {
       date: typeof value.marketOrder?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.marketOrder.date) ? value.marketOrder.date : "",
       fishId: typeof value.marketOrder?.fishId === "string" ? value.marketOrder.fishId.slice(0, 30) : "karas",
-      location: ["kamysh","forest","mountain","amazon","ocean"].includes(value.marketOrder?.location) ? value.marketOrder.location : "kamysh",
+      location: ["kamysh","forest","fjord","small_lake","lost_world_1","amazon","mississippi","nile","paradise_beach","lazy_river","mekong","lost_world_2","sturgeon_land"].includes(value.marketOrder?.location) ? value.marketOrder.location : "kamysh",
       claimed: value.marketOrder?.claimed === true
     },
     equipment: {
