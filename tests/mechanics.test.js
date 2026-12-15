@@ -128,7 +128,7 @@ test("fish surges raise tension and can make the marker enter the danger zone", 
   const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
     const reel = new ReelingMechanic({ id: "marlin", weightKg: 80, struggleChance: 0 });
-    reel.start(); reel.isStruggling = true; reel.struggleTimer = 2;
+    reel.start(); reel.isStruggling = true; reel.struggleTimer = 2; reel.setPulling(true);
     reel.dangerMeter = 71.5; // Проверяем, что сильный рывок переводит шкалу в жёлто-красную зону.
     const before = reel.dangerMeter;
     for (let i = 0; i < 30; i++) reel.update(0.05);
