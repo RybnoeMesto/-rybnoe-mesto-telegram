@@ -55,6 +55,12 @@ export function rodBendTarget(state, progress = 1, holding = false) {
   const pull = 1 - Math.max(0, Math.min(1, progress));
   return holding ? 0.28 + pull * 0.72 : 0.12 + pull * 0.18;
 }
+export function rodBendFromFilteredLoad(state, bendDrive, filteredTension) {
+  const drive = Math.max(0, Number(bendDrive) || 0);
+  const tension = clamp01(filteredTension);
+  const loadFactor = state === "reeling" || state === "hookset" ? 0.62 + tension * 0.72 : 1;
+  return Math.min(1.35, drive * loadFactor);
+}
 
 const clamp01 = value => Math.max(0, Math.min(1, Number(value) || 0));
 export function castProgressAt(time, startedAt = 0) {
@@ -121,6 +127,7 @@ export class FishingScene {
     this.locationId = "kamysh";
     this.castStarted = 0;
     this.bend = 0;
+    this.visualBendDrive = 0;
     this.lineVisible = false;
     this.floatVisible = false;
     this.floatDip = 0;
@@ -153,7 +160,7 @@ export class FishingScene {
   }
 
   resetForLocation() {
-    this.state="idle";this.bend=0;this.lineVisible=false;this.floatVisible=false;
+    this.state="idle";this.bend=0;this.visualBendDrive=0;this.lineVisible=false;this.floatVisible=false;
     this.floatDip=0;this.floatSink=0;this.floatSway=0;this.lineTension=0;
     this.visualReelProgress=0;this.visualTension=0;
     this.externalTension=0;this.reelProgress=0;this.castStarted=0;this.castTarget=null;
@@ -321,7 +328,6 @@ export class FishingScene {
       this.castTarget={x:tip.x-this.width*.018,y:tip.y+this.height*LINE_LENGTH_RATIO};
     }
     if (state === "hookset") this.visualTension = Math.max(this.visualTension, .85);
-    if (state === "result") this.bend = Math.min(this.bend, .18);
     this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
     this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
   }
@@ -347,12 +353,16 @@ export class FishingScene {
     this.lineTension = this.visualTension;
 
     const fishLoad = this.visualTension;
-    const target = this.state === "bite" ? 0.48 + biteWave * 0.22
+    const bendDriveTarget = this.state === "bite" ? 0.48 + biteWave * 0.22
       : this.state === "hookset" ? 0.62
-        : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.62 + fishLoad * 0.72)
+        : this.state === "reeling" ? rodBendTarget(this.state, progress, holding)
           : 0;
-    this.bend = smoothSceneValue(this.bend, target, step,
+    // Smooth the player's pull separately, then apply the already-filtered
+    // fish load once. This avoids filtering the same tension twice, which
+    // made the rod visibly lag behind the line.
+    this.visualBendDrive = smoothSceneValue(this.visualBendDrive, bendDriveTarget, step,
       this.state === "bite" ? 8.5 : this.state === "reeling" || this.state === "hookset" ? 4.6 : 4.0);
+    this.bend = rodBendFromFilteredLoad(this.state, this.visualBendDrive, fishLoad);
 
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
     this.floatDip = this.state === "bite" ? 0.55 + biteWave * 1.8 : 0;
