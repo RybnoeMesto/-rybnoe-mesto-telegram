@@ -245,7 +245,7 @@ export class ReelingMechanic {
     } else {
       this.struggleCooldown -= step;
       if (this.struggleCooldown <= 0) {
-        const chance = clamp(this.fish.struggleChance / FISH_FIGHT_CONFIG.struggleChance, 0.25, 2);
+        const chance = clamp(this.fish.struggleChance / FISH_FIGHT_CONFIG.struggleChance, 0, 2);
         if (Math.random() <= chance) {
           this.isStruggling = true;
           const durationRandom = Math.max(0, Math.min(1, Number(Math.random()) || 0));
