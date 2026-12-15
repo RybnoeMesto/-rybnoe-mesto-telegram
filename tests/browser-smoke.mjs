@@ -1,0 +1,106 @@
+import { chromium } from "playwright";
+import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+
+const port = 4173;
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], {
+  stdio: "ignore",
+  detached: false
+});
+let browser;
+try {
+  await delay(700);
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const runtimeErrors = [];
+  const failedLocalRequests = [];
+  page.on("pageerror", error => runtimeErrors.push(error.message));
+  page.on("requestfailed", request => {
+    if (request.url().startsWith(`http://127.0.0.1:${port}/`)) {
+      failedLocalRequests.push(request.url() + " — " + (request.failure()?.errorText || "request failed"));
+    }
+  });
+
+  const response = await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: "networkidle", timeout: 30000 });
+  if (!response?.ok()) throw new Error(`Game page returned HTTP ${response?.status()}`);
+  await page.locator("#action").waitFor({ state: "visible" });
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#fx");
+    return canvas && canvas.width > 0 && canvas.height > 0;
+  });
+  await page.waitForTimeout(1200);
+  await mkdir("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/game-mobile.png", fullPage: true });
+
+  const initial = await page.evaluate(() => ({
+    title: document.title,
+    location: document.querySelector("#location")?.textContent,
+    action: document.querySelector("#action")?.textContent,
+    canvas: { width: document.querySelector("#fx")?.width, height: document.querySelector("#fx")?.height },
+    background: getComputedStyle(document.body).backgroundImage
+  }));
+  if (!initial.title.includes("Рыбное место")) throw new Error("Game title is missing");
+  if (!initial.location?.includes("КАМЫШОВОЕ ОЗЕРО")) throw new Error("Starting location is not Камышовое озеро");
+  if (!initial.background || initial.background === "none") throw new Error("Lake background image is not applied");
+
+  // Check the main navigation and the rod catalogue.
+  await page.locator("#menu").click();
+  await page.locator("#modal.open").waitFor();
+  await page.getByText("Магазин", { exact: true }).first().click();
+  await page.locator('[data-shop-category="gear"]').waitFor();
+  const rodCount = await page.locator(".shop-item").count();
+  if (rodCount !== 12) throw new Error(`Expected 12 rods in the shop, found ${rodCount}`);
+  await page.locator('[data-shop-category="spinning"]').click();
+  if (!(await page.locator(".shop-subtabs").innerText()).includes("Спиннинг")) {
+    throw new Error("Spinning category did not open");
+  }
+  await page.locator("#close").click();
+
+  // Check the backpack and fish encyclopedia navigation.
+  await page.locator('[data-panel="Рюкзак"]').click();
+  await page.locator(".backpack-layout").waitFor();
+  await page.locator("#close").click();
+  await page.locator('[data-panel="Рыбы"]').click();
+  await page.locator("#panelGrid").waitFor();
+  await page.locator("#close").click();
+
+  // Run the cast -> waiting -> bite -> hookset/reeling interaction.
+  await page.addInitScript(() => { Math.random = () => 0.000001; });
+  await page.locator("#action").click();
+  await page.getByText("Заброс удочки…", { exact: true }).waitFor({ timeout: 3000 });
+  await page.getByText("Ожидание поклёвки", { exact: true }).waitFor({ timeout: 4000 });
+  await page.getByText("Подсечь", { exact: true }).waitFor({ timeout: 12000 });
+  await page.locator("#action").click();
+  await page.getByText("Тянуть", { exact: true }).waitFor({ timeout: 3000 });
+  await page.locator("#gaugeWrap.show").waitFor({ timeout: 3000 });
+  await page.waitForTimeout(500);
+  const reelUi = await page.evaluate(() => ({
+    action: document.querySelector("#action")?.textContent,
+    gaugeVisible: document.querySelector("#gaugeWrap")?.classList.contains("show"),
+    marker: document.querySelector("#marker")?.style.left
+  }));
+  if (!reelUi.gaugeVisible) throw new Error("Reeling gauge did not appear");
+
+  // Verify the second common phone layout does not overflow horizontally.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.waitForTimeout(300);
+  const mobileLayout = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  if (mobileLayout.content > mobileLayout.viewport + 2) {
+    throw new Error(`Horizontal overflow on mobile: content ${mobileLayout.content}px, viewport ${mobileLayout.viewport}px`);
+  }
+  await page.screenshot({ path: "artifacts/game-mobile-reeling.png", fullPage: true });
+
+  if (runtimeErrors.length) throw new Error("Browser runtime errors: " + runtimeErrors.join(" | "));
+  if (failedLocalRequests.length) throw new Error("Failed game assets: " + failedLocalRequests.join(" | "));
+  console.log(JSON.stringify({ result: "PASS", initial, rodCount, reelUi, mobileLayout, runtimeErrors, failedLocalRequests }, null, 2));
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.kill("SIGTERM");
+}
