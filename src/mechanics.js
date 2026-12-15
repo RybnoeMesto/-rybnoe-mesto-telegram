@@ -52,3 +52,82 @@ export function sortFishInventory(inventory, mode = "newest") {
     return newest;
   });
 }
+
+
+export class ReelingMechanic {
+  constructor(fishConfig = {}) {
+    this.fish = {
+      name: fishConfig.name ?? "Карась",
+      weightKg: fishConfig.weightKg ?? 0.6,
+      pullPower: fishConfig.pullPower ?? 24,
+      struggleChance: fishConfig.struggleChance ?? 0.35,
+      reelSpeed: fishConfig.reelSpeed ?? 30,
+      tensionGain: fishConfig.tensionGain ?? 34,
+      tensionLoss: fishConfig.tensionLoss ?? 30
+    };
+    this.state = "idle";
+    this.isPulling = false;
+    this.isStruggling = false;
+    this.struggleTimer = 0;
+    this.catchProgress = 25;
+    this.lineTension = 10;
+  }
+  start() {
+    this.state = "reeling";
+    this.isPulling = false;
+    this.isStruggling = false;
+    this.struggleTimer = 0;
+    this.catchProgress = 25;
+    this.lineTension = 10;
+  }
+  setPulling(active) {
+    if (this.state === "reeling") this.isPulling = Boolean(active);
+  }
+  update(dt) {
+    if (this.state !== "reeling") return this.getSnapshot();
+    const step = Math.max(0, Math.min(Number(dt) || 0, 0.1));
+    if (this.isStruggling) {
+      this.struggleTimer -= step;
+      if (this.struggleTimer <= 0) this.isStruggling = false;
+    } else if (Math.random() < this.fish.struggleChance * step) {
+      this.isStruggling = true;
+      this.struggleTimer = 0.6 + Math.random() * 0.8;
+    }
+    if (this.isPulling) {
+      this.lineTension += this.fish.tensionGain * (this.isStruggling ? 1.7 : 1) * step;
+    } else {
+      this.lineTension -= this.fish.tensionLoss * (this.isStruggling ? 0.5 : 1) * step;
+    }
+    this.lineTension = clamp(this.lineTension, 0, 100);
+    if (this.lineTension >= 85) {
+      this.catchProgress -= this.fish.pullPower * 0.9 * step;
+    } else if (this.isPulling) {
+      this.catchProgress += this.fish.reelSpeed * (this.isStruggling ? 0.45 : 1) * step;
+    } else {
+      this.catchProgress -= this.fish.pullPower * (this.isStruggling ? 0.65 : 0.25) * step;
+    }
+    this.catchProgress = clamp(this.catchProgress, 0, 100);
+    if (this.catchProgress >= 100) {
+      this.state = "caught";
+      this.isPulling = false;
+    } else if (this.catchProgress <= 0) {
+      this.state = "escaped";
+      this.isPulling = false;
+    }
+    return this.getSnapshot();
+  }
+  getSnapshot() {
+    return {
+      state: this.state,
+      isPulling: this.isPulling,
+      isStruggling: this.isStruggling,
+      overTension: this.lineTension >= 85,
+      catchProgress: Math.round(this.catchProgress),
+      lineTension: Math.round(this.lineTension),
+      fish: this.fish
+    };
+  }
+}
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
