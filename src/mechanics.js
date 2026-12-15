@@ -54,17 +54,100 @@ export function sortFishInventory(inventory, mode = "newest") {
 }
 
 
+// Настройки борьбы с рыбой. Все силы условные игровые единицы.
+export const FISH_FIGHT_CONFIG = Object.freeze({
+  referenceWeightKg: 1,
+  weightExponent: 0.5,       // sqrt(weight): рост веса усиливает сопротивление, но не линейно.
+  minWeightFactor: 0.45,
+  maxWeightFactor: 8,
+  basePullPower: 20,
+  baseTensionGain: 26,
+  baseTensionLoss: 30,
+  baseReelSpeed: 27,
+  struggleChance: 0.22,
+  struggleDurationMin: 0.55,
+  struggleDurationMax: 1.25,
+  strugglePullMultiplier: 1.65,
+  struggleReelMultiplier: 0.48,
+  overTensionThreshold: 85,
+  escapePressure: 0.72
+});
+
+// Можно добавлять/менять отдельные профили по id рыбы.
+// fightPower — дополнительная сила вида; resistance — общий множитель сопротивления.
+export const FISH_FIGHT_PROFILES = Object.freeze({
+  karas: { category: "мелкая", fightPower: 0.82, resistance: 0.82 },
+  plotva: { category: "мелкая", fightPower: 0.68, resistance: 0.72 },
+  okun: { category: "мелкая", fightPower: 0.95, resistance: 0.9 },
+  leshch: { category: "средняя", fightPower: 1.05, resistance: 1.05 },
+  shchuka: { category: "крупная", fightPower: 1.3, resistance: 1.22 },
+  karp: { category: "крупная", fightPower: 1.2, resistance: 1.18 },
+  arapaima: { category: "трофейная", fightPower: 1.55, resistance: 1.5 },
+  tuna: { category: "трофейная", fightPower: 1.5, resistance: 1.42 },
+  marlin: { category: "трофейная", fightPower: 1.7, resistance: 1.65 },
+  beluga: { category: "трофейная", fightPower: 1.65, resistance: 1.6 },
+  manta: { category: "трофейная", fightPower: 1.75, resistance: 1.7 }
+});
+
+// Характеристики текущей снасти. Эти значения легко вынести в каталог катушек.
+// rodPower усиливает подмотку и гасит рывки; reelPower ускоряет подмотку;
+// pullReduction снижает долю сопротивления рыбы, передаваемую на леску.
+export const ROD_FIGHT_CONFIG = Object.freeze({
+  rod01: { rodPower: 0.82 },
+  rod02: { rodPower: 0.9 },
+  rod03: { rodPower: 0.98 },
+  rod04: { rodPower: 1.05 },
+  rod05: { rodPower: 1.12 },
+  rod06: { rodPower: 1.2 },
+  rod07: { rodPower: 1.28 },
+  rod08: { rodPower: 1.36 },
+  rod09: { rodPower: 1.45 },
+  rod10: { rodPower: 1.55 },
+  rod11: { rodPower: 1.66 },
+  rod12: { rodPower: 1.78 }
+});
+export const REEL_FIGHT_CONFIG = Object.freeze({
+  default: { reelPower: 1, pullReduction: 0.08 }
+});
+
+export function calculateFightForces(fish = {}, rod = {}, reel = {}, config = FISH_FIGHT_CONFIG) {
+  const weight = Math.max(0.05, Number(fish.weightKg) || 0.6);
+  const profile = FISH_FIGHT_PROFILES[fish.id] || {};
+  const weightFactor = clamp(
+    Math.pow(weight / config.referenceWeightKg, config.weightExponent),
+    config.minWeightFactor,
+    config.maxWeightFactor
+  );
+  const fishResistance = weightFactor * (Number(fish.resistance) || profile.resistance || 1);
+  const fishPower = Number(fish.fightPower) || profile.fightPower || 1;
+  const rodPower = Math.max(0.5, Number(rod.rodPower) || 1);
+  const reelPower = Math.max(0.5, Number(reel.reelPower) || 1);
+  const pullReduction = clamp(Number(reel.pullReduction) || 0, 0, 0.8);
+  const effectiveResistance = fishResistance / (rodPower * (1 + pullReduction * 1.8));
+  const effectivePullPower = config.basePullPower * fishPower * weightFactor / (1 + rodPower * 0.42 + pullReduction * 2);
+  const retrieveSpeed = config.baseReelSpeed * rodPower * reelPower / Math.max(0.65, fishResistance);
+  const transmittedForce = fishPower * weightFactor / (1 + rodPower * 0.65 + pullReduction * 2.4);
+  return { weightFactor, fishResistance, effectiveResistance, effectivePullPower, retrieveSpeed, transmittedForce, rodPower, reelPower, pullReduction };
+}
+
 export class ReelingMechanic {
-  constructor(fishConfig = {}) {
+  constructor(fishConfig = {}, tackleConfig = {}) {
     this.fish = {
+      id: fishConfig.id || "",
       name: fishConfig.name ?? "Карась",
       weightKg: fishConfig.weightKg ?? 0.6,
-      pullPower: fishConfig.pullPower ?? 24,
-      struggleChance: fishConfig.struggleChance ?? 0.35,
-      reelSpeed: fishConfig.reelSpeed ?? 30,
-      tensionGain: fishConfig.tensionGain ?? 34,
-      tensionLoss: fishConfig.tensionLoss ?? 30
+      fightPower: fishConfig.fightPower,
+      resistance: fishConfig.resistance,
+      struggleChance: fishConfig.struggleChance ?? FISH_FIGHT_CONFIG.struggleChance,
+      reelSpeed: fishConfig.reelSpeed,
+      tensionGain: fishConfig.tensionGain,
+      tensionLoss: fishConfig.tensionLoss
     };
+    this.tackle = {
+      rod: tackleConfig.rod || {},
+      reel: tackleConfig.reel || REEL_FIGHT_CONFIG.default
+    };
+    this.forces = calculateFightForces(this.fish, this.tackle.rod, this.tackle.reel);
     this.state = "idle";
     this.isPulling = false;
     this.isStruggling = false;
@@ -86,25 +169,31 @@ export class ReelingMechanic {
   update(dt) {
     if (this.state !== "reeling") return this.getSnapshot();
     const step = Math.max(0, Math.min(Number(dt) || 0, 0.1));
+    const cfg = FISH_FIGHT_CONFIG;
+    const force = this.forces;
     if (this.isStruggling) {
       this.struggleTimer -= step;
       if (this.struggleTimer <= 0) this.isStruggling = false;
-    } else if (Math.random() < this.fish.struggleChance * step) {
+    } else if (Math.random() < this.fish.struggleChance * force.weightFactor * step) {
       this.isStruggling = true;
-      this.struggleTimer = 0.6 + Math.random() * 0.8;
+      this.struggleTimer = cfg.struggleDurationMin + Math.random() * (cfg.struggleDurationMax - cfg.struggleDurationMin);
     }
+    const struggle = this.isStruggling ? cfg.strugglePullMultiplier : 1;
+    const tensionGain = (this.fish.tensionGain ?? cfg.baseTensionGain) * force.transmittedForce;
+    const tensionLoss = this.fish.tensionLoss ?? cfg.baseTensionLoss;
     if (this.isPulling) {
-      this.lineTension += this.fish.tensionGain * (this.isStruggling ? 1.7 : 1) * step;
+      this.lineTension += tensionGain * struggle * step;
     } else {
-      this.lineTension -= this.fish.tensionLoss * (this.isStruggling ? 0.5 : 1) * step;
+      this.lineTension -= tensionLoss * (this.isStruggling ? 0.55 : 1) * step;
     }
     this.lineTension = clamp(this.lineTension, 0, 100);
-    if (this.lineTension >= 85) {
-      this.catchProgress -= this.fish.pullPower * 0.9 * step;
+    if (this.lineTension >= cfg.overTensionThreshold) {
+      this.catchProgress -= force.effectivePullPower * cfg.escapePressure * step;
     } else if (this.isPulling) {
-      this.catchProgress += this.fish.reelSpeed * (this.isStruggling ? 0.45 : 1) * step;
+      const reelMultiplier = this.isStruggling ? cfg.struggleReelMultiplier : 1;
+      this.catchProgress += (this.fish.reelSpeed ?? force.retrieveSpeed) * force.rodPower * force.reelPower * reelMultiplier * step;
     } else {
-      this.catchProgress -= this.fish.pullPower * (this.isStruggling ? 0.65 : 0.25) * step;
+      this.catchProgress -= force.effectivePullPower * (this.isStruggling ? 0.62 : 0.22) * step;
     }
     this.catchProgress = clamp(this.catchProgress, 0, 100);
     if (this.catchProgress >= 100) {
@@ -121,10 +210,11 @@ export class ReelingMechanic {
       state: this.state,
       isPulling: this.isPulling,
       isStruggling: this.isStruggling,
-      overTension: this.lineTension >= 85,
+      overTension: this.lineTension >= FISH_FIGHT_CONFIG.overTensionThreshold,
       catchProgress: Math.round(this.catchProgress),
       lineTension: Math.round(this.lineTension),
-      fish: this.fish
+      fish: this.fish,
+      forces: this.forces
     };
   }
 }
