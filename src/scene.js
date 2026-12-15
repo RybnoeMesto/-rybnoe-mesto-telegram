@@ -18,7 +18,9 @@ export class FishingScene {
     this.state = "idle";
     this.rodId = "rod01";
     this.rodImage = new Image();
+    this.rodCanvas = null;
     this.rodImage.decoding = "async";
+    this.rodImage.onload = () => this.prepareRodArtwork(this.rodImage);
     this.rodImage.src = "./assets/rods/rod-01.png";
     this.locationId = "kamysh";
     this.castStarted = 0;
@@ -53,12 +55,46 @@ export class FishingScene {
     this.locationId = profiles[locationId] || "kamysh";
   }
 
+  prepareRodArtwork(image) {
+    if (!image || !image.naturalWidth || !image.naturalHeight) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(image, 0, 0);
+    const width = canvas.width, height = canvas.height;
+    const pixels = ctx.getImageData(0, 0, width, height);
+    const data = pixels.data;
+    const corners = [0, (width - 1) * 4, (height - 1) * width * 4, (height * width - 1) * 4];
+    const bg = [0, 1, 2].map(channel => corners.reduce((sum, offset) => sum + data[offset + channel], 0) / corners.length);
+    const cornerSpread = Math.max(...corners.map(offset => Math.hypot(data[offset] - bg[0], data[offset + 1] - bg[1], data[offset + 2] - bg[2])));
+    // Remove a plain studio/background color from the edges, leaving a clean rod silhouette.
+    if (cornerSpread < 48) {
+      const total = width * height, seen = new Uint8Array(total), queue = new Int32Array(total);
+      let head = 0, tail = 0;
+      const add = index => { if (index >= 0 && index < total && !seen[index]) { seen[index] = 1; queue[tail++] = index; } };
+      for (let x = 0; x < width; x++) { add(x); add((height - 1) * width + x); }
+      for (let y = 1; y < height - 1; y++) { add(y * width); add(y * width + width - 1); }
+      while (head < tail) {
+        const index = queue[head++], p = index * 4;
+        const distance = Math.hypot(data[p] - bg[0], data[p + 1] - bg[1], data[p + 2] - bg[2]);
+        if (distance > 76) continue;
+        data[p + 3] = Math.max(0, Math.min(data[p + 3], Math.round((distance - 28) * 255 / 48)));
+        const x = index % width, y = (index / width) | 0;
+        if (x) add(index - 1); if (x + 1 < width) add(index + 1);
+        if (y) add(index - width); if (y + 1 < height) add(index + width);
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }
+    this.rodCanvas = canvas;
+  }
+
   setRod(rodId) {
     this.rodId = /^rod(0[1-9]|1[0-2])$/.test(rodId) ? rodId : "rod01";
     const fileNumber = this.rodId.slice(3);
     const image = new Image();
     image.decoding = "async";
-    image.onload = () => { this.rodImage = image; };
+    image.onload = () => { this.rodImage = image; this.prepareRodArtwork(image); };
     image.src = "./assets/rods/rod-" + fileNumber + ".png";
     this.floatVisible = ["waiting", "bite"].includes(this.state);
   }
@@ -447,33 +483,48 @@ export class FishingScene {
 
   drawRod() {
     const c = this.ctx, w = this.width, h = this.height;
-    const image = this.rodImage;
-    if (image && image.complete && image.naturalWidth > 0) {
-      // The equipped rod artwork is the actual uploaded model, not the old procedural placeholder.
+    const artwork = this.rodCanvas;
+    if (artwork && artwork.width && artwork.height) {
       const box = { x: w * 0.015, y: h * 0.565, width: w * 0.60, height: h * 0.43 };
-      const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
-      const dw = image.naturalWidth * scale;
-      const dh = image.naturalHeight * scale;
+      const scale = Math.min(box.width / artwork.width, box.height / artwork.height);
+      const dw = artwork.width * scale, dh = artwork.height * scale;
+      const cast = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
+      const castEase = cast * cast * (3 - 2 * cast);
+      const idleSway = this.state === "idle" || this.state === "waiting"
+        ? Math.sin(this.time / 900) * 0.009 : 0;
+      const swing = idleSway + (this.state === "casting" ? -0.105 * Math.sin(castEase * Math.PI) : 0)
+        + (this.state === "reeling" ? -this.bend * 0.045 : 0);
+      const pivotX = box.x + dw * 0.025, pivotY = box.y + box.height - dh * 0.02;
+      const strips = 64, stripWidth = artwork.width / strips;
       c.save();
-      c.shadowColor = "rgba(0,0,0,.22)";
-      c.shadowBlur = 3;
-      c.drawImage(image, box.x, box.y + box.height - dh, dw, dh);
+      c.translate(pivotX, pivotY);
+      c.rotate(swing);
+      c.shadowColor = "rgba(0,0,0,.24)";
+      c.shadowBlur = 2.5;
+      // Render the rod as a segmented silhouette: the tip bends progressively under load.
+      for (let i = 0; i < strips; i++) {
+        const sx = i * stripWidth, sw = i === strips - 1 ? artwork.width - sx : stripWidth + 1;
+        const t = (i + 0.5) / strips;
+        const flex = this.bend * Math.pow(t, 2.15) * h * 0.105;
+        const castLift = this.state === "casting" ? -Math.sin(castEase * Math.PI) * h * 0.035 * t : 0;
+        const x = -pivotX + sx * scale;
+        const y = -pivotY + box.height - dh + flex + castLift;
+        c.drawImage(artwork, sx, 0, sw, artwork.height, x, y, sw * scale + 1, dh);
+      }
       c.restore();
 
-      // Keep the fishing line and its movement connected to the selected rod.
       if (this.lineVisible || this.state === "casting") {
-        const castProgress = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 1;
-        const castEase = castProgress * castProgress * (3 - 2 * castProgress);
+        const castProgress = this.state === "casting" ? cast : 1;
+        const castEaseLine = castProgress * castProgress * (3 - 2 * castProgress);
         const tipX = box.x + dw * 0.92;
-        const tipY = box.y + box.height - dh * 0.94;
+        const tipY = box.y + box.height - dh * 0.94 + this.bend * h * 0.105;
         const fx = w * 0.685 + this.floatSway;
         const fy = h * (0.588 + this.floatDip * 0.028);
         const path = () => {
-          c.beginPath();
-          c.moveTo(tipX, tipY);
+          c.beginPath(); c.moveTo(tipX, tipY);
           if (this.state === "casting") {
-            const ex = tipX + (fx - tipX) * castEase;
-            const ey = tipY + (fy - tipY) * castEase - Math.sin(castProgress * Math.PI) * h * 0.12;
+            const ex = tipX + (fx - tipX) * castEaseLine;
+            const ey = tipY + (fy - tipY) * castEaseLine - Math.sin(castProgress * Math.PI) * h * 0.12;
             c.quadraticCurveTo(tipX + (ex - tipX) * 0.52, Math.min(tipY, ey) - h * 0.12, ex, ey);
           } else if (this.state === "reeling") {
             const slack = 1 - this.lineTension;
@@ -483,35 +534,19 @@ export class FishingScene {
             c.bezierCurveTo(w * .535, h * (.49 + slack * .085), w * .61, h * (.55 + slack * .07), fx, fy);
           }
         };
-        c.save();
-        c.strokeStyle = "rgba(4,13,14,.72)";
-        c.lineWidth = 2;
-        c.shadowColor = "rgba(0,0,0,.4)";
-        c.shadowBlur = 2;
-        path(); c.stroke();
-        c.strokeStyle = "rgba(226,244,238,.96)";
-        c.lineWidth = .72;
-        c.shadowBlur = 0;
-        path(); c.stroke();
-        c.restore();
+        c.save(); c.strokeStyle = "rgba(4,13,14,.72)"; c.lineWidth = 2; c.shadowColor = "rgba(0,0,0,.4)"; c.shadowBlur = 2;
+        path(); c.stroke(); c.strokeStyle = "rgba(226,244,238,.96)"; c.lineWidth = .72; c.shadowBlur = 0;
+        path(); c.stroke(); c.restore();
       }
       return;
     }
-
-    // Fallback while the uploaded image is loading.
+    // Temporary fallback only while the selected model image is loading.
     const sx = w * 0.105, sy = h * 0.935;
     const grip = { x: w * 0.151, y: h * 0.815 };
     const tip = { x: w * 0.475, y: h * (0.535 + this.bend * 0.105) };
-    c.save();
-    c.translate(w * 0.2, 0);
-    c.strokeStyle = "#263b32";
-    c.lineWidth = Math.max(5, w * 0.008);
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(sx, sy);
-    c.quadraticCurveTo(w * 0.26, h * 0.72, tip.x, tip.y);
-    c.stroke();
-    c.restore();
+    c.save(); c.translate(w * 0.2, 0); c.strokeStyle = "#263b32";
+    c.lineWidth = Math.max(5, w * 0.008); c.lineCap = "round";
+    c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(w * 0.26, h * 0.72, tip.x, tip.y); c.stroke(); c.restore();
   }
 
   drawFloat() {
