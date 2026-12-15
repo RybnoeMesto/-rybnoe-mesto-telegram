@@ -519,3 +519,31 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
     text-align: center;
   }
 }
+
+
+/* Энциклопедия рыб: поиск и подробные карточки */
+.fish-entry-button{width:100%;color:inherit;font:inherit;cursor:pointer;text-align:center}
+.fish-entry-button .art{width:100%;height:74px}
+.fish-entry-button .fish-thumb{height:68px;width:100%;object-fit:contain}
+.fish-open-label{display:block;margin-top:9px;color:#f0d49a;font-size:10px;font-weight:800}
+.fish-search{display:flex;grid-column:1/-1;gap:7px}
+.fish-search input{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid #e7d3a477;border-radius:11px;background:#102b24;color:#f5ecd8;font:inherit;font-size:12px}
+.fish-search input::placeholder{color:#b9c4b5}
+.fish-search button,.fish-back{border:1px solid #f0d8a477;border-radius:11px;background:linear-gradient(145deg,#f2d59a,#bd9257);color:#263a2e;font-weight:850;padding:0 13px}
+.fish-back{grid-column:1/-1;min-height:39px;justify-self:start}
+.fish-detail-card{grid-column:1/-1;padding:17px;border:1px solid #e5cb9677;border-radius:18px;background:linear-gradient(145deg,#294d3c,#102820);text-align:left}
+.fish-detail-art{display:grid;place-items:center;min-height:115px;margin-bottom:8px;border-radius:13px;background:#071e1838}
+.fish-detail-image{width:min(100%,245px);height:115px;object-fit:contain;filter:drop-shadow(0 7px 7px #0006)}
+.fish-detail-card h3{margin:7px 0 3px;color:#f5e2b7;font:700 24px Georgia,serif;text-align:center}
+.fish-rarity{text-align:center;color:#e2c990;font-size:11px}
+.fish-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:15px 0}
+.fish-facts>div{padding:9px 6px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;text-align:center}
+.fish-facts small{display:block;min-height:26px;color:#d4ddcf;font-size:9px;line-height:1.25}
+.fish-facts b{display:block;margin-top:5px;color:#f4d99e;font-size:12px}
+.fish-guide-section{padding:11px 0;border-top:1px solid #ffffff20}
+.fish-guide-section>b{display:block;margin-bottom:7px;color:#f2dfb6;font-size:13px}
+.fish-guide-section p{margin:0;color:#dce3d6;font-size:12px;line-height:1.5}
+.fish-tags{display:flex;flex-wrap:wrap;gap:6px}
+.fish-tag{display:inline-flex;padding:6px 9px;border:1px solid #e6d2a13b;border-radius:18px;background:#ffffff0d;color:#f0e3c8;font-size:10px}
+.fish-muted,.fish-guide-note{color:#cbd6c8;font-size:11px;line-height:1.5}
+.fish-guide-note{margin:9px 0 0;padding:10px;border-radius:10px;background:#071e1838}
