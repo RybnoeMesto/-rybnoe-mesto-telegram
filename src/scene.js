@@ -505,33 +505,36 @@ export class FishingScene {
     const c = this.ctx, w = this.width, h = this.height;
     const artwork = this.rodCanvas;
     if (artwork && artwork.width && artwork.height) {
-      // The handle is anchored at the bottom edge; the blank photo margins are cropped above.
-      const box = { x: w * 0.075, y: h * 0.69, width: w * 0.86, height: h * 0.295 };
-      const scale = Math.min(box.width / artwork.width, box.height / artwork.height);
+      // Upright rod: centered horizontally, with its handle anchored at the bottom.
+      // The source artwork is laid along its long (horizontal) axis, then turned upright.
+      const targetLength = h * 0.60;
+      const targetThickness = Math.min(w * 0.30, h * 0.20);
+      const scale = Math.min(targetLength / artwork.width, targetThickness / artwork.height);
       const dw = artwork.width * scale, dh = artwork.height * scale;
       const cast = this.state === "casting" ? Math.min(1, Math.max(0, (this.time - this.castStarted) / 520)) : 0;
       const castEase = cast * cast * (3 - 2 * cast);
-      const idleSway = this.state === "idle" || this.state === "waiting" ? Math.sin(this.time / 900) * 0.006 : 0;
-      const swing = idleSway + (this.state === "casting" ? -0.075 * Math.sin(castEase * Math.PI) : 0)
-        + (this.state === "reeling" ? -this.bend * 0.035 : 0);
+      const idleSway = this.state === "idle" || this.state === "waiting" ? Math.sin(this.time / 900) * 0.004 : 0;
+      const swing = idleSway + (this.state === "casting" ? -0.055 * Math.sin(castEase * Math.PI) : 0)
+        + (this.state === "reeling" ? -this.bend * 0.025 : 0);
       const strips = 72, stripWidth = artwork.width / strips;
+      const bottom = h * 0.995;
       c.save();
-      // Pivot is fixed to the bottom of the screen, like the player's hand holding the rod.
-      c.translate(box.x, box.y + box.height);
-      c.rotate(swing);
+      // Rotating the long axis upward places the grip at bottom-center.
+      c.translate(w * 0.5 + dh * 0.5, bottom);
+      c.rotate(-Math.PI / 2 + swing);
       c.shadowColor = "rgba(0,0,0,.24)"; c.shadowBlur = 2.5;
       for (let i = 0; i < strips; i++) {
         const sx = i * stripWidth, sw = i === strips - 1 ? artwork.width - sx : stripWidth + 1;
         const t = (i + 0.5) / strips;
-        const flex = this.bend * Math.pow(t, 2.15) * h * 0.085;
-        const castLift = this.state === "casting" ? -Math.sin(castEase * Math.PI) * h * 0.025 * t : 0;
+        const flex = this.bend * Math.pow(t, 2.15) * h * 0.065;
+        const castLift = this.state === "casting" ? -Math.sin(castEase * Math.PI) * h * 0.018 * t : 0;
         c.drawImage(artwork, sx, 0, sw, artwork.height, sx * scale, -dh + flex + castLift, sw * scale + 1, dh);
       }
       c.restore();
 
       if (this.lineVisible || this.state === "casting") {
-        const tipX = box.x + dw * 0.92;
-        const tipY = box.y + box.height - dh * 0.94 + this.bend * h * 0.085;
+        const tipX = w * 0.5 + this.bend * h * 0.065;
+        const tipY = bottom - dw * 0.94;
         const fx = w * 0.685 + this.floatSway;
         const fy = h * (0.588 + this.floatDip * 0.028);
         const path = () => {
@@ -554,10 +557,11 @@ export class FishingScene {
       }
       return;
     }
-    const sx = w * 0.075, sy = h * 0.985;
-    const tip = { x: w * 0.80, y: h * (0.70 + this.bend * 0.085) };
+    // Fallback silhouette also stands upright at the bottom-center.
+    const base = { x: w * 0.5, y: h * 0.995 };
+    const tip = { x: w * 0.5, y: h * 0.37 + this.bend * h * 0.04 };
     c.save(); c.strokeStyle = "#263b32"; c.lineWidth = Math.max(5, w * 0.008); c.lineCap = "round";
-    c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(w * 0.32, h * 0.75, tip.x, tip.y); c.stroke(); c.restore();
+    c.beginPath(); c.moveTo(base.x, base.y); c.quadraticCurveTo(w * 0.47, h * 0.68, tip.x, tip.y); c.stroke(); c.restore();
   }
 
   drawFloat() {
