@@ -99,7 +99,7 @@ class Game{
  prepareRodThumbnails(){document.querySelectorAll("#panelGrid img.gear-photo[src*='assets/rods/']").forEach(element=>{if(element.dataset.cutout==="1")return;element.dataset.cutout="1";const image=new Image();image.onload=()=>{const silhouette=this.scene.prepareRodArtwork(image,false);if(silhouette)element.src=silhouette.toDataURL("image/png");};image.src=element.src;});}
  closePanel(){$("modal").classList.remove("open","backpack-open","shop-open","duel-open");$("panel").classList.remove("backpack-panel","shop-panel","duel-panel");}
  panelContent(title){
-  const tile=(art,name,desc)=>'<div class="tile"><div class="art">'+artMarkup(art)+'</div><b>'+name+'</b><small>'+desc+'</small></div>';
+  const tile=(art,name,desc)=>'<div class="tile menu-link" data-open-panel="'+name+'"><div class="art">'+artMarkup(art)+'</div><b>'+name+'</b><small>'+desc+'</small></div>';
   const records=this.data.inventory;
   const totalWeight=records.reduce((sum,item)=>sum+item.weight,0);
   const counts=Object.fromEntries(FISH.map(f=>[f.name,records.filter(item=>item.name===f.name)]));
