@@ -63,7 +63,7 @@ class Game{
   const counts=Object.fromEntries(FISH.map(f=>[f.name,records.filter(item=>item.name===f.name)]));
   if(title==="Локации"){
    const level=this.levelInfo().level;
-    return LOCATIONS.map(location=>{const selected=this.data.location===location.id,unlocked=level>=location.level;const disabled=selected||!unlocked;return '<div class="tile location-card '+(selected?"location-selected":"")+'"><div class="location-preview location-'+location.id+'"></div><b>'+location.name+'</b><small>'+location.subtitle+'<br>'+location.water+'<br>Открытие на '+location.level+' уровне</small><button class="task-claim" data-location="'+location.id+'" '+(disabled?"disabled":"")+' >'+(selected?"Текущая локация":unlocked?"Перейти":"Откроется на "+location.level+" уровне")+'</button></div>';}).join("");
+    return LOCATIONS.map(location=>{const selected=this.data.location===location.id,unlocked=level>=location.level;const disabled=selected||!unlocked;return '<div class="tile location-card '+(selected?"location-selected":"")+'"><div class="location-preview location-'+location.id+'" style="background-image:url(./assets/'+location.asset+')" role="img" aria-label="Пейзаж: '+location.name+'"></div><b>'+location.name+'</b><small>'+location.subtitle+'<br>'+location.water+'<br>Открытие на '+location.level+' уровне</small><button class="task-claim" data-location="'+location.id+'" '+(disabled?"disabled":"")+' >'+(selected?"Текущая локация":unlocked?"Перейти":"Откроется на "+location.level+" уровне")+'</button></div>';}).join("");
   }
   if(title==="Задания"){
    this.resetDaily();const done=this.data.daily.caught>=3,claimed=this.data.daily.claimed;
