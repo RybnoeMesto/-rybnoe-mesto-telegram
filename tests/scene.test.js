@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rodBendTarget, castRodMotion } from "../src/scene.js";
+import { rodBendTarget, castRodMotion, smoothSceneValue } from "../src/scene.js";
 
 test("rod bends progressively while the player holds to reel", () => {
   assert.equal(rodBendTarget("idle"), 0);
@@ -49,4 +49,21 @@ test("cast motion remains finite and bounded for out-of-range progress", () => {
     assert.ok(Number.isFinite(value));
     assert.ok(Math.abs(value) <= 1);
   }
+});
+
+
+test("visual reeling values ease toward targets without snapping", () => {
+  const first = smoothSceneValue(0, 1, 1 / 60, 3.8);
+  const second = smoothSceneValue(first, 1, 1 / 60, 3.8);
+  assert.ok(first > 0 && first < 1);
+  assert.ok(second > first && second < 1);
+  assert.ok(smoothSceneValue(0.7, 0, 1 / 60, 4.6) < 0.7);
+});
+
+test("visual smoothing is stable for invalid and large frame deltas", () => {
+  assert.equal(smoothSceneValue(0.4, 1, -1, 4), 0.4);
+  assert.equal(smoothSceneValue(0.4, 1, 0, 4), 0.4);
+  const value = smoothSceneValue(0.4, 1, 5, 4);
+  assert.ok(Number.isFinite(value));
+  assert.ok(value > 0.4 && value < 1);
 });
