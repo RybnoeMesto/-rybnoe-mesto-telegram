@@ -120,6 +120,7 @@ export function calculateFightForces(fish = {}, rod = {}, reel = {}, config = FI
   );
   const fishResistance = weightFactor * (Number(fish.resistance) || profile.resistance || 1);
   const fishPower = Number(fish.fightPower) || profile.fightPower || 1;
+  const category = profile.category || (weight < 1 ? "мелкая" : weight < 5 ? "средняя" : weight < 25 ? "крупная" : "трофейная");
   const rodPower = Math.max(0.5, Number(rod.rodPower) || 1);
   const reelPower = Math.max(0.5, Number(reel.reelPower) || 1);
   const pullReduction = clamp(Number(reel.pullReduction) || 0, 0, 0.8);
@@ -127,7 +128,7 @@ export function calculateFightForces(fish = {}, rod = {}, reel = {}, config = FI
   const effectivePullPower = config.basePullPower * fishPower * weightFactor / (1 + rodPower * 0.42 + pullReduction * 2);
   const retrieveSpeed = config.baseReelSpeed * rodPower * reelPower / Math.max(0.65, fishResistance);
   const transmittedForce = fishPower * weightFactor / (1 + rodPower * 0.65 + pullReduction * 2.4);
-  return { weightFactor, fishResistance, effectiveResistance, effectivePullPower, retrieveSpeed, transmittedForce, rodPower, reelPower, pullReduction };
+  return { category, weightFactor, fishResistance, effectiveResistance, effectivePullPower, retrieveSpeed, transmittedForce, rodPower, reelPower, pullReduction };
 }
 
 export class ReelingMechanic {
@@ -191,7 +192,7 @@ export class ReelingMechanic {
       this.catchProgress -= force.effectivePullPower * cfg.escapePressure * step;
     } else if (this.isPulling) {
       const reelMultiplier = this.isStruggling ? cfg.struggleReelMultiplier : 1;
-      this.catchProgress += (this.fish.reelSpeed ?? force.retrieveSpeed) * force.rodPower * force.reelPower * reelMultiplier * step;
+      this.catchProgress += (this.fish.reelSpeed ?? force.retrieveSpeed) * reelMultiplier * step;
     } else {
       this.catchProgress -= force.effectivePullPower * (this.isStruggling ? 0.62 : 0.22) * step;
     }
