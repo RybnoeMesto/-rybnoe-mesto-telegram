@@ -123,15 +123,15 @@ export class FishingScene {
     this.state = state;
     if (state === "casting") this.castStarted = performance.now();
     if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
-    this.lineVisible = ["waiting", "bite", "reeling"].includes(state);
-    this.floatVisible = ["waiting", "bite"].includes(state);
+    this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
+    this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
   }
 
   update(dt, time, progress = 1, holding = false) {
     this.time = time;
     const biteWave = (Math.sin(time / 118) + 1) / 2;
     const reelLoad = this.state === "reeling" ? (holding ? 1 : 0.72) * (0.88 + Math.sin(time / 235) * 0.12) : 0;
-    const target = this.state === "bite" ? 0.48 + biteWave * 0.22 : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.9 + reelLoad * 0.1) : 0;
+    const target = this.state === "bite" ? 0.48 + biteWave * 0.22 : this.state === "hookset" ? 0.62 : this.state === "reeling" ? rodBendTarget(this.state, progress, holding) * (0.9 + reelLoad * 0.1) : 0;
     const smoothing = 1 - Math.exp(-dt * (this.state === "reeling" || this.state === "hookset" ? 7.5 : this.state === "bite" ? 10 : 4.8));
     this.bend += (target - this.bend) * smoothing;
     const swayWave = Math.sin(time / 760) * 1.7 + Math.sin(time / 1270) * 0.8;
@@ -580,6 +580,7 @@ export class FishingScene {
   }
 
   drawFishingLine(){
+    if(this.rodId==="spinning"||this.rodId==="sea")return;
     if(!this.lineVisible&&this.state!=="casting")return;
     const c=this.ctx,w=this.width,h=this.height,tip=this.getRodTip(),float=this.getFloatPosition();
     const tension=Math.max(0,Math.min(1,this.lineTension));
