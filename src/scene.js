@@ -50,6 +50,39 @@ export function rodBendTarget(state, progress = 1, holding = false) {
   return holding ? 0.28 + pull * 0.72 : 0.12 + pull * 0.18;
 }
 
+const clamp01 = value => Math.max(0, Math.min(1, Number(value) || 0));
+const smoothStep = (edge0, edge1, value) => {
+  const t = clamp01((value - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+};
+
+// Normalized cast motion shared by every rod. Values describe the tip's
+// travel relative to the grip, plus the elastic flex applied to the blank.
+export function castRodMotion(progress) {
+  const p = clamp01(progress);
+  const backswing = smoothStep(0, 0.24, p);
+  const forward = smoothStep(0.24, 0.58, p);
+  const followThrough = smoothStep(0.58, 0.82, p);
+  const settle = smoothStep(0.82, 1, p);
+  const backX = 0.055 * backswing * (1 - forward);
+  const forwardX = -0.045 * forward * (1 - followThrough);
+  const followX = -0.018 * followThrough * (1 - settle);
+  const backY = 0.030 * backswing * (1 - forward);
+  const forwardY = -0.026 * forward * (1 - followThrough);
+  const followY = 0.004 * followThrough * (1 - settle);
+  const backFlex = 0.20 * backswing * (1 - forward);
+  const forwardFlex = 0.92 * forward * (1 - followThrough);
+  const followFlex = 0.26 * followThrough * (1 - settle);
+  const gripEase = Math.sin(Math.PI * p);
+  return {
+    tipX: backX + forwardX + followX,
+    tipY: backY + forwardY + followY,
+    gripX: 0.006 * gripEase,
+    gripY: 0.004 * gripEase,
+    flex: Math.min(1, backFlex + forwardFlex + followFlex)
+  };
+}
+
 export class FishingScene {
   constructor(canvas) {
     this.canvas = canvas;
@@ -655,20 +688,22 @@ export class FishingScene {
 
   getRodPose() {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
-    const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
+    const castProgress=this.state==="casting"?clamp01((this.time-this.castStarted)/900):0;
+    const castMotion=this.state==="casting"?castRodMotion(castProgress):{tipX:0,tipY:0,gripX:0,gripY:0,flex:0};
+    const anchorX=w*(ROD_ANCHOR_X+castMotion.gripX),anchorY=h*(ROD_ANCHOR_Y+castMotion.gripY);
     const rodRank=Math.max(1,Math.min(12,Number(String(this.rodId||"rod01").slice(3))||1));
     const rodFlexFactor=1.18-(rodRank-1)*0.045;
     const load=Math.max(0,Math.min(1,(Number(this.bend)||0)*rodFlexFactor));
     const retrieve=Math.max(0,Math.min(1,Number(this.reelProgress)||0));
-    const flexX=ROD_IDLE_BEND_X+ROD_LOAD_BEND_X*load;
-    const flexY=ROD_IDLE_BEND_Y+ROD_LOAD_BEND_Y*load;
+    const castFlex=castMotion.flex*(1.08-(rodRank-1)*0.035);
+    const totalFlex=Math.min(1.35,load+castFlex);
+    const flexX=ROD_IDLE_BEND_X+ROD_LOAD_BEND_X*totalFlex;
+    const flexY=ROD_IDLE_BEND_Y+ROD_LOAD_BEND_Y*totalFlex;
     const swayX=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*w*.0025:0;
     const swayY=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1250)*h*.0018:0;
-    const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
-    const castSwing=this.state==="casting"?Math.sin(castProgress*Math.PI*2)*w*.008:0;
     const lift=this.state==="reeling"||this.state==="hookset"?retrieve*h*.025:0;
-    const tipX=w*ROD_TIP_X-w*flexX+swayX+castSwing;
-    const tipY=h*ROD_TIP_Y+h*flexY-lift+swayY;
+    const tipX=w*ROD_TIP_X-w*flexX+swayX+w*castMotion.tipX;
+    const tipY=h*ROD_TIP_Y+h*flexY-lift+swayY+h*castMotion.tipY;
     // Two control points create a visible bow, not a straight stick.
     // Fish load bends the middle and tip farther left and down.
     const p={
