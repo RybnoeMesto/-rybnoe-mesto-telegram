@@ -565,7 +565,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 
 /* Backpack — landscape equipment cabinet inspired by the supplied reference */
 .overlay.backpack-open{padding:2.2vh 2vw;background:rgba(4,13,16,.58);backdrop-filter:blur(5px)}
-.panel.backpack-panel{width:min(96vw,1180px);height:min(92dvh,760px);max-height:92dvh;max-width:none;padding:12px 15px 14px;border-radius:22px;background:linear-gradient(145deg,rgba(25,43,51,.97),rgba(13,29,39,.97));border:1px solid rgba(206,177,120,.55);display:flex;flex-direction:column;overflow:hidden}
+.panel.backpack-panel{width:min(88vw,1080px);height:min(82dvh,650px);max-height:82dvh;max-width:none;padding:12px 15px 14px;border-radius:22px;background:linear-gradient(145deg,rgba(25,43,51,.97),rgba(13,29,39,.97));border:1px solid rgba(206,177,120,.55);display:flex;flex-direction:column;overflow:hidden}
 .backpack-panel .panel-head{flex:0 0 auto;margin:0 0 8px;padding:0 2px 8px;border-bottom:1px solid #ffffff20}
 .backpack-panel .panel-head h2{font:800 22px Georgia,serif;letter-spacing:1.4px;color:#f5dfad}
 .backpack-panel .close{min-width:40px;min-height:38px;border-radius:12px;background:linear-gradient(145deg,#f0d39b,#a9793f);color:#2c2419;border:1px solid #f9e4b4;font-weight:900}
@@ -605,5 +605,5 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .backpack-fish-copy b{font-size:12px}
 .backpack-fish-copy small{font-size:10px;color:#c1cdd0}
 .backpack-fish-item .sell-button,.backpack-fish-item .order-button{flex:0 0 auto;max-width:130px}
-@media(max-height:520px) and (orientation:landscape){.panel.backpack-panel{height:94dvh;padding:8px 12px}.backpack-layout{grid-template-columns:102px minmax(0,1fr);gap:9px}.backpack-category{min-height:40px;padding:4px 6px}.backpack-item{min-height:120px;padding:6px}.backpack-item-art{height:58px}.backpack-item-art .gear-photo{height:56px}.backpack-tabs button{min-height:32px}.backpack-summary span{padding:5px 8px}}
-@media(orientation:portrait){.panel.backpack-panel{width:96vw;height:90dvh;max-height:90dvh}.backpack-layout{grid-template-columns:82px minmax(0,1fr);gap:7px}.backpack-category{min-height:44px;flex-direction:column;justify-content:center;gap:2px;padding:4px}.backpack-category b{font-size:9px}.backpack-items{grid-template-columns:repeat(2,minmax(0,1fr))}.backpack-item{min-height:130px}.backpack-summary{flex-wrap:wrap}}
+@media(max-height:520px) and (orientation:landscape){.panel.backpack-panel{width:min(88vw,1080px);height:84dvh;max-height:84dvh;padding:8px 12px}.backpack-layout{grid-template-columns:102px minmax(0,1fr);gap:9px}.backpack-category{min-height:40px;padding:4px 6px}.backpack-item{min-height:120px;padding:6px}.backpack-item-art{height:58px}.backpack-item-art .gear-photo{height:56px}.backpack-tabs button{min-height:32px}.backpack-summary span{padding:5px 8px}}
+@media(orientation:portrait){.panel.backpack-panel{width:92vw;height:82dvh;max-height:82dvh}.backpack-layout{grid-template-columns:82px minmax(0,1fr);gap:7px}.backpack-category{min-height:44px;flex-direction:column;justify-content:center;gap:2px;padding:4px}.backpack-category b{font-size:9px}.backpack-items{grid-template-columns:repeat(2,minmax(0,1fr))}.backpack-item{min-height:130px}.backpack-summary{flex-wrap:wrap}}
