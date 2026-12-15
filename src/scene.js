@@ -6,10 +6,14 @@ export const BACKGROUND_CONFIG = Object.freeze({
 
 // Fishing-scene tuning. Coordinates are normalized to the current viewport.
 // Rod placement: tune these four values to move, scale and rotate the rod.
-export const ROD_ANCHOR_X = 0.56;
-export const ROD_ANCHOR_Y = 0.84;
-export const ROD_LENGTH_RATIO = 0.38;
-export const ROD_BASE_ANGLE_DEG = -32;
+// Screen-space fishing equipment layout. Adjust these values to tune the scene.
+export const ROD_ANCHOR_X = 0.54;          // Handle position, relative to screen width.
+export const ROD_ANCHOR_Y = 1.055;         // Slightly below the lower screen edge.
+export const ROD_LENGTH_RATIO = 0.72;      // Rod length relative to the shorter viewport side.
+export const ROD_BASE_ANGLE_DEG = -118;    // From the handle up and toward the lake.
+export const FISHING_LINE_LENGTH_WIDTH = 0.14;
+export const FISHING_LINE_LENGTH_HEIGHT = 0.30;
+export const FIGHT_GAUGE_POSITION = Object.freeze({ bottom: 0.19, width: 0.34 });
 
 export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
 
@@ -18,7 +22,7 @@ export const FISHING_SCENE_CONFIG = Object.freeze({
   // Rod artwork is scaled to stay inside the visible water frame on portrait and landscape screens.
   rod: Object.freeze({ angle: ROD_BASE_ANGLE_DEG * Math.PI / 180 }),
   // Compact leader: distance is the smaller of these viewport-relative limits.
-  line: Object.freeze({ maxLengthWidth: 0.065, maxLengthHeight: 0.052, waterY: 0.91, tensionSag: 0.009 }),
+  line: Object.freeze({ maxLengthWidth: FISHING_LINE_LENGTH_WIDTH, maxLengthHeight: FISHING_LINE_LENGTH_HEIGHT, waterY: 0.78, tensionSag: 0.018, castArc: 0.10 }),
   // Small, crisp float; all dimensions are scaled together.
   float: Object.freeze({ scale: 0.40, bodyWidth: 1.5, stemHeight: 2.5 }),
   ripples: Object.freeze({ idlePeriod: 1850, bitePeriod: 560, retrievePeriod: 690, idleRadius: 17, biteRadius: 25, retrieveRadius: 29, idleAlpha: 0.16, biteAlpha: 0.34, retrieveAlpha: 0.30 })
@@ -686,15 +690,16 @@ export class FishingScene {
     if(!this.lineVisible&&this.state!=="casting")return;
     const c=this.ctx,w=this.width,h=this.height,tip=this.getRodTip(),float=this.getFloatPosition();
     const tension=Math.max(0,Math.min(1,this.lineTension));
-    const slack=(1-tension)*Math.min(h*FISHING_SCENE_CONFIG.line.tensionSag,Math.abs(float.x-tip.x)*.11);
+    const slack=(1-tension)*Math.min(h*FISHING_SCENE_CONFIG.line.tensionSag,Math.hypot(float.x-tip.x,float.y-tip.y)*.10);
     c.save();c.beginPath();c.moveTo(tip.x,tip.y);
     if(this.state==="casting"){
-      c.quadraticCurveTo((tip.x+float.x)*.5,Math.min(tip.y,float.y)-h*.12,float.x,float.y);
+      c.quadraticCurveTo((tip.x+float.x)*.5,Math.min(tip.y,float.y)-h*FISHING_SCENE_CONFIG.line.castArc,float.x,float.y);
     }else{
       const dx=float.x-tip.x,dy=float.y-tip.y;
-      const sag=slack*(this.state==="bite"?.25:1);
-      c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag,
-        tip.x+dx*.72,float.y-dy*.08+sag*.35,float.x,float.y);
+      const sag=slack*(this.state==="bite"?.22:1);
+      const tensionPull=tension*(this.state==="reeling"||this.state==="hookset"?.035:0);
+      c.bezierCurveTo(tip.x+dx*.32,tip.y+dy*.25+sag-tensionPull*h*.12,
+        tip.x+dx*.72,float.y-dy*.08+sag*.35-tensionPull*h*.04,float.x,float.y);
     }
     c.strokeStyle="rgba(231,244,239,.94)";c.lineWidth=1;c.lineCap="round";
     c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();
