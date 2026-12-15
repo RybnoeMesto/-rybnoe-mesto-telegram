@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue, sceneTensionTarget, rodRenderStripCount } from "../src/scene.js";
+import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue, sceneTensionTarget, rodRenderStripCount, rodBendFromFilteredLoad } from "../src/scene.js";
 
 test("rod bends progressively while the player holds to reel", () => {
   assert.equal(rodBendTarget("idle"), 0);
@@ -109,4 +109,14 @@ test("rod rendering adapts strip count to viewport while preserving smooth geome
   assert.equal(rodRenderStripCount(1920), 176);
   assert.ok(rodRenderStripCount(844) < 220);
   assert.ok(rodRenderStripCount(1200) >= rodRenderStripCount(800));
+});
+
+test("rod bend uses filtered fish load once and stays coupled to line tension", () => {
+  const lowLoad = rodBendFromFilteredLoad("reeling", 0.7, 0.2);
+  const highLoad = rodBendFromFilteredLoad("reeling", 0.7, 0.9);
+  assert.ok(highLoad > lowLoad);
+  assert.ok(Math.abs(lowLoad - 0.7 * (0.62 + 0.2 * 0.72)) < 1e-9);
+  assert.ok(Math.abs(highLoad - 0.7 * (0.62 + 0.9 * 0.72)) < 1e-9);
+  assert.equal(rodBendFromFilteredLoad("idle", 0.5, 0.9), 0.5);
+  assert.equal(rodBendFromFilteredLoad("hookset", 1, 1), 1.34);
 });
