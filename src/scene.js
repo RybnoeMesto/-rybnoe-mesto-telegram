@@ -320,8 +320,8 @@ export class FishingScene {
       const tip=this.getRodTip();
       this.castTarget={x:tip.x-this.width*.018,y:tip.y+this.height*LINE_LENGTH_RATIO};
     }
-    if (state === "hookset") this.lineTension = Math.max(this.lineTension, .85);
-     if (state === "result") { this.bend = Math.min(this.bend, .18); this.lineTension = 0; }
+    if (state === "hookset") this.visualTension = Math.max(this.visualTension, .85);
+    if (state === "result") this.bend = Math.min(this.bend, .18);
     this.lineVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
     this.floatVisible = ["waiting", "bite", "hookset", "reeling"].includes(state);
   }
@@ -342,6 +342,9 @@ export class FishingScene {
       retrieving ? LINE_RETRIEVE_SMOOTH_RATE : 5.2
     );
     this.visualTension = smoothSceneValue(this.visualTension, tensionTarget, step, 4.6);
+    // The line and rod must react to the same filtered fish load; separate
+    // easing rates made the line tighten before the rod visibly bent.
+    this.lineTension = this.visualTension;
 
     const fishLoad = this.visualTension;
     const target = this.state === "bite" ? 0.48 + biteWave * 0.22
@@ -357,8 +360,6 @@ export class FishingScene {
       : this.state === "hookset" ? this.height * 0.035 : 0;
     this.floatSink = smoothSceneValue(this.floatSink, sinkTarget, step, holding ? 3.8 : 2.4);
     this.floatSway = this.state === "waiting" ? swayWave : this.state === "bite" ? swayWave * 0.18 : 0;
-    this.lineTension = smoothSceneValue(this.lineTension, tensionTarget, step,
-      this.state === "bite" || this.state === "hookset" ? 8.0 : 4.2);
   }
 
   draw() {

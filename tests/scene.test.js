@@ -56,6 +56,14 @@ test("visual reeling values ease toward targets without snapping", () => {
   assert.ok(smoothSceneValue(0.7, 0, 1 / 60, 4.6) < 0.7);
 });
 
+test("rod and line can share one filtered tension value without independent easing", () => {
+  const load = smoothSceneValue(0, 0.9, 1 / 60, 4.6);
+  assert.ok(load > 0 && load < 0.9);
+  assert.equal(load, smoothSceneValue(0, 0.9, 1 / 60, 4.6));
+  const released = smoothSceneValue(load, 0, 1 / 60, 4.6);
+  assert.ok(released < load && released > 0);
+});
+
 test("visual smoothing is stable for invalid and large frame deltas", () => {
   assert.equal(smoothSceneValue(0.4, 1, -1, 4), 0.4);
   assert.equal(smoothSceneValue(0.4, 1, 0, 4), 0.4);
