@@ -15,7 +15,7 @@ export const ROD_ART_BUTT_X = 0.145;       // Точка основания в �
 export const ROD_ART_BUTT_Y = 0.875;
 export const ROD_ART_TIP_X = 0.865;       // Точка кончика в исходном спрайте.
 export const ROD_ART_TIP_Y = 0.115;
-export const FISHING_LINE_LENGTH_WIDTH = 0.035;
+export const FISHING_LINE_LENGTH_WIDTH = 0.18;
 export const FISHING_LINE_LENGTH_HEIGHT = 0.19;
 export const FIGHT_GAUGE_POSITION = Object.freeze({ bottom: 0.19, width: 0.68 });
 
