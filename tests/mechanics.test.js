@@ -230,6 +230,9 @@ test("rapid taps during a fish surge load the line more than controlled taps", (
     aggressive.update(0.05);
     aggressive.press();
     aggressive.update(0.05);
+    aggressive.update(0.05);
+    aggressive.update(0.05);
+    aggressive.update(0.05);
     assert.ok(aggressive.getSnapshot().lineTension > controlled.getSnapshot().lineTension);
   } finally {
     Math.random = previousRandom;
