@@ -73,6 +73,8 @@ const smoothStep = (edge0, edge1, value) => {
 // No scale, length, or cast-specific bend is applied to the rod artwork.
 export function castRodMotion(progress) {
   const t = clamp01(progress);
+  // Return a canonical positive zero at both endpoints for a stable neutral pose.
+  if (t === 0 || t === 1) return { angle: 0 };
   const swing = Math.pow(Math.sin(Math.PI * t), CAST_RETURN_POWER);
   return { angle: CAST_SWING_ANGLE_DEG * Math.PI / 180 * swing };
 }
