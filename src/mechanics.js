@@ -132,95 +132,56 @@ export function calculateFightForces(fish = {}, rod = {}, reel = {}, config = FI
 }
 
 
-// Настройки удержания и коротких нажатий при вываживании.
+// Одна шкала натяжения: активная подмотка повышает риск, пауза охлаждает снасть.
 export const REELING_INPUT_CONFIG = Object.freeze({
-  lightHoldWeightKg: 1.25,       // Рыба легче этого веса обычно поддаётся удержанию.
-  lightHoldMaxResistance: 1.25,  // Или снасть достаточно сильна относительно сопротивления.
-  lightHoldReelMultiplier: 1.0,  // Полная скорость подмотки при удержании мелочи.
-  heavyHoldReelMultiplier: 0.12,// Удержание сильной рыбы даёт лишь небольшой прирост.
-  tapReelMultiplier: 1.0,        // Сила короткого отдельного нажатия.
-  tapDuration: 0.28,             // Длительность импульса от одного нажатия, сек.
-  tapTensionMultiplier: 0.55,     // Импульс создаёт меньше натяжения, чем постоянное удержание.
-  lightHoldTensionCap: 64,        // Мелкая рыба не загоняет леску в красную зону при спокойной подмотке.
-  idleResistanceMultiplier: 0.10, // Базовое сопротивление, пока игрок не тянет.
-  weightReturnScale: 0.035,       // Тяжёлая рыба быстрее возвращает дистанцию.
-  struggleReturnMultiplier: 0.82 // Усиленный отход во время рывка рыбы.
+  lightHoldWeightKg: 1.25,
+  lightHoldMaxResistance: 1.25,
+  tapDuration: 0.28,
+  idleCooling: 25,
+  overTensionThreshold: 72,
+  struggleReturnMultiplier: 0.82
 });
 
 export class ReelingMechanic {
   constructor(fishConfig = {}, tackleConfig = {}) {
     this.fish = {
-      id: fishConfig.id || "",
-      name: fishConfig.name ?? "Карась",
-      weightKg: fishConfig.weightKg ?? 0.6,
-      fightPower: fishConfig.fightPower,
+      id: fishConfig.id || "", name: fishConfig.name ?? "Карась",
+      weightKg: fishConfig.weightKg ?? 0.6, fightPower: fishConfig.fightPower,
       resistance: fishConfig.resistance,
       struggleChance: fishConfig.struggleChance ?? FISH_FIGHT_CONFIG.struggleChance,
-      reelSpeed: fishConfig.reelSpeed,
-      tensionGain: fishConfig.tensionGain,
+      reelSpeed: fishConfig.reelSpeed, tensionGain: fishConfig.tensionGain,
       tensionLoss: fishConfig.tensionLoss
     };
-    this.tackle = {
-      rod: tackleConfig.rod || {},
-      reel: tackleConfig.reel || REEL_FIGHT_CONFIG.default
-    };
+    this.tackle = { rod: tackleConfig.rod || {}, reel: tackleConfig.reel || REEL_FIGHT_CONFIG.default };
     this.forces = calculateFightForces(this.fish, this.tackle.rod, this.tackle.reel);
-    this.state = "idle";
-    this.isPulling = false;
-    this.isStruggling = false;
-    this.struggleTimer = 0;
-    this.tapTimer = 0;
-    this.fightTime = 0;
-    this.lastPressTime = null;
-    this.tapCadence = 0.55;
-    this.overPacing = 0;
-    this.struggleDirection = 1;
-    this.lineIntegrity = 100;
-    this.lineBroken = false;
-    this.lightHold = this.fish.weightKg <= REELING_INPUT_CONFIG.lightHoldWeightKg || this.forces.effectiveResistance <= REELING_INPUT_CONFIG.lightHoldMaxResistance;
-    this.catchProgress = 25;
-    this.lineTension = 10;
+    this.state = "idle"; this.isPulling = false; this.isStruggling = false;
+    this.struggleTimer = 0; this.tapTimer = 0; this.fightTime = 0;
+    this.lastPressTime = null; this.tapCadence = 0.55; this.overPacing = 0;
+    this.struggleDirection = 1; this.lineIntegrity = 100; this.lineBroken = false;
+    this.lightHold = this.fish.weightKg <= REELING_INPUT_CONFIG.lightHoldWeightKg ||
+      this.forces.effectiveResistance <= REELING_INPUT_CONFIG.lightHoldMaxResistance;
+    this.catchProgress = 0; this.lineTension = 8;
   }
   start() {
-    this.state = "reeling";
-    this.isPulling = false;
-    this.isStruggling = false;
-    this.struggleTimer = 0;
-    this.tapTimer = 0;
-    this.fightTime = 0;
-    this.lastPressTime = null;
-    this.tapCadence = 0.55;
-    this.overPacing = 0;
-    this.struggleDirection = 1;
-    this.lineIntegrity = 100;
-    this.lineBroken = false;
-    this.catchProgress = 25;
-    this.lineTension = 10;
+    this.state = "reeling"; this.isPulling = false; this.isStruggling = false;
+    this.struggleTimer = 0; this.tapTimer = 0; this.fightTime = 0;
+    this.lastPressTime = null; this.tapCadence = 0.55; this.overPacing = 0;
+    this.struggleDirection = 1; this.lineIntegrity = 100; this.lineBroken = false;
+    this.catchProgress = 0; this.lineTension = 8;
   }
-  setPulling(active) {
-    if (this.state === "reeling") this.isPulling = Boolean(active);
-  }
-  getOptimalTapInterval() {
-    // Чем тяжелее рыба, тем чаще игроку нужно работать короткими нажатиями.
-    return clamp(0.42 / Math.sqrt(this.forces.weightFactor), 0.12, 0.42);
-  }
+  setPulling(active) { if (this.state === "reeling") this.isPulling = Boolean(active); }
+  getOptimalTapInterval() { return clamp(0.42 / Math.sqrt(this.forces.weightFactor), 0.12, 0.42); }
   press() {
     if (this.state !== "reeling") return;
     const now = this.fightTime;
     if (this.lastPressTime !== null) {
-      const interval = Math.max(0.001, now - this.lastPressTime);
-      const target = this.getOptimalTapInterval();
+      const interval = Math.max(0.001, now - this.lastPressTime), target = this.getOptimalTapInterval();
       const regularity = Math.exp(-Math.abs(interval - target) / Math.max(0.08, target * 0.8));
       this.tapCadence += (regularity - this.tapCadence) * 0.42;
       const tooFastLimit = target * 0.62;
-      this.overPacing = interval < tooFastLimit
-        ? clamp((tooFastLimit - interval) / tooFastLimit, 0, 1)
-        : Math.max(0, this.overPacing * 0.35);
-    } else {
-      this.tapCadence = 0.55;
-    }
-    this.lastPressTime = now;
-    this.tapTimer = REELING_INPUT_CONFIG.tapDuration;
+      this.overPacing = interval < tooFastLimit ? clamp((tooFastLimit - interval) / tooFastLimit, 0, 1) : Math.max(0, this.overPacing * 0.35);
+    } else this.tapCadence = 0.55;
+    this.lastPressTime = now; this.tapTimer = REELING_INPUT_CONFIG.tapDuration;
   }
   update(dt) {
     if (this.state !== "reeling") return this.getSnapshot();
@@ -228,116 +189,57 @@ export class ReelingMechanic {
     if (step <= 0) return this.getSnapshot();
     this.fightTime += step;
     const cfg = FISH_FIGHT_CONFIG;
-    const input = REELING_INPUT_CONFIG;
-    const force = this.forces;
-
-    const tapRatio = clamp(this.tapTimer / input.tapDuration, 0, 1);
+    const tapRatio = clamp(this.tapTimer / REELING_INPUT_CONFIG.tapDuration, 0, 1);
     const tapStrength = tapRatio * tapRatio * (3 - 2 * tapRatio);
     const cadenceMultiplier = clamp(0.65 + this.tapCadence * 0.55, 0.65, 1.2);
-    const tapDrive = tapStrength * cadenceMultiplier;
-    const tapActive = tapDrive > 0.015;
+    const tapDrive = tapStrength * cadenceMultiplier, tapActive = tapDrive > 0.015;
     this.tapTimer = Math.max(0, this.tapTimer - step);
-    this.overPacing = Math.max(0, this.overPacing - step * 0.72);
-
-    // Рыба делает отдельные рывки, а не просто постоянно увеличивает сопротивление.
+    this.overPacing = Math.max(0, this.overPacing - step * 0.9);
     if (this.isStruggling) {
       this.struggleTimer -= step;
       if (this.struggleTimer <= 0) this.isStruggling = false;
-    } else if (Math.random() < Math.min(0.75, this.fish.struggleChance * Math.sqrt(force.weightFactor)) * step) {
+    } else if (Math.random() < Math.min(0.78, this.fish.struggleChance * Math.sqrt(this.forces.weightFactor)) * step) {
       this.isStruggling = true;
       this.struggleTimer = cfg.struggleDurationMin + Math.random() * (cfg.struggleDurationMax - cfg.struggleDurationMin);
       this.struggleDirection = Math.random() < 0.5 ? -1 : 1;
     }
-
-    const struggle = this.isStruggling ? cfg.strugglePullMultiplier : 1;
-    const tensionGain = (this.fish.tensionGain ?? cfg.baseTensionGain) * force.transmittedForce;
-    const tensionLoss = this.fish.tensionLoss ?? cfg.baseTensionLoss;
-    const activePull = this.isPulling || tapActive;
-
-    if (activePull) {
-      const inputTensionMultiplier = this.lightHold && this.isPulling
-        ? 0.35
-        : tapActive && !this.isPulling
-          ? input.tapTensionMultiplier * tapDrive * (1 + this.overPacing * (this.isStruggling ? 3.5 : 0.3))
-          : 1;
-      this.lineTension += tensionGain * struggle * inputTensionMultiplier * step;
-      if (this.lightHold && this.isPulling) {
-        this.lineTension = Math.min(this.lineTension, input.lightHoldTensionCap);
-      }
+    const active = this.isPulling || tapActive;
+    const inputPower = this.isPulling ? (this.lightHold ? 0.82 : 0.34) : tapDrive;
+    const weightPressure = clamp(this.forces.weightFactor, 0.45, 5.5);
+    const cadenceBonus = tapActive ? 0.82 + this.tapCadence * 0.42 : 0.72;
+    const struggleMultiplier = this.isStruggling ? 2.05 : 1;
+    if (active) {
+      const baseGain = 7.5 + this.forces.transmittedForce * 8.5;
+      const overPacePenalty = this.isStruggling ? this.overPacing * 10 : this.overPacing * 2;
+      this.lineTension += (baseGain * inputPower * cadenceBonus * struggleMultiplier + overPacePenalty) * step;
     } else {
-      this.lineTension -= tensionLoss * (this.isStruggling ? 0.55 : 1) * step;
+      this.lineTension -= REELING_INPUT_CONFIG.idleCooling * (this.isStruggling ? 0.58 : 1) * step;
     }
+    if (this.isStruggling) this.lineTension += (3.5 + this.forces.transmittedForce * 5.5) * step;
     this.lineTension = clamp(this.lineTension, 0, 100);
-
-    if (this.lineTension >= cfg.overTensionThreshold) {
-      this.catchProgress -= force.effectivePullPower * cfg.escapePressure * step;
+    const retrieveSpeed = this.fish.reelSpeed ?? this.forces.retrieveSpeed;
+    if (active && this.lineTension < 96) {
+      const playerPull = retrieveSpeed * inputPower * cadenceBonus * (this.isStruggling ? 0.42 : 1) * 0.42;
+      const fishSurge = this.isStruggling ? retrieveSpeed * Math.min(0.72, weightPressure * 0.13) : 0;
+      this.catchProgress += (playerPull - fishSurge) * step;
     } else {
-      let reelMultiplier = 0;
-      if (this.lightHold && this.isPulling) {
-        reelMultiplier = input.lightHoldReelMultiplier;
-      } else if (tapActive) {
-        reelMultiplier = input.tapReelMultiplier * tapDrive;
-      } else if (this.isPulling) {
-        reelMultiplier = input.heavyHoldReelMultiplier;
-      }
-
-      if (reelMultiplier > 0) {
-        const retrieveSpeed = this.fish.reelSpeed ?? force.retrieveSpeed;
-        const playerPull = retrieveSpeed * reelMultiplier * (this.isStruggling ? cfg.struggleReelMultiplier : 1);
-        // Во время рывка рыба отбирает часть уже набранной дистанции.
-        const fishSurge = this.isStruggling
-          ? retrieveSpeed * Math.min(0.55, force.weightFactor * 0.075)
-          : 0;
-        this.catchProgress += (playerPull - fishSurge) * step;
-      } else {
-        const passiveReturn = input.idleResistanceMultiplier + force.weightFactor * input.weightReturnScale;
-        const returnMultiplier = this.isStruggling ? input.struggleReturnMultiplier : passiveReturn;
-        this.catchProgress -= force.effectivePullPower * returnMultiplier * step;
-      }
+      const retreat = this.forces.effectivePullPower * (this.isStruggling ? REELING_INPUT_CONFIG.struggleReturnMultiplier : 0.025 + weightPressure * 0.012);
+      this.catchProgress -= retreat * step;
     }
-
-    // Долгая перегрузка повреждает леску; короткий пик можно пережить, отпустив кнопку.
-    if (this.lineTension > 94) {
-      const overload = (this.lineTension - 94) / 6;
-      const struggleFactor = this.isStruggling && this.overPacing > 0.15 ? 1.45 : 1;
-      this.lineIntegrity = Math.max(0, this.lineIntegrity - 36 * overload * struggleFactor * step);
-    } else {
-      this.lineIntegrity = Math.min(100, this.lineIntegrity + 2.5 * step);
-    }
-
     this.catchProgress = clamp(this.catchProgress, 0, 100);
-    if (this.lineIntegrity <= 0) {
-      this.state = "escaped";
-      this.lineBroken = true;
-      this.isPulling = false;
-      this.tapTimer = 0;
-    } else if (this.catchProgress >= 100) {
-      this.state = "caught";
-      this.isPulling = false;
-      this.tapTimer = 0;
-    } else if (this.catchProgress <= 0) {
-      this.state = "escaped";
-      this.isPulling = false;
-      this.tapTimer = 0;
-    }
+    if (this.lineTension >= 100) { this.state = "escaped"; this.isPulling = false; this.tapTimer = 0; }
+    else if (this.catchProgress >= 100) { this.state = "caught"; this.isPulling = false; this.tapTimer = 0; }
     return this.getSnapshot();
   }
   getSnapshot() {
     return {
-      state: this.state,
-      isPulling: this.isPulling,
-      isStruggling: this.isStruggling,
-      struggleDirection: this.struggleDirection,
-      optimalTapInterval: this.getOptimalTapInterval(),
-      tapCadence: this.tapCadence,
-      overPacing: this.overPacing,
-      lineIntegrity: this.lineIntegrity,
-      lineBroken: this.lineBroken,
-      overTension: this.lineTension >= FISH_FIGHT_CONFIG.overTensionThreshold,
-      catchProgress: this.catchProgress,
-      lineTension: this.lineTension,
-      fish: this.fish,
-      forces: this.forces
+      state: this.state, isPulling: this.isPulling, isStruggling: this.isStruggling,
+      struggleDirection: this.struggleDirection, optimalTapInterval: this.getOptimalTapInterval(),
+      tapCadence: this.tapCadence, overPacing: this.overPacing,
+      lineIntegrity: 100, lineBroken: false,
+      overTension: this.lineTension >= REELING_INPUT_CONFIG.overTensionThreshold,
+      catchProgress: this.catchProgress, lineTension: this.lineTension,
+      fish: this.fish, forces: this.forces
     };
   }
 }
