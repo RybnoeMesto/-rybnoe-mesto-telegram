@@ -884,3 +884,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .duel-rules ul{margin:8px 0 0;padding-left:17px;color:#d2d9ce;font-size:10px;line-height:1.7}
 .duel-notice{grid-column:1/-1;padding:10px 12px;border-left:3px solid #c7a36a;border-radius:7px;background:#c7a36a14;color:#d9d4c4;font-size:10px;line-height:1.5}
 @media(orientation:portrait){.panel.duel-panel{width:50vw;height:92dvh;max-height:92dvh;padding:11px}.duel-hero{gap:8px;padding:9px}.duel-emblem{flex-basis:38px;height:38px;font-size:21px}.duel-hero h3{font-size:15px}.duel-hero p{font-size:9px}.duel-wallet{padding:8px;font-size:10px}.duel-wallet b{font-size:13px}.duel-option{min-height:86px;padding:9px 6px 8px 35px}.duel-option-icon{left:6px;top:10px;width:23px;height:23px;font-size:15px}.duel-option b{font-size:10px}.duel-option small{font-size:8px}.duel-option em{font-size:8px}.duel-rules{padding:9px}.duel-rules ul{font-size:8px;line-height:1.55}.duel-notice{font-size:8px;padding:8px}}
+
+/* Reeling feedback: the marker and gauge warn before the line is over-tensioned. */
+.fish-marker.over-tension{filter:drop-shadow(0 0 5px rgba(235,73,55,.95));}
+.gauge-wrap.over-tension .gauge{box-shadow:0 0 0 2px rgba(226,74,54,.42),0 0 14px rgba(226,74,54,.55);}
