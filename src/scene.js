@@ -608,11 +608,12 @@ export class FishingScene {
     const load=Math.max(0,Math.min(1,Number(this.bend)||0));
     const curve=ROD_IDLE_CURVE+load*ROD_LOAD_CURVE;
     const angle=FISHING_SCENE_CONFIG.rod.angle+idleSway+castSwing;
+    const spriteAngle=angle+ROD_SPRITE_ORIENTATION_DEG*Math.PI/180;
     const targetLength=Math.min(w,h)*ROD_LENGTH_RATIO;
-    const normalX=-Math.sin(angle)*ROD_CURVE_DIRECTION;
-    const normalY=Math.cos(angle)*ROD_CURVE_DIRECTION;
-    const tipX=anchorX+Math.cos(angle)*targetLength+normalX*targetLength*curve;
-    const tipY=anchorY+Math.sin(angle)*targetLength+normalY*targetLength*curve;
+    const normalX=-Math.sin(spriteAngle)*ROD_CURVE_DIRECTION;
+    const normalY=Math.cos(spriteAngle)*ROD_CURVE_DIRECTION;
+    const tipX=anchorX+Math.cos(spriteAngle)*targetLength+normalX*targetLength*curve;
+    const tipY=anchorY+Math.sin(spriteAngle)*targetLength+normalY*targetLength*curve;
     if(!artwork||!artwork.width||!artwork.height)return {fallback:true,baseX:anchorX,baseY:anchorY,tipX,tipY,angle,curve,normalX,normalY,targetLength};
     const origin=this.rodCropOrigin||{x:0,y:0};
     const buttX=ROD_ART_BUTT_X*this.rodImage.naturalWidth-origin.x;
@@ -621,7 +622,7 @@ export class FishingScene {
     const sourceDY=(ROD_ART_TIP_Y-ROD_ART_BUTT_Y)*this.rodImage.naturalHeight;
     const scale=targetLength/Math.hypot(sourceDX,sourceDY);
     return {artwork,scale,angle,anchorX,anchorY,buttX,buttY,curve,normalX,normalY,
-      rotation:angle-FISHING_SCENE_CONFIG.rod.sourceAngle+ROD_SPRITE_ORIENTATION_DEG*Math.PI/180,
+      rotation:spriteAngle-FISHING_SCENE_CONFIG.rod.sourceAngle,
       tipX,tipY,targetLength};
   }
   getRodTip() {
