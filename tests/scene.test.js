@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue, sceneTensionTarget } from "../src/scene.js";
+import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, retrieveLineProgress, smoothSceneValue, sceneTensionTarget, rodRenderStripCount } from "../src/scene.js";
 
 test("rod bends progressively while the player holds to reel", () => {
   assert.equal(rodBendTarget("idle"), 0);
@@ -91,4 +91,14 @@ test("fish tension is isolated to active reeling and cannot leak into the next c
   assert.equal(sceneTensionTarget("bite", 0.93, false, 0.5), 0.9);
   assert.equal(sceneTensionTarget("waiting", 0.93, false, 0), 0.12);
   assert.equal(sceneTensionTarget("idle", 0.93, false, 0), 0);
+});
+
+
+test("rod rendering adapts strip count to viewport while preserving smooth geometry", () => {
+  assert.equal(rodRenderStripCount(390), 128);
+  assert.equal(rodRenderStripCount(800), 144);
+  assert.equal(rodRenderStripCount(844), 152);
+  assert.equal(rodRenderStripCount(1920), 176);
+  assert.ok(rodRenderStripCount(844) < 220);
+  assert.ok(rodRenderStripCount(1200) >= rodRenderStripCount(800));
 });

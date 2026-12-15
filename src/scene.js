@@ -77,6 +77,13 @@ export function smoothSceneValue(current, target, deltaSeconds, rate) {
   const to = Number.isFinite(target) ? target : from;
   return from + (to - from) * (1 - Math.exp(-dt * speed));
 }
+export function rodRenderStripCount(viewportWidth) {
+  // Scale the curved-rod tessellation to the viewport: enough slices to keep
+  // the silhouette smooth, without spending 220 draw calls on every frame.
+  const width = Math.max(1, Number(viewportWidth) || 800);
+  return Math.max(128, Math.min(176, Math.round(width * 0.18)));
+}
+
 export function retrieveLineProgress(progress) {
   // visualReelProgress is already low-pass filtered frame by frame.
   // Applying a second smoothstep here adds unnecessary lag to the line endpoint.
@@ -323,7 +330,6 @@ export class FishingScene {
     this.time = time;
     const step = Math.max(0, Math.min(0.1, Number(dt) || 0));
     const biteWave = (Math.sin(time / 118) + 1) / 2;
-    const reelLoad = this.state === "reeling" ? (holding ? 1 : 0.72) * (0.88 + Math.sin(time / 235) * 0.12) : 0;
     const tensionTarget = sceneTensionTarget(this.state, this.externalTension, holding, biteWave);
 
     // Visual values deliberately lag behind the gameplay values. This keeps
@@ -839,7 +845,7 @@ export class FishingScene {
   drawRod() {
     const c=this.ctx,pose=this.getRodPose(),artwork=pose.artwork;
     if(artwork&&artwork.width&&artwork.height){
-      const strips=220,stripWidth=pose.sourceLength/strips;
+      const strips=rodRenderStripCount(this.width),stripWidth=pose.sourceLength/strips;
       c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
       c.shadowColor="rgba(0,0,0,.24)";c.shadowBlur=3;c.shadowOffsetY=2;
       for(let i=0;i<strips;i++){
