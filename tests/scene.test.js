@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rodBendTarget, castRodMotion, smoothSceneValue } from "../src/scene.js";
+import { rodBendTarget, castRodMotion, castProgressAt, CAST_DURATION_MS, smoothSceneValue } from "../src/scene.js";
 
 test("rod bends progressively while the player holds to reel", () => {
   assert.equal(rodBendTarget("idle"), 0);
@@ -62,4 +62,14 @@ test("visual smoothing is stable for invalid and large frame deltas", () => {
   const value = smoothSceneValue(0.4, 1, 5, 4);
   assert.ok(Number.isFinite(value));
   assert.ok(value > 0.4 && value < 1);
+});
+
+
+test("rod and float cast progress share one synchronized timeline", () => {
+  assert.equal(castProgressAt(0), 0);
+  assert.equal(castProgressAt(CAST_DURATION_MS * 0.5), 0.5);
+  assert.equal(castProgressAt(CAST_DURATION_MS), 1);
+  assert.equal(castProgressAt(CAST_DURATION_MS + 250), 1);
+  assert.equal(castProgressAt(-250), 0);
+  assert.ok(castProgressAt(CAST_DURATION_MS - 1) < 1);
 });
