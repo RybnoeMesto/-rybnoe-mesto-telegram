@@ -9,9 +9,12 @@ export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, pa
 
 export const FISHING_SCENE_CONFIG = Object.freeze({
   waterBounds: Object.freeze({ left: 0.035, right: 0.965, top: 0.515, bottom: 0.985 }),
-  rod: Object.freeze({ maxWidth: 0.82, maxHeight: 0.145, bottom: 0.965, angle: -0.045 }),
-  line: Object.freeze({ maxLengthWidth: 0.145, maxLengthHeight: 0.115, waterY: 0.615, tensionSag: 0.018 }),
-  float: Object.freeze({ scale: 0.58, bodyWidth: 1.9, stemHeight: 3 }),
+  // Rod artwork is scaled to stay inside the visible water frame on portrait and landscape screens.
+  rod: Object.freeze({ maxWidth: 0.90, maxHeight: 0.18, bottom: 0.955, angle: -0.045 }),
+  // Compact leader: distance is the smaller of these viewport-relative limits.
+  line: Object.freeze({ maxLengthWidth: 0.065, maxLengthHeight: 0.052, waterY: 0.615, tensionSag: 0.009 }),
+  // Small, crisp float; all dimensions are scaled together.
+  float: Object.freeze({ scale: 0.40, bodyWidth: 1.5, stemHeight: 2.5 }),
   ripples: Object.freeze({ idlePeriod: 1850, bitePeriod: 560, retrievePeriod: 690, idleRadius: 17, biteRadius: 25, retrieveRadius: 29, idleAlpha: 0.16, biteAlpha: 0.34, retrieveAlpha: 0.30 })
 });
 
@@ -532,16 +535,18 @@ export class FishingScene {
   }
 
   getRodPose() {
-    const w=this.width,h=this.height,artwork=this.rodCanvas;
-    if(!artwork||!artwork.width||!artwork.height){
-      const baseX=w*.5,baseY=h*.94;
-      return {fallback:true,baseX,baseY,tipX:w*.82,tipY:h*.84+this.bend*h*.025};
-    }
-    // Source rod artwork is horizontal: butt at left, tip at right.
+    const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
     const bounds=FISHING_SCENE_CONFIG.waterBounds,rodCfg=FISHING_SCENE_CONFIG.rod;
+    if(!artwork||!artwork.width||!artwork.height){
+      const baseX=Math.max(w*bounds.left,Math.min(w*bounds.right-w*.62,w*.19));
+      const baseY=Math.max(h*bounds.top,Math.min(h*bounds.bottom,h*.94));
+      return {fallback:true,baseX,baseY,tipX:Math.max(w*bounds.left,Math.min(w*bounds.right,baseX+w*.62)),
+        tipY:Math.max(h*bounds.top,Math.min(h*bounds.bottom,baseY-h*.10))};
+    }
+    // Source rod artwork is horizontal: butt at left and tip at right.
     const waterWidth=w*(bounds.right-bounds.left);
-    const maxLength=Math.min(waterWidth*rodCfg.maxWidth,h*.78);
-    const maxThickness=Math.min(w*.23,h*rodCfg.maxHeight);
+    const maxLength=Math.min(waterWidth*rodCfg.maxWidth,h*.82);
+    const maxThickness=Math.min(w*.25,h*rodCfg.maxHeight);
     const scale=Math.min(maxLength/artwork.width,maxThickness/artwork.height);
     const dw=artwork.width*scale,dh=artwork.height*scale;
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
@@ -549,16 +554,21 @@ export class FishingScene {
     const idleSway=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*.012:0;
     const reelSwing=this.state==="reeling"||this.state==="hookset"?-.035*this.bend:0;
     const angle=rodCfg.angle+idleSway+castSwing+reelSwing;
-    const originX=Math.max(w*bounds.left,Math.min(w*bounds.right-dw,(w-dw)*.5));
-    const bottom=Math.min(h*bounds.bottom,Math.max(h*bounds.top+dh,h*rodCfg.bottom));
-    const flex=this.bend*h*.105;
+    const flex=Math.max(0,Math.min(h*.105,(Number(this.bend)||0)*h*.105));
     const castLift=this.state==="casting"?-Math.sin(castProgress*Math.PI)*h*.035:0;
-    const localX=dw,localY=-dh*.5+flex+castLift;
-    const rawTipX=originX+Math.cos(angle)*localX-Math.sin(angle)*localY;
-    const rawTipY=bottom+Math.sin(angle)*localX+Math.cos(angle)*localY;
+    // Calculate rotated artwork bounds and clamp its anchor, not just its tip.
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const localCorners=[[0,-dh],[dw,-dh],[dw,0],[0,0],[dw,-dh*.5+flex+castLift]];
+    const rotated=localCorners.map(([x,y])=>({x:cos*x-sin*y,y:sin*x+cos*y}));
+    const minX=Math.min(...rotated.map(p=>p.x)),maxX=Math.max(...rotated.map(p=>p.x));
+    const minY=Math.min(...rotated.map(p=>p.y)),maxY=Math.max(...rotated.map(p=>p.y));
+    const left=w*bounds.left,right=w*bounds.right,top=h*bounds.top,bottomBound=h*bounds.bottom;
+    const originX=Math.max(left-minX,Math.min(right-maxX,(w-dw)*.5));
+    const bottom=Math.max(top-minY,Math.min(bottomBound-maxY,h*rodCfg.bottom));
+    const tipLocal=rotated[4];
     return {artwork,dw,dh,scale,angle,bottom,originX,flex,castLift,
-      tipX:Math.max(w*bounds.left,Math.min(w*bounds.right,rawTipX)),
-      tipY:Math.max(h*bounds.top,Math.min(h*bounds.bottom,rawTipY))};
+      tipX:Math.max(left,Math.min(right,originX+tipLocal.x)),
+      tipY:Math.max(top,Math.min(bottomBound,bottom+tipLocal.y))};
   }
 
   getRodTip() {
@@ -687,7 +697,7 @@ export class FishingScene {
     const c=this.ctx,{x,y,castProgress}=this.getFloatPosition();
     const floatCfg=FISHING_SCENE_CONFIG.float,ringCfg=FISHING_SCENE_CONFIG.ripples;
     const bite=this.state==="bite",pulse=(Math.sin(this.time/360)+1)/2;
-    const surfaceY=y+9-(this.floatSink||0);
+    const surfaceY=y+6-(this.floatSink||0);
     c.save();
     // Expanding, fading rings at the float; faster and stronger during a bite.
     const ringCount=bite?3:2;
