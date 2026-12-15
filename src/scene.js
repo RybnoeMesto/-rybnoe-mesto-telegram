@@ -10,23 +10,23 @@ export const BACKGROUND_CONFIG = Object.freeze({
 // First-person fishing layout. All screen coordinates are normalized (0..1).
 export const ROD_ANCHOR_X = 0.57;           // Handle emerges above the lower control panel.
 export const ROD_ANCHOR_Y = 0.96;
-export const ROD_TIP_X = 0.50;              // Target tip position in the water area.
-export const ROD_TIP_Y = 0.56;
+export const ROD_TIP_X = 0.535;             // Tip rests above the water, slightly left of the handle.
+export const ROD_TIP_Y = 0.605;
 export const ROD_SPRITE_ORIENTATION_DEG = -2.5; // Fine rotation for the guide-ring side.
-export const ROD_IDLE_BEND_X = 0.008;       // Natural bow toward the left.
-export const ROD_IDLE_BEND_Y = 0.012;       // Natural bow slightly down toward water.
-export const ROD_LOAD_BEND_X = 0.018;       // Additional leftward flex under load.
-export const ROD_LOAD_BEND_Y = 0.028;       // Additional downward flex under load.
+export const ROD_IDLE_BEND_X = 0.018;       // Visible natural bow toward the left.
+export const ROD_IDLE_BEND_Y = 0.018;       // Natural bow slightly down toward water.
+export const ROD_LOAD_BEND_X = 0.045;       // Stronger leftward flex under load.
+export const ROD_LOAD_BEND_Y = 0.052;       // Stronger downward flex under load.
 export const ROD_CURVE_POWER = 2.15;        // Flex increases toward the thin tip.
 export const ROD_ART_BUTT_X = 0.145;
 export const ROD_ART_BUTT_Y = 0.875;
 export const ROD_ART_TIP_X = 0.865;
 export const ROD_ART_TIP_Y = 0.115;
-export const LINE_LENGTH_RATIO = 0.13;      // Short line: 13% of screen height.
+export const LINE_LENGTH_RATIO = 0.135;     // Short hanging line: 13.5% of screen height.
 export const LINE_RETRIEVE_SHORE_X = 0.565;
 export const LINE_RETRIEVE_SHORE_Y = 0.82;
 export const LINE_RETRIEVE_EASE = 1.0;
-export const FIGHT_GAUGE_POSITION = Object.freeze({ top: 0.805, width: 0.78 });
+export const FIGHT_GAUGE_POSITION = Object.freeze({ top: 0.835, width: 0.78 });
 
 export const CATCH_SPLASH_CONFIG = Object.freeze({ durationMs: 760, rings: 3, particles: 9, maxRadius: 46, verticalStretch: 0.28, color: "rgba(232,248,244,.9)" });
 
@@ -244,7 +244,7 @@ export class FishingScene {
     this.drawRod();
     this.drawFishingLine();
     this.drawCatchSplash();
-    if (this.rodId !== "spinning" && this.rodId !== "sea" && this.floatVisible && ["waiting","bite"].includes(this.state)) this.drawFloat();
+    if (this.rodId !== "spinning" && this.rodId !== "sea" && this.floatVisible && ["waiting","bite","hookset","reeling"].includes(this.state)) this.drawFloat();
     if ((this.rodId === "spinning" || this.rodId === "sea") && (this.lineVisible || this.state === "casting")) this.drawTerminalTackle();
   }
 
@@ -604,22 +604,24 @@ export class FishingScene {
     const w=Math.max(1,this.width),h=Math.max(1,this.height),artwork=this.rodCanvas;
     const anchorX=w*ROD_ANCHOR_X,anchorY=h*ROD_ANCHOR_Y;
     const load=Math.max(0,Math.min(1,Number(this.bend)||0));
+    const retrieve=Math.max(0,Math.min(1,Number(this.reelProgress)||0));
     const flexX=ROD_IDLE_BEND_X+ROD_LOAD_BEND_X*load;
     const flexY=ROD_IDLE_BEND_Y+ROD_LOAD_BEND_Y*load;
-    const swayX=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*w*.002:0;
-    const swayY=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1250)*h*.0015:0;
+    const swayX=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1050)*w*.0025:0;
+    const swayY=(this.state==="idle"||this.state==="waiting")?Math.sin(this.time/1250)*h*.0018:0;
     const castProgress=this.state==="casting"?Math.min(1,Math.max(0,(this.time-this.castStarted)/900)):0;
-    const castSwing=this.state==="casting"?Math.sin(castProgress*Math.PI*2)*w*.006:0;
+    const castSwing=this.state==="casting"?Math.sin(castProgress*Math.PI*2)*w*.008:0;
+    const lift=this.state==="reeling"||this.state==="hookset"?retrieve*h*.025:0;
     const tipX=w*ROD_TIP_X-w*flexX+swayX+castSwing;
-    const tipY=h*ROD_TIP_Y+h*flexY+swayY;
-    // A cubic centerline gives the blank a smooth first-person bow; the tip itself
-    // remains the exact attachment point used by the fishing line.
+    const tipY=h*ROD_TIP_Y+h*flexY-lift+swayY;
+    // Two control points create a visible bow, not a straight stick.
+    // Fish load bends the middle and tip farther left and down.
     const p={
       x0:anchorX,y0:anchorY,
-      x1:anchorX+(tipX-anchorX)*.30-w*flexX*.18,
-      y1:anchorY+(tipY-anchorY)*.30+h*flexY*.12,
-      x2:anchorX+(tipX-anchorX)*.76-w*flexX*.72,
-      y2:anchorY+(tipY-anchorY)*.76+h*flexY*.78,
+      x1:anchorX+(tipX-anchorX)*.28+w*(.026+flexX*.30),
+      y1:anchorY+(tipY-anchorY)*.28-h*.012,
+      x2:anchorX+(tipX-anchorX)*.72+w*(.030+flexX*.72),
+      y2:anchorY+(tipY-anchorY)*.72+h*(.018+flexY*.30),
       x3:tipX,y3:tipY
     };
     const dx=tipX-anchorX,dy=tipY-anchorY;
@@ -744,14 +746,21 @@ export class FishingScene {
     }
     c.strokeStyle="rgba(231,244,239,.94)";c.lineWidth=1;c.lineCap="round";
     c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=2;c.stroke();
-    if(this.state==="hookset"||this.state==="reeling"){
-      const ringCfg=FISHING_SCENE_CONFIG.ripples,period=ringCfg.retrievePeriod;
+    if(["waiting","bite","hookset","reeling"].includes(this.state)){
+      // Expanding rings and tiny bubbles mark the exact line-to-water contact.
+      const ringCfg=FISHING_SCENE_CONFIG.ripples,period=this.state==="bite"?ringCfg.bitePeriod:ringCfg.retrievePeriod;
       const contactPhase=(this.time%period)/period;
       for(let i=0;i<3;i++){
-        const phase=(contactPhase+i/3)%1,radius=3+phase*ringCfg.retrieveRadius;
-        c.globalAlpha=(1-phase)*ringCfg.retrieveAlpha;
-        c.strokeStyle="#e7f2e8";c.lineWidth=1.05;
-        c.beginPath();c.ellipse(float.x,float.y+5,radius,radius*.19,0,0,Math.PI*2);c.stroke();
+        const phase=(contactPhase+i/3)%1,radius=2.5+phase*(this.state==="bite"?ringCfg.biteRadius:ringCfg.retrieveRadius);
+        c.globalAlpha=(1-phase)*(this.state==="bite"?.38:.25);
+        c.strokeStyle="#e7f2e8";c.lineWidth=1;
+        c.beginPath();c.ellipse(float.x,float.y+2,radius,radius*.20,0,0,Math.PI*2);c.stroke();
+      }
+      c.globalAlpha=.24;
+      for(let i=0;i<3;i++){
+        const drift=((this.time/420+i*.34)%1);
+        c.fillStyle="#f3fff9";c.beginPath();
+        c.arc(float.x+Math.sin(this.time/370+i*2)*4,float.y-2-drift*10,1+drift*.45,0,Math.PI*2);c.fill();
       }
     }
     c.restore();
