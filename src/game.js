@@ -19,9 +19,8 @@ const gearIcon=(id)=>{
   hooks:["hooks","Крючки"],sinkers:["sinkers","Грузила"],swivels:["swivels","Вертлюги"],net:["net","Подсак"],
   maggots:["maggots","Опарыш"],bloodworms:["bloodworms","Мотыль"],corn:["corn","Кукуруза"]
  };
- const rodMatch=id.match(/^rod(\\d{2})$/);
- const item=rodMatch?["../rods/rod-"+rodMatch[1]+".png",rodNames[Number(rodMatch[1])-1]]:catalog[id]||catalog.bait;
- const folder=rodMatch?"assets":"gear";
+ const rodMatch=id.match(/^rod(\d{2})$/);
+ const item=rodMatch?["rod-"+rodMatch[1],rodNames[Number(rodMatch[1])-1]]:catalog[id]||catalog.bait;
  const prefix=rodMatch?"./assets/rods/":"./assets/gear/";
  return '<img class="gear-photo" src="'+prefix+(rodMatch?"rod-"+rodMatch[1]+".png":item[0]+".svg")+'" alt="'+item[1]+'" loading="lazy">';
 };
