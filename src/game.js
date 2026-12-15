@@ -1,6 +1,6 @@
 import {FishingScene} from "./scene.js?v=20261215-2";
 import {loadSave, SAVE_KEY} from "./save.js";
-import {FISH, chooseFish} from "./fish.js";
+import {FISH, chooseFish} from "./fish.js?v=20261215-2";
 import { getBiteDelay, advanceReelProgress, calculateCatch, partitionFishForSale, sortFishInventory } from "./mechanics.js";
 import { getTelegramPlayerName, escapeHtml } from "./identity.js";
 import { LOCATIONS, getLocation } from "./locations.js";
