@@ -241,7 +241,7 @@ test("sustained severe overload can break the line", () => {
   Math.random = () => 0.999999;
   try {
     const reel = new ReelingMechanic(
-      { id: "marlin", weightKg: 160, tensionGain: 220, struggleChance: 0 },
+      { id: "karas", weightKg: 0.5, tensionGain: 220, struggleChance: 0 },
       { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default }
     );
     reel.start();

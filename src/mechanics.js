@@ -300,7 +300,7 @@ export class ReelingMechanic {
     if (this.lineTension > 94) {
       const overload = (this.lineTension - 94) / 6;
       const struggleFactor = this.isStruggling && this.overPacing > 0.15 ? 1.45 : 1;
-      this.lineIntegrity = Math.max(0, this.lineIntegrity - 18 * overload * struggleFactor * step);
+      this.lineIntegrity = Math.max(0, this.lineIntegrity - 36 * overload * struggleFactor * step);
     } else {
       this.lineIntegrity = Math.min(100, this.lineIntegrity + 2.5 * step);
     }
