@@ -19,30 +19,27 @@ test("rod bend stays within safe limits at progress boundaries", () => {
 });
 
 
-test("cast motion has a stable neutral pose at the beginning and end", () => {
+test("cast swing has a stable neutral angle at the beginning and end", () => {
   const start = castRodMotion(0);
+  const middle = castRodMotion(0.5);
   const end = castRodMotion(1);
-  assert.equal(start.tipX, 0);
-  assert.equal(start.tipY, 0);
-  assert.equal(start.flex, 0);
-  assert.equal(end.tipX, 0);
-  assert.equal(end.tipY, 0);
-  assert.equal(end.flex, 0);
+  assert.equal(start.angle, 0);
+  assert.equal(end.angle, 0);
+  assert.ok(middle.angle < 0);
+  assert.ok(Math.abs(middle.angle) < 0.2);
 });
 
-test("cast motion moves through backswing, forward cast and follow-through", () => {
-  const back = castRodMotion(0.24);
-  const forward = castRodMotion(0.58);
-  const follow = castRodMotion(0.82);
-  assert.ok(back.tipX > 0 && back.tipY > 0);
-  assert.ok(forward.tipX < 0 && forward.tipY < 0);
-  assert.ok(follow.tipX < 0);
-  assert.ok(back.flex > 0);
-  assert.ok(forward.flex > 0);
-  assert.ok(follow.flex > 0);
+test("cast swing remains smooth and bounded throughout the cast", () => {
+  const early = castRodMotion(0.24);
+  const peak = castRodMotion(0.5);
+  const late = castRodMotion(0.82);
+  assert.ok(early.angle < 0);
+  assert.ok(peak.angle < early.angle);
+  assert.ok(late.angle < 0);
+  assert.ok(Math.abs(late.angle) < Math.abs(peak.angle));
 });
 
-test("cast motion remains finite and bounded for out-of-range progress", () => {
+test("cast swing remains finite and bounded for out-of-range progress", () => {
   const before = castRodMotion(-10);
   const after = castRodMotion(10);
   for (const value of [...Object.values(before), ...Object.values(after)]) {
@@ -50,7 +47,6 @@ test("cast motion remains finite and bounded for out-of-range progress", () => {
     assert.ok(Math.abs(value) <= 1);
   }
 });
-
 
 test("visual reeling values ease toward targets without snapping", () => {
   const first = smoothSceneValue(0, 1, 1 / 60, 3.8);
