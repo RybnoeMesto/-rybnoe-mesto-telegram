@@ -1,4 +1,11 @@
-// Fishing-scene tuning. Water bounds are normalized to the visible play area.
+// Background fitting and scene layout controls.
+export const BACKGROUND_CONFIG = Object.freeze({
+  fit: "contain",       // "contain" keeps the full landscape visible; "cover" fills the screen.
+  scale: 1,             // 1 = natural contain size; 0.95 = slightly smaller; 1.05 = slightly larger.
+  edgeFill: "cover"     // fills the unused screen edges behind the fitted landscape.
+});
+
+// Fishing-scene tuning. Coordinates are normalized to the current viewport.
 export const FISHING_SCENE_CONFIG = Object.freeze({
   waterBounds: Object.freeze({ left: 0.035, right: 0.965, top: 0.515, bottom: 0.985 }),
   rod: Object.freeze({ maxWidth: 0.82, maxHeight: 0.145, bottom: 0.965, angle: -0.045 }),
