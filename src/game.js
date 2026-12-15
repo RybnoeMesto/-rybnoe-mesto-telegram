@@ -2,7 +2,7 @@ import {FishingScene} from "./scene.js?v=background-contain-20261215-1";
 import {loadSave, SAVE_KEY} from "./save.js";
 import {FISH, chooseFish} from "./fish.js?v=20261215-2";
 import {getFishGuide} from "./fish-guide.js";
-import { getBiteDelay, ReelingMechanic, calculateCatch, partitionFishForSale, sortFishInventory, ROD_FIGHT_CONFIG, REEL_FIGHT_CONFIG } from "./mechanics.js?v=fish-fight-20261215-1";
+import { getBiteDelay, ReelingMechanic, calculateCatch, partitionFishForSale, sortFishInventory, ROD_FIGHT_CONFIG, REEL_FIGHT_CONFIG } from "./mechanics.js?v=fish-fight-20261215-2";
 import { getTelegramPlayerName, escapeHtml } from "./identity.js";
 import { LOCATIONS, getLocation } from "./locations.js";
 const $=id=>document.getElementById(id);
