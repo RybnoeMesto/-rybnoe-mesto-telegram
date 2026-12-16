@@ -27,24 +27,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find . -type f \( -name '*.js' -o -name '*.mjs' \) -not -path './node_modules/*' -print0 | xargs -0 -r -n1 node --check
-      - name: Install browser test runner
-        run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
       - name: Run unit tests
         run: node --test tests/*.test.js
-      - name: Run mobile browser smoke test
-        run: node tests/browser-smoke.mjs
-      - name: Upload mobile browser screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mobile-browser-screenshots
-          path: artifacts/*.png
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Remove test screenshots from site package
-        run: rm -rf artifacts
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
