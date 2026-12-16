@@ -127,6 +127,7 @@ export const FISH = [
 export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH, depthMeters = null) {
   const sourcePool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
   const baitId = typeof baitUsed === "string" ? baitUsed : null;
+  // Omitted depth preserves legacy callers; the live game passes its fixed depth explicitly.
   const depth = depthMeters !== null && depthMeters !== undefined && Number.isFinite(Number(depthMeters)) ? Number(depthMeters) : null;
   const depthPool = depth === null ? sourcePool : sourcePool.filter(fish => {
     const range = FISH_DEPTH_RANGES[fish.id];
