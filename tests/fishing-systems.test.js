@@ -41,7 +41,7 @@ test("heavier fish and weaker tackle make retrieval slower",()=>{
 });
 
 test("simulation outcome and marker are stable across different frame rates",()=>{
-  const make=()=>new FloatFightSimulation({weightKg:2,struggleChance:0},{rodPower:1.2,reelPower:1.1});
+  const make=()=>new FloatFightSimulation({weightKg:2,struggleChance:0},{rodPower:1.2,reelPower:1.1},{random:()=>.5});
   const a=make(),b=make();a.start();b.start();
   for(let i=0;i<120;i++)a.update(1/60);
   for(let i=0;i<60;i++)b.update(1/30);
