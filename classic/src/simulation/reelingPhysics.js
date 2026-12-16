@@ -1,0 +1,1 @@
+import {clamp} from "../utils/math.js";export function stepReeling(f,dt,fish){return{progress:clamp(f.progress+(f.hold?24*(1-fish.resistance*.18):-5.5)*dt,0,100),tension:clamp(f.tension+(f.hold?31*(.7+fish.resistance*.45):-22)*dt,0,100)}}

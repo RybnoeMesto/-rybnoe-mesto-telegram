@@ -1,0 +1,1 @@
+import {STARTER_GEAR} from "../data/gear.js";export const createInitialState=()=>({player:{money:100,experience:0},locationId:"quiet-pond",gear:structuredClone(STARTER_GEAR),baitId:"worm",depth:1.2,catches:[],fishing:{phase:"IDLE",progress:0,tension:0,castPoint:{x:.68,y:.62},float:{x:.68,y:.62},biteTimer:0,biteWindow:0,fish:null,hold:false}});

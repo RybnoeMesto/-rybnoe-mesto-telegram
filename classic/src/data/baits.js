@@ -1,0 +1,1 @@
+export const BAITS=[{id:"worm",name:"Червь"},{id:"bread",name:"Хлеб"}];

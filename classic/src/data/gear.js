@@ -1,0 +1,1 @@
+export const STARTER_GEAR={rod:{id:"basic-rod",name:"Базовое удилище",maxLoad:7.5,power:1},line:{id:"basic-line",name:"Леска 0,20 мм",maxLoad:100},hook:{id:"basic-hook",name:"Крючок №6"}};

@@ -1,0 +1,1 @@
+export const BALANCE={castTime:.65,biteMin:4,biteMax:11,biteWindow:1.65,progressRate:24,tensionRise:31,tensionFall:22,fishRecovery:5.5};

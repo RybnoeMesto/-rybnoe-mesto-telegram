@@ -1,0 +1,1 @@
+export function createEventBus(){const map=new Map();return{on(t,f){if(!map.has(t))map.set(t,new Set());map.get(t).add(f);return()=>this.off(t,f)},off(t,f){map.get(t)?.delete(f)},emit(t,v){for(const f of map.get(t)||[])f(v)}}}

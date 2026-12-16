@@ -1,0 +1,1 @@
+export const formatWeight=n=>n.toFixed(2).replace(".",",")+" кг";export const formatMoney=n=>new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(n)+" ₽";

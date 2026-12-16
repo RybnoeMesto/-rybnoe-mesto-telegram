@@ -1,0 +1,1 @@
+export function createStore(initial){let state=initial;const subs=new Set();return{getState:()=>state,setState(next){state=typeof next==="function"?next(state):next;subs.forEach(fn=>fn(state))},subscribe(fn){subs.add(fn);return()=>subs.delete(fn)}}}

@@ -1,0 +1,1 @@
+export function createGameLoop(update,render){let id=0,last=0,running=false;const max=1/30;function tick(now){if(!running)return;const dt=Math.min(last?Math.max(0,(now-last)/1000):0,max);last=now;update(dt);render(dt);id=requestAnimationFrame(tick)}return{start(){if(!running){running=true;last=0;id=requestAnimationFrame(tick)}},stop(){running=false;cancelAnimationFrame(id)}}}

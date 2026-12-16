@@ -1,0 +1,1 @@
+export const LOCATIONS=[{id:"quiet-pond",name:"Тихий пруд",depths:[.8,1.2,1.8,2.4],fishIds:["crucian","roach","perch"]}];
