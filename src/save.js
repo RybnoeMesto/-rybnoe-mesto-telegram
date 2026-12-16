@@ -8,7 +8,7 @@ export function createDefaultSave() {
     stats: { casts: 0, bestWeight: 0 },
     daily: { date: "", caught: 0, claimed: false },
     marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false },
-    equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0 },
+    equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 } },
     location: "kamysh", ownedLocations: ["kamysh"]
   };
 }
@@ -57,7 +57,13 @@ export function normalizeSaveData(value) {
     equipment: {
       rod: /^rod(0[1-9]|1[0-2])$/.test(value.equipment?.rod || "") && (value.equipment.rod === "rod01" || (Array.isArray(value.equipment?.ownedRods) && value.equipment.ownedRods.includes(value.equipment.rod))) ? value.equipment.rod : "rod01",
       ownedRods: Array.isArray(value.equipment?.ownedRods) ? [...new Set(["rod01", ...value.equipment.ownedRods.filter(id => /^rod(0[1-9]|1[0-2])$/.test(id))])] : ["rod01"],
-      bait: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.bait))))
+      bait: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.bait)))),
+      selectedBait: ["worms","maggots","bloodworms","corn"].includes(value.equipment?.selectedBait) ? value.equipment.selectedBait : "worms",
+      baitStock: {
+        maggots: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.baitStock?.maggots)))),
+        bloodworms: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.baitStock?.bloodworms)))),
+        corn: Math.min(99, Math.max(0, Math.floor(finiteNumber(value.equipment?.baitStock?.corn))))
+      }
     }
   };
 }
