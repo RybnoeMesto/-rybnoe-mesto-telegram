@@ -1,7 +1,9 @@
 // Background fitting and scene layout controls.
 export const BACKGROUND_CONFIG = Object.freeze({
-  fit: "contain",       // "contain" keeps the full landscape visible; "cover" fills the screen.
-  edgeFill: "cover"     // fills the unused screen edges behind the fitted landscape.
+  fit: "native",        // Draw the source image at naturalWidth × naturalHeight (1:1).
+  scale: 1,             // Never scale, stretch, cover, contain, or crop the source artwork.
+  position: "center",   // Center the unscaled image in the scene viewport.
+  repeat: "no-repeat"   // Leave the surrounding scene background visible outside the image.
 });
 
 // Fishing-scene tuning. Coordinates are normalized to the current viewport.
