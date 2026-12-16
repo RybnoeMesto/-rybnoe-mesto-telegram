@@ -76,28 +76,14 @@ export class FloatFightSimulation{
   setPulling(active){this.isPulling=Boolean(active)&&this.state==="reeling";}
   press(){
     if(this.state!=="reeling")return this.getSnapshot();
-    // A tap adds a short, eased pull impulse instead of teleporting the progress.
-    this.tapImpulse=clamp(this.tapImpulse+1,0,1.8);
+    // A tap queues a brief pull impulse; progress changes only during update(),
+    // so the motion is animated instead of jumping on pointerdown.
     const distance=Math.abs(this.fishMarkerX-this.targetCenter);
     const normalized=clamp(1-distance/this.targetHalfWidth,0,1);
-    const rodAssist=clamp(this.rodPower,.65,2.2);
-    const weightPenalty=Math.sqrt(this.weightFactor);
-    let gain=0;
-    if(normalized>.0){
-      gain=(this.config.goodPullMin+(this.config.goodPullMax-this.config.goodPullMin)*normalized)*rodAssist/(.75+weightPenalty*.25);
-      this.lineStress=Math.max(0,this.lineStress-5-normalized*5);
-    }else if(distance<this.targetHalfWidth*2.3){
-      gain=this.config.nearPullMin+(this.config.nearPullMax-this.config.nearPullMin)*(1-distance/(this.targetHalfWidth*2.3));
-      gain*=rodAssist/(.8+weightPenalty*.2);
-      this.lineStress+=1.1;
-    }else{
-      this.lineStress+=this.config.poorPullStress+Math.max(0,this.fishMarkerX-65)*.09;
-      this.distanceToShore=Math.max(0,this.distanceToShore-.45);
-    }
+    const timing=normalized>0?1+normalized*.6:distance<this.targetHalfWidth*2.3?.65:.3;
+    this.tapImpulse=clamp(this.tapImpulse+timing,0,1.8);
     this.lastPullQuality=normalized;
-    this.distanceToShore=clamp(this.distanceToShore+gain,0,100);
-    this.lineStress=clamp(this.lineStress,0,100);
-    this.resolveOutcome();return this.getSnapshot();
+    return this.getSnapshot();
   }
   resolveOutcome(){
     if(this.distanceToShore>=100)this.state="caught";
