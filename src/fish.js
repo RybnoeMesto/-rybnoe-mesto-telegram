@@ -1,5 +1,13 @@
 import {baitAttraction} from "./fishing-systems.js?v=float-fight-rebuild-20261216-1";
 
+export const FIXED_FISHING_DEPTH_METERS = 2.0;
+export const FISH_DEPTH_RANGES = Object.freeze({
+  karas: [0.5, 2.5], plotva: [0.5, 2.5], okun: [0.5, 3.0],
+  leshch: [1.5, 4.0], shchuka: [1.0, 4.0], karp: [1.5, 4.0],
+  lin: [1.0, 3.0], krasnoperka: [0.5, 2.5]
+});
+
+
 // Весовые диапазоны можно уточнять отдельно для каждой локации и вида.
 export const LOCATION_FISH_WEIGHT_RANGES = Object.freeze({
   kamysh: Object.freeze({
@@ -116,9 +124,17 @@ export const FISH = [
  {id:"false_paddlefish",name:"Лжелопатонос",min:1,max:25,coins:900,rarity:"Очень редкая",chance:2},
 ];
 
-export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH) {
-  const pool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
+export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH, depthMeters = null) {
+  const sourcePool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
   const baitId = typeof baitUsed === "string" ? baitUsed : null;
+  // Omitted depth preserves legacy callers; the live game passes its fixed depth explicitly.
+  const depth = depthMeters !== null && depthMeters !== undefined && Number.isFinite(Number(depthMeters)) ? Number(depthMeters) : null;
+  const depthPool = depth === null ? sourcePool : sourcePool.filter(fish => {
+    const range = FISH_DEPTH_RANGES[fish.id];
+    return !range || (depth >= range[0] && depth <= range[1]);
+  });
+  const baitPool = baitId ? depthPool.filter(fish => baitAttraction(fish.id, baitId) > 0.35) : depthPool;
+  const pool = baitPool.length ? baitPool : depthPool.length ? depthPool : sourcePool;
   const weights = pool.map(fish => fish.chance * (baitId ? baitAttraction(fish.id, baitId) : baitUsed && fish.chance <= 10 ? 1.6 : 1));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   const roll = Math.min(0.999999, Math.max(0, Number(random()) || 0)) * total;
