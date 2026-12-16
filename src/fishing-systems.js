@@ -132,7 +132,7 @@ export class FloatFightSimulation{
       ? 5.5+this.fish.resistance*1.7+this.fish.fightPower*.45
       : (this.isPulling ? .65+this.fish.resistance*.35 : 2+this.fish.resistance*.9);
     const retrieve=this.isPulling?(5.4*this.rodPower*this.reelPower/Math.sqrt(this.weightFactor)):0;
-    const tapForce=this.tapImpulse*22*this.tapRhythm;
+    const tapForce=this.tapImpulse*22;
     this.tapImpulse*=Math.exp(-dt/.12);
     this.tapRhythm+=(1-this.tapRhythm)*(1-Math.exp(-1.8*dt));
     this.spamPressure=Math.max(0,this.spamPressure-dt*.16);
