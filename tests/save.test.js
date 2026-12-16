@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 } }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -26,7 +26,7 @@ test("legacy save keeps coins, catches, inventory and statistics", () => {
 test("broken or partial save data is safely normalized", () => {
   const save = normalizeSaveData({ coins: -40, caught: "bad", inventory: "bad", stats: null });
   assert.deepEqual(save, {
-    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 } }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -99,3 +99,9 @@ test("market order preserves the location where it was generated", () => {
  const invalid = normalizeSaveData({ marketOrder: { date: "2026-12-14", fishId: "marlin", location: "moon" } });
  assert.equal(invalid.marketOrder.location, "kamysh");
 });
+
+import { normalizeTackle, getEquippedFloatTackle, buyTackleItem } from "../src/tackle.js";
+test("legacy saves are migrated to a complete starter float rig",()=>{const s=normalizeSaveData({coins:70,equipment:{rod:"rod01",ownedRods:["rod01"],bait:1}});assert.equal(s.equipment.reel,"reel01");assert.equal(s.equipment.line,"line01");assert.equal(s.equipment.hook,"hook01");});
+test("tackle save data rejects unknown or unowned equipment",()=>{const s=normalizeTackle({ownedReels:["reel02","bad"],reel:"reel03",ownedLines:["line02"],line:"line02"});assert.deepEqual(s.ownedReels,["reel01","reel02"]);assert.equal(s.reel,"reel01");assert.equal(s.line,"line02");});
+test("purchased tackle is owned, equipped and charged once",()=>{const e=normalizeTackle({});const r=buyTackleItem(e,"reels","reel02",1000);assert.equal(r.ok,true);assert.equal(r.cost,650);assert.equal(e.reel,"reel02");assert.equal(buyTackleItem(e,"reels","reel03",100).ok,false);});
+test("equipped reel, line and hook supply live simulation stats",()=>{const e=normalizeTackle({ownedReels:["reel02"],ownedLines:["line02"],ownedHooks:["hook02"],reel:"reel02",line:"line02",hook:"hook02"});const rig=getEquippedFloatTackle(e,{rodPower:1.2});assert.equal(rig.reel.reelPower,1.05);assert.equal(rig.line.strength,1.05);assert.equal(rig.hook.strength,1.05);});
