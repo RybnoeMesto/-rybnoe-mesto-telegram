@@ -126,18 +126,16 @@ try {
   }
   await page.screenshot({ path: "artifacts/game-mobile-reeling.png", fullPage: true });
 
-  // Continue the fight instead of stopping at the first reeling frame.
-  // The deterministic first fish is a light catch, so a steady controlled hold
-  // should bring it in without forcing the player into the red tension zone.
-  const actionBox = await page.locator("#action").boundingBox();
-  if (!actionBox) throw new Error("Reeling action button has no visible bounds");
-  await page.mouse.move(actionBox.x + actionBox.width / 2, actionBox.y + actionBox.height / 2);
-  await page.mouse.down();
-  try {
-    await page.locator("#catch.open").waitFor({ state: "visible", timeout: 25000 });
-  } finally {
-    await page.mouse.up();
+  // Continue the fight with deliberate taps. The updated mechanic is tap-driven;
+  // holding the button must not silently add continuous pulling force.
+  const actionButton = page.locator("#action");
+  const catchCard = page.locator("#catch.open");
+  const deadline = Date.now() + 25000;
+  while (Date.now() < deadline && !(await catchCard.count())) {
+    await actionButton.click();
+    await page.waitForTimeout(160);
   }
+  await catchCard.waitFor({ state: "visible", timeout: 1000 });
   const catchResult = await page.evaluate(() => ({
     fishName: document.querySelector("#fishName")?.textContent,
     fishInfo: document.querySelector("#fishInfo")?.textContent,
