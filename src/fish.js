@@ -127,7 +127,7 @@ export const FISH = [
 export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH, depthMeters = null) {
   const sourcePool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
   const baitId = typeof baitUsed === "string" ? baitUsed : null;
-  const depth = Number.isFinite(Number(depthMeters)) ? Number(depthMeters) : null;
+  const depth = depthMeters !== null && depthMeters !== undefined && Number.isFinite(Number(depthMeters)) ? Number(depthMeters) : null;
   const depthPool = depth === null ? sourcePool : sourcePool.filter(fish => {
     const range = FISH_DEPTH_RANGES[fish.id];
     return !range || (depth >= range[0] && depth <= range[1]);
