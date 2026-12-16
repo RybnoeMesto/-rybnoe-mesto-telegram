@@ -199,7 +199,7 @@ class Game{
    const category=this.shopCategory||"gear";
    const selected=categories.find(item=>item[0]===category)||categories[0];
    const subcats={
-    gear:[["rods","Удочки"],["hooks","Крючки"],["lines","Лески"],["baits","Наживки"],["groundbait","Подкормки"]],
+    gear:[["rods","Удочки"],["reels","Катушки"],["hooks","Крючки"],["lines","Лески"],["baits","Наживки"],["groundbait","Подкормки"]],
     spinning:[["spinning-rods","Спиннинг"],["spinning-reels","Катушки"],["lures","Блёсны"]],
     trolling:[["trolling-rods","Троллинг"],["trolling-reels","Катушки"],["trolling-lures","Блёсны"]],
     landing:[["landing-nets","Виды сачков"]],
