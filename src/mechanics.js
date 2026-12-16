@@ -341,7 +341,7 @@ export class TapFishingController {
     this.rodPower = 1 + (level - 1) * 0.45 + Math.pow(Math.max(0, level - 1), 1.15) * 0.1;
     const weight = this.fish.weightKg;
     this.weightFactor = Math.sqrt(weight);
-    this.holdPullSpeed = clamp(0.30 * this.rodPower / Math.sqrt(weight), 0.09, 0.58);
+    this.holdPullSpeed = clamp(0.42 * this.rodPower / Math.sqrt(weight), 0.10, 0.68);
     this.tapPullAmount = clamp(0.075 * this.rodPower / (1 + weight * 0.22), 0.025, 0.13);
     this.runSpeed = clamp(0.34 + weight * 0.018, 0.34, 0.95);
     this.state = "idle";
@@ -400,7 +400,7 @@ export class TapFishingController {
     const pulseEase = pulse * pulse * (3 - 2 * pulse);
     this.tapTimer = Math.max(0, this.tapTimer - step);
     const surge = this.isStruggling ? this.surgeMultiplier : 1;
-    const fishRun = this.runSpeed * surge * (this.isPulling ? 0.42 : 1);
+    const fishRun = this.runSpeed * surge * (this.isPulling ? 0.20 : 1);
     const continuousPull = this.isPulling ? this.holdPullSpeed : 0;
     const tapPull = pulseEase * this.tapPullAmount * 3.2;
     // When released, the fish takes line back quickly. Holding steadily
