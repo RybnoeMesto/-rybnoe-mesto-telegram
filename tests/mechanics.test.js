@@ -83,6 +83,19 @@ test("inventory sorting handles saved millisecond timestamps", async () => {
 });
 
 
+
+test("the live fight mechanic lets the fish reclaim line during pauses", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
+  try {
+    const reel = new ReelingMechanic({ id: "leshch", weightKg: 3, struggleChance: 0 });
+    reel.start();
+    reel.distanceToShore = 50;
+    reel.setPulling(false);
+    reel.update(0.5);
+    assert.ok(reel.distanceToShore < 48, "the fish should take back line during a pause");
+  } finally { Math.random = previousRandom; }
+});
+
 test("light fish can be landed with controlled pulling before the single gauge reaches red", () => {
   const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
