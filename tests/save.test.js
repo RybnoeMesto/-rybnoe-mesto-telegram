@@ -4,7 +4,7 @@ import { createDefaultSave, normalizeSaveData, SAVE_KEY } from "../src/save.js";
 
 test("new profile starts with the expected starter balance", () => {
   assert.deepEqual(createDefaultSave(), {
-    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 250, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, selectedGroundbait: "universal", groundbaitStock: { universal: 0, peaceful: 0, predator: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -26,7 +26,7 @@ test("legacy save keeps coins, catches, inventory and statistics", () => {
 test("broken or partial save data is safely normalized", () => {
   const save = normalizeSaveData({ coins: -40, caught: "bad", inventory: "bad", stats: null });
   assert.deepEqual(save, {
-    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" }, location: "kamysh", ownedLocations: ["kamysh"]
+    coins: 0, caught: 0, inventory: [], stats: { casts: 0, bestWeight: 0 }, daily: { date: "", caught: 0, claimed: false }, marketOrder: { date: "", fishId: "karas", location: "kamysh", claimed: false }, equipment: { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, selectedGroundbait: "universal", groundbaitStock: { universal: 0, peaceful: 0, predator: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" }, location: "kamysh", ownedLocations: ["kamysh"]
   });
 });
 
@@ -54,9 +54,9 @@ test("daily quest progress is normalized and invalid dates are discarded", () =>
 
 test("equipment and bait data are normalized safely", () => {
   const save = normalizeSaveData({ equipment: { rod: "rod03", ownedRods: ["rod02", "rod03", "bad", "rod02"], bait: 4.8 } });
-  assert.deepEqual(save.equipment, { rod: "rod03", ownedRods: ["rod01", "rod02", "rod03"], bait: 4, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" });
+  assert.deepEqual(save.equipment, { rod: "rod03", ownedRods: ["rod01", "rod02", "rod03"], bait: 4, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, selectedGroundbait: "universal", groundbaitStock: { universal: 0, peaceful: 0, predator: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" });
   const invalid = normalizeSaveData({ equipment: { rod: "unknown", ownedRods: "bad", bait: -2 } });
-  assert.deepEqual(invalid.equipment, { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" });
+  assert.deepEqual(invalid.equipment, { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, selectedGroundbait: "universal", groundbaitStock: { universal: 0, peaceful: 0, predator: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" });
 });
 
 test("equipped rod must be owned and catch history is capped", () => {
@@ -105,3 +105,6 @@ test("legacy saves are migrated to a complete starter float rig",()=>{const s=no
 test("tackle save data rejects unknown or unowned equipment",()=>{const s=normalizeTackle({ownedReels:["reel02","bad"],reel:"reel03",ownedLines:["line02"],line:"line02"});assert.deepEqual(s.ownedReels,["reel01","reel02"]);assert.equal(s.reel,"reel01");assert.equal(s.line,"line02");});
 test("purchased tackle is owned, equipped and charged once",()=>{const e=normalizeTackle({});const r=buyTackleItem(e,"reels","reel02",1000);assert.equal(r.ok,true);assert.equal(r.cost,650);assert.equal(e.reel,"reel02");assert.equal(buyTackleItem(e,"reels","reel03",100).ok,false);});
 test("equipped reel, line and hook supply live simulation stats",()=>{const e=normalizeTackle({ownedReels:["reel02"],ownedLines:["line02"],ownedHooks:["hook02"],reel:"reel02",line:"line02",hook:"hook02"});const rig=getEquippedFloatTackle(e,{rodPower:1.2});assert.equal(rig.reel.reelPower,1.05);assert.equal(rig.line.strength,1.05);assert.equal(rig.hook.strength,1.05);});
+
+
+test("groundbait stock and selection are normalized and persist safely",()=>{const s=normalizeSaveData({equipment:{selectedGroundbait:"predator",groundbaitStock:{universal:2,peaceful:130,predator:-4}}});assert.equal(s.equipment.selectedGroundbait,"predator");assert.deepEqual(s.equipment.groundbaitStock,{universal:2,peaceful:99,predator:0});const invalid=normalizeSaveData({equipment:{selectedGroundbait:"unknown",groundbaitStock:"bad"}});assert.equal(invalid.equipment.selectedGroundbait,"universal");assert.deepEqual(invalid.equipment.groundbaitStock,{universal:0,peaceful:0,predator:0});});
