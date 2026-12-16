@@ -281,7 +281,10 @@ export class ReelingMechanic {
         struggleLoad + this.overPacing * (this.isStruggling ? 13 : 3)) * step;
     } else {
       this.dangerMeter -= REELING_INPUT_CONFIG.dangerCooling * step;
-      this.distanceToShore -= (this.isStruggling ? resistance * 1.8 : 0.22) * step;
+      // Slack line lets the fish reclaim distance even between its strong runs.
+      // Heavier fish reclaim it faster; a surge makes the retreat noticeably stronger.
+      const retreatSpeed = 1.35 + resistance * 1.15;
+      this.distanceToShore -= retreatSpeed * (this.isStruggling ? 2.15 : 1) * step;
     }
 
     if (this.isStruggling) {
