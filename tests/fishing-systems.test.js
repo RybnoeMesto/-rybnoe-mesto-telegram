@@ -77,3 +77,22 @@ test("stronger fish fight power produces faster runs at equal weight",()=>{
   for(let i=0;i<45;i++){calm.update(1/60);strong.update(1/60);}
   assert.ok(strong.markerVelocity>calm.markerVelocity);
 });
+
+test("holding pulls smoothly while releasing lets the fish reclaim line faster",()=>{
+  const held=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1.2,reelPower:1.1},{random:()=>.5});
+  const released=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1.2,reelPower:1.1},{random:()=>.5});
+  held.start();released.start();held.setPulling(true);
+  for(let i=0;i<180;i++){held.update(1/60);released.update(1/60);}
+  assert.ok(held.distanceToShore>released.distanceToShore+10);
+});
+
+test("tap pulls are eased over time rather than applied as an instant progress jump",()=>{
+  const fight=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1});
+  fight.start();fight.fishMarkerX=50;
+  const before=fight.distanceToShore;
+  fight.press();
+  assert.equal(fight.distanceToShore,before);
+  fight.update(1/60);
+  assert.ok(fight.distanceToShore>before);
+  assert.ok(fight.distanceToShore<1);
+});
