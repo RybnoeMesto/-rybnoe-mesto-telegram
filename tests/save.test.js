@@ -54,9 +54,9 @@ test("daily quest progress is normalized and invalid dates are discarded", () =>
 
 test("equipment and bait data are normalized safely", () => {
   const save = normalizeSaveData({ equipment: { rod: "rod03", ownedRods: ["rod02", "rod03", "bad", "rod02"], bait: 4.8 } });
-  assert.deepEqual(save.equipment, { rod: "rod03", ownedRods: ["rod01", "rod02", "rod03"], bait: 4, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 } });
+  assert.deepEqual(save.equipment, { rod: "rod03", ownedRods: ["rod01", "rod02", "rod03"], bait: 4, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" });
   const invalid = normalizeSaveData({ equipment: { rod: "unknown", ownedRods: "bad", bait: -2 } });
-  assert.deepEqual(invalid.equipment, { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 } });
+  assert.deepEqual(invalid.equipment, { rod: "rod01", ownedRods: ["rod01"], bait: 0, selectedBait: "worms", baitStock: { maggots: 0, bloodworms: 0, corn: 0 }, ownedReels:["reel01"], ownedLines:["line01"], ownedHooks:["hook01"], reel:"reel01", line:"line01", hook:"hook01" });
 });
 
 test("equipped rod must be owned and catch history is capped", () => {
