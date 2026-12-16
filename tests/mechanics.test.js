@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBiteDelay, advanceReelProgress, calculateCatch, dailyQuestProgress, canClaimDailyQuest, partitionFishForSale, ReelingMechanic, ROD_FIGHT_CONFIG, REEL_FIGHT_CONFIG, REELING_INPUT_CONFIG } from "../src/mechanics.js";
+import { getBiteDelay, advanceReelProgress, calculateCatch, dailyQuestProgress, canClaimDailyQuest, partitionFishForSale, ReelingMechanic, TapFishingController, ROD_FIGHT_CONFIG, REEL_FIGHT_CONFIG, REELING_INPUT_CONFIG } from "../src/mechanics.js";
 
 test("bait shortens the bite wait without making it instantaneous", () => {
   assert.equal(getBiteDelay(true, () => 0), 3000);
@@ -202,4 +202,36 @@ test("releasing the pull cools danger while preserving a single danger value", (
     assert.equal("catchProgress" in snapshot, false);
     assert.equal(snapshot.distanceToShore, reel.distanceToShore);
   } finally { Math.random = previousRandom; }
+});
+
+
+test("tap fishing controller uses one progress value and lands fish after successful taps", () => {
+  const controller = new TapFishingController({ weightKg: 0.5 }, { rodLevel: 3 });
+  controller.start();
+  const initial = controller.progress;
+  controller.press();
+  assert.ok(controller.progress > initial);
+  assert.equal(controller.getSnapshot().distanceToShore, controller.displayProgress * 100);
+  assert.equal(controller.getSnapshot().fishMarkerX >= 0, true);
+  for (let i = 0; i < 100 && controller.state === "reeling"; i++) {
+    controller.press();
+  }
+  assert.equal(controller.state, "caught");
+  assert.equal(controller.progress, 1);
+});
+
+test("fish resistance pulls the same progress back when the player does not tap", () => {
+  const controller = new TapFishingController({ weightKg: 4 }, { rodLevel: 1 });
+  controller.start();
+  const initial = controller.progress;
+  controller.update(0.05);
+  assert.ok(controller.progress < initial);
+  assert.equal(controller.getSnapshot().dangerMeter, (1 - controller.progress) * 100);
+});
+
+test("stronger rods increase tap strength and reduce fish pull speed", () => {
+  const weak = new TapFishingController({ weightKg: 8 }, { rodLevel: 1 });
+  const strong = new TapFishingController({ weightKg: 8 }, { rodLevel: 12 });
+  assert.ok(strong.pullStep > weak.pullStep);
+  assert.ok(strong.fishPullSpeed < weak.fishPullSpeed);
 });
