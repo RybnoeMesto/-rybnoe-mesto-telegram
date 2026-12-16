@@ -181,7 +181,7 @@ class Game{
    }else{
     body=empty("Пока пусто","Предметы этого раздела появятся здесь.",false);
    }
-   const stats='<div class="backpack-summary"><span><b>'+ownedRods.length+'</b><small>удочек</small></span><span><b>'+this.data.equipment.bait+'</b><small>наживок</small></span><span><b>'+records.length+'</b><small>рыб поймано</small></span></div>';
+   const totalBaits=this.data.equipment.bait+Object.values(this.data.equipment.baitStock||{}).reduce((sum,count)=>sum+count,0);const stats='<div class="backpack-summary"><span><b>'+ownedRods.length+'</b><small>удочек</small></span><span><b>'+totalBaits+'</b><small>наживок</small></span><span><b>'+records.length+'</b><small>рыб поймано</small></span></div>';
    const content='<section class="backpack-content">'+tabbar+stats+body+'</section>';
    return '<div class="backpack-layout">'+sidebar+content+'</div>';
   }
