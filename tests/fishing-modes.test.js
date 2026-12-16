@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {FISHING_MODES,getAvailableFishingModes,isFishingModeAvailable,getFishPoolForMode,getModeBiteDelay,resolveFishingMode} from "../src/fishing-modes.js";
+import {FISHING_MODES,getAvailableFishingModes,isFishingModeAvailable,getFishPoolForMode,getModeBiteDelay,getFishingModeBiteDelay,resolveFishingMode} from "../src/fishing-modes.js";
 
 const fish=ids=>ids.map(id=>({id,name:id}));
 
@@ -38,3 +38,9 @@ test("mode resolution falls back to a technique supported by the water",()=>{
   assert.equal(resolveFishingMode({water:"Река · пресная вода"},"trolling"),"float");
 });
 
+
+test("bait modestly shortens the selected mode's bite delay",()=>{
+ assert.equal(getFishingModeBiteDelay("float",true,()=>0),3960);
+ assert.equal(getFishingModeBiteDelay("spinning",false,()=>1),4200);
+ assert.equal(getFishingModeBiteDelay("trolling",true,()=>.5),7040);
+});
