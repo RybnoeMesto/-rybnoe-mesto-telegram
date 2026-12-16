@@ -1,3 +1,5 @@
+import {baitAttraction} from "./fishing-systems.js?v=float-fight-rebuild-20261216-1";
+
 // Весовые диапазоны можно уточнять отдельно для каждой локации и вида.
 export const LOCATION_FISH_WEIGHT_RANGES = Object.freeze({
   kamysh: Object.freeze({
@@ -116,7 +118,8 @@ export const FISH = [
 
 export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH) {
   const pool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
-  const weights = pool.map(fish => fish.chance * (baitUsed && fish.chance <= 10 ? 1.6 : 1));
+  const baitId = typeof baitUsed === "string" ? baitUsed : null;
+  const weights = pool.map(fish => fish.chance * (baitId ? baitAttraction(fish.id, baitId) : baitUsed && fish.chance <= 10 ? 1.6 : 1));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   const roll = Math.min(0.999999, Math.max(0, Number(random()) || 0)) * total;
   let boundary = 0;
