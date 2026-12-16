@@ -59,3 +59,21 @@ test("fight snapshot exposes a finite marker direction for the rod animation",()
   fight.update(.05);
   assert.equal(fight.getSnapshot().struggleDirection,-1);
 });
+
+
+test("a weak hook breaks under stress that a strong hook can withstand",()=>{
+  const weak=new FloatFightSimulation({weightKg:1,struggleChance:0},{lineStrength:1.2,hookStrength:.5});
+  const strong=new FloatFightSimulation({weightKg:1,struggleChance:0},{lineStrength:1.2,hookStrength:1.5});
+  weak.start();strong.start();weak.lineStress=60;strong.lineStress=60;
+  weak.resolveOutcome();strong.resolveOutcome();
+  assert.equal(weak.state,"escaped");
+  assert.equal(strong.state,"reeling");
+});
+
+test("stronger fish fight power produces faster runs at equal weight",()=>{
+  const calm=new FloatFightSimulation({weightKg:2,fightPower:.5,struggleChance:0},{rodPower:1});
+  const strong=new FloatFightSimulation({weightKg:2,fightPower:2,struggleChance:0},{rodPower:1});
+  calm.start();strong.start();
+  for(let i=0;i<45;i++){calm.update(1/60);strong.update(1/60);}
+  assert.ok(strong.markerVelocity>calm.markerVelocity);
+});
