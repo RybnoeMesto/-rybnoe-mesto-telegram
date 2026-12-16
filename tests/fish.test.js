@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { FISH, chooseFish } from "../src/fish.js";
+import { FISH, chooseFish, FIXED_FISHING_DEPTH_METERS, FISH_DEPTH_RANGES } from "../src/fish.js";
 import { LOCATIONS } from "../src/locations.js";
 
 test("each fish has its own illustration and valid weight range", async () => {
@@ -37,4 +37,12 @@ test("location fish pools only return species available at that location", () =>
  assert.ok(LOCATIONS.find(l=>l.id==="forest").fish.includes("trout"));
  assert.ok(LOCATIONS.find(l=>l.id==="amazon").fish.includes("arapaima"));
  assert.ok(LOCATIONS.find(l=>l.id==="fjord").fish.includes("cod"));
+});
+
+test("fixed fishing depth is constant and excludes species outside their depth range", () => {
+ assert.equal(FIXED_FISHING_DEPTH_METERS,2);
+ const pool=[{id:"karas",chance:1},{id:"leshch",chance:1}];
+ assert.equal(chooseFish(()=>0,false,pool,1).id,"karas");
+ assert.equal(chooseFish(()=>0,false,pool,3).id,"leshch");
+ assert.deepEqual(FISH_DEPTH_RANGES.karas,[0.5,2.5]);
 });
