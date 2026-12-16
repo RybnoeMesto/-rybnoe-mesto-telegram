@@ -205,20 +205,45 @@ test("releasing the pull cools danger while preserving a single danger value", (
 });
 
 
-test("tap fishing controller uses one progress value and lands fish after successful taps", () => {
+test("holding the pull button retrieves fish smoothly over time", () => {
   const controller = new TapFishingController({ weightKg: 0.5 }, { rodLevel: 3 });
   controller.start();
   const initial = controller.progress;
-  controller.press();
+  controller.setPulling(true);
+  for (let i = 0; i < 20; i++) controller.update(0.05);
   assert.ok(controller.progress > initial);
   assert.equal(controller.getSnapshot().distanceToShore, controller.displayProgress * 100);
   assert.equal(controller.getSnapshot().fishMarkerX >= 0, true);
-  for (let i = 0; i < 100 && controller.state === "reeling"; i++) {
-    controller.press();
-  }
-  assert.equal(controller.state, "caught");
-  assert.equal(controller.progress, 1);
 });
+
+test("short taps create eased pulling impulses rather than instant jumps", () => {
+  const controller = new TapFishingController({ weightKg: 0.5 }, { rodLevel: 12 });
+  controller.start();
+  controller.press();
+  const immediatelyAfterPress = controller.progress;
+  controller.update(0.05);
+  assert.notEqual(controller.progress, immediatelyAfterPress);
+  assert.ok(controller.progress > immediatelyAfterPress - 0.05);
+});
+
+test("releasing the button makes the fish run away rapidly", () => {
+  const controller = new TapFishingController({ weightKg: 4 }, { rodLevel: 1 });
+  controller.start();
+  controller.setPulling(true);
+  for (let i = 0; i < 30; i++) controller.update(0.05);
+  const heldPosition = controller.progress;
+  controller.setPulling(false);
+  for (let i = 0; i < 8; i++) controller.update(0.05);
+  assert.ok(controller.progress < heldPosition - 0.08);
+  assert.equal(controller.getSnapshot().dangerMeter, (1 - controller.progress) * 100);
+});
+
+test("stronger rods improve smooth retrieval against fish resistance", () => {
+  const weak = new TapFishingController({ weightKg: 8 }, { rodLevel: 1 });
+  const strong = new TapFishingController({ weightKg: 8 }, { rodLevel: 12 });
+  assert.ok(strong.holdPullSpeed > weak.holdPullSpeed);
+});
+
 
 test("fish resistance pulls the same progress back when the player does not tap", () => {
   const controller = new TapFishingController({ weightKg: 4 }, { rodLevel: 1 });
