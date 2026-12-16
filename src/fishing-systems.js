@@ -56,6 +56,7 @@ export class FloatFightSimulation{
     this.reelPower=Math.max(.5,Number(tackle.reel?.reelPower??tackle.reelPower)||1);
     this.lineStrength=Math.max(.5,Number(tackle.line?.strength??tackle.lineStrength)||1);
     this.hookStrength=Math.max(.5,Number(tackle.hook?.strength??tackle.hookStrength)||1);
+    this.breakThreshold=this.config.breakThreshold*clamp(Math.min(this.lineStrength,this.hookStrength),.45,1.8);
     this.weightFactor=clamp(Math.sqrt(this.fish.weightKg),.45,9);
     this.state="idle";this.isPulling=false;this.isStruggling=false;
     this.fightTime=0;this.distanceToShore=0;this.displayDistance=0;
@@ -98,7 +99,7 @@ export class FloatFightSimulation{
   }
   resolveOutcome(){
     if(this.distanceToShore>=100)this.state="caught";
-    else if(this.lineStress>=this.config.breakThreshold)this.state="escaped";
+    else if(this.lineStress>=this.breakThreshold)this.state="escaped";
   }
   update(dt){
     if(this.state!=="reeling")return this.getSnapshot();
@@ -120,8 +121,9 @@ export class FloatFightSimulation{
         this.markerVelocity+=this.markerDirection*(8+this.weightFactor*1.8);
       }else if(this.struggleCooldown<=0)this.struggleCooldown=.7+rand(this.random)*1.1;
     }
-    const speed=this.config.baseMarkerSpeed+this.weightFactor*this.config.weightSpeedFactor;
-    const surge=this.isStruggling?1.55+this.weightFactor*.025:1;
+    const powerFactor=clamp(Math.sqrt(this.fish.fightPower),.72,1.8);
+    const speed=(this.config.baseMarkerSpeed+this.weightFactor*this.config.weightSpeedFactor)*powerFactor;
+    const surge=this.isStruggling?(1.55+this.weightFactor*.025)*powerFactor:1;
     const acceleration=(speed*surge-this.markerVelocity)*2.1;
     this.markerVelocity+=acceleration*dt;
     this.fishMarkerX+=this.markerDirection*this.markerVelocity*dt;
