@@ -1491,3 +1491,36 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .gauge>i{display:none}
 .gauge:after{content:"";position:absolute;left:41%;top:-2px;width:18%;height:calc(100% + 4px);border:1px solid rgba(255,255,255,.9);border-radius:12px;background:rgba(255,255,255,.16);box-shadow:0 0 7px rgba(255,255,255,.24);pointer-events:none}
 .fish-marker{z-index:2;transition:none}
+
+
+/* Non-blocking feedback for purchases, catches, rewards and game actions. */
+.game-toast{
+  position:fixed;
+  z-index:1000;
+  top:calc(env(safe-area-inset-top, 0px) + 78px);
+  left:50%;
+  width:max-content;
+  max-width:min(88vw,440px);
+  padding:11px 15px;
+  border:1px solid rgba(239,213,158,.48);
+  border-radius:13px;
+  background:rgba(13,31,30,.94);
+  color:#f7f0df;
+  box-shadow:0 8px 28px rgba(0,0,0,.34);
+  font:600 13px/1.4 Arial,sans-serif;
+  text-align:center;
+  overflow-wrap:anywhere;
+  opacity:0;
+  visibility:hidden;
+  transform:translate(-50%,-8px);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s;
+  pointer-events:none;
+}
+.game-toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
+}
+@media(prefers-reduced-motion:reduce){
+  .game-toast{transition:none}
+}
