@@ -101,9 +101,12 @@ test("light fish can be landed with controlled pulling before the single gauge r
   try {
     const reel = new ReelingMechanic({ id: "karas", weightKg: 0.5, struggleChance: 0 },
       { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default });
-    reel.start(); reel.setPulling(true);
+    reel.start();
     let result;
-    for (let i = 0; i < 1000 && reel.state === "reeling"; i++) result = reel.update(0.025);
+    for (let i = 0; i < 1000 && reel.state === "reeling"; i++) {
+      if (i % 16 === 0 && reel.fishMarkerX <= 58) reel.press();
+      result = reel.update(0.025);
+    }
     assert.equal(result.state, "caught");
     assert.ok(result.dangerMeter < 100);
   } finally { Math.random = previousRandom; }
@@ -124,16 +127,17 @@ test("regular taps pull a medium fish better than an equivalent passive pause", 
   } finally { Math.random = previousRandom; }
 });
 
-test("releasing the action cools the only tension gauge", () => {
+test("the fish marker sweeps across the single timing gauge without a second bar", () => {
   const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
     const reel = new ReelingMechanic({ weightKg: 2, struggleChance: 0 });
-    reel.start(); reel.setPulling(true);
-    for (let i = 0; i < 24; i++) reel.update(0.05);
-    const hot = reel.dangerMeter;
-    reel.setPulling(false);
-    for (let i = 0; i < 12; i++) reel.update(0.05);
-    assert.ok(reel.dangerMeter < hot);
+    reel.start();
+    const positions = [];
+    for (let i = 0; i < 80; i++) positions.push(reel.update(0.05).fishMarkerX);
+    assert.ok(Math.max(...positions) - Math.min(...positions) > 35);
+    assert.ok(positions.every(value => value >= 0 && value <= 100));
+    assert.equal("lineTension" in reel.getSnapshot(), false);
+    assert.equal("catchProgress" in reel.getSnapshot(), false);
   } finally { Math.random = previousRandom; }
 });
 
@@ -150,17 +154,15 @@ test("fish surges raise tension and can make the marker enter the danger zone", 
   } finally { Math.random = previousRandom; }
 });
 
-test("the maximum of the single tension gauge makes the fish escape", () => {
+test("poorly timed pulls in the red zone build line stress and can lose the fish", () => {
   const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
     const reel = new ReelingMechanic({ id: "marlin", weightKg: 160, struggleChance: 0 },
       { rod: ROD_FIGHT_CONFIG.rod01, reel: REEL_FIGHT_CONFIG.default });
-    reel.start(); reel.setPulling(true);
-    let result;
-    for (let i = 0; i < 200 && reel.state === "reeling"; i++) result = reel.update(0.05);
-    assert.equal(result.state, "escaped");
-    assert.equal(result.dangerMeter, 100);
-    assert.equal("lineBroken" in result, false);
+    reel.start();
+    reel.fishMarkerX = 96;
+    for (let i = 0; i < 20 && reel.state === "reeling"; i++) reel.press();
+    assert.equal(reel.state, "escaped");
   } finally { Math.random = previousRandom; }
 });
 
@@ -200,20 +202,21 @@ test("fish marker moves independently during a timed surge and settles when it e
   } finally { Math.random = previousRandom; }
 });
 
-test("releasing the pull cools danger while preserving a single danger value", () => {
+test("a well-timed pull advances the fish while a red-zone pull increases line stress", () => {
   const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
     const reel = new ReelingMechanic({ weightKg: 1, struggleChance: 0 });
-    reel.start(); reel.setPulling(true);
-    for (let i = 0; i < 20; i++) reel.update(0.05);
-    const danger = reel.getSnapshot().dangerMeter;
-    reel.setPulling(false);
-    for (let i = 0; i < 10; i++) reel.update(0.05);
-    const snapshot = reel.getSnapshot();
-    assert.ok(snapshot.dangerMeter < danger);
-    assert.equal("lineTension" in snapshot, false);
-    assert.equal("catchProgress" in snapshot, false);
-    assert.equal(snapshot.distanceToShore, reel.distanceToShore);
+    reel.start();
+    reel.fishMarkerX = 25;
+    reel.press();
+    const progressAfterGoodPull = reel.distanceToShore;
+    reel.fishMarkerX = 94;
+    const stressBeforeBadPull = reel.lineStress;
+    reel.press();
+    assert.ok(progressAfterGoodPull > 0);
+    assert.ok(reel.lineStress > stressBeforeBadPull);
+    assert.equal("lineTension" in reel.getSnapshot(), false);
+    assert.equal("catchProgress" in reel.getSnapshot(), false);
   } finally { Math.random = previousRandom; }
 });
 
