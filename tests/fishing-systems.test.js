@@ -28,8 +28,9 @@ test("a well-timed pull in the target window gains more line than a mistimed pul
   const bad=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1});
   good.start();bad.start();good.fishMarkerX=50;bad.fishMarkerX=94;
   good.press();bad.press();
+  good.update(.12);bad.update(.12);
   assert.ok(good.distanceToShore>bad.distanceToShore);
-  assert.ok(bad.lineStress>good.lineStress);
+  assert.ok(good.lastPullQuality>bad.lastPullQuality);
 });
 
 test("heavier fish and weaker tackle make retrieval slower",()=>{
