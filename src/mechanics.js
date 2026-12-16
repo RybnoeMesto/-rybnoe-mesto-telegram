@@ -344,6 +344,10 @@ export class TapFishingController {
     this.holdPullSpeed = clamp(0.42 * this.rodPower / Math.sqrt(weight), 0.10, 0.68);
     this.tapPullAmount = clamp(0.075 * this.rodPower / (1 + weight * 0.22), 0.025, 0.13);
     this.runSpeed = clamp(0.34 + weight * 0.018, 0.34, 0.95);
+    // A stronger rod also limits how quickly the fish can reclaim line.
+    this.fishPullSpeed = clamp(this.runSpeed / (1 + (this.rodPower - 1) * 0.12), 0.18, 0.95);
+    // Keep explicit names for the two forces used by balancing/tests.
+    this.pullStep = this.tapPullAmount;
     this.state = "idle";
     this.progress = FISHING_CONFIG.reeling.startProgress;
     this.displayProgress = this.progress;
@@ -400,7 +404,7 @@ export class TapFishingController {
     const pulseEase = pulse * pulse * (3 - 2 * pulse);
     this.tapTimer = Math.max(0, this.tapTimer - step);
     const surge = this.isStruggling ? this.surgeMultiplier : 1;
-    const fishRun = this.runSpeed * surge * (this.isPulling ? 0.20 : 1);
+    const fishRun = this.fishPullSpeed * surge * (this.isPulling ? 0.20 : 1);
     const continuousPull = this.isPulling ? this.holdPullSpeed : 0;
     const tapPull = pulseEase * this.tapPullAmount * 3.2;
     // When released, the fish takes line back quickly. Holding steadily
@@ -424,7 +428,7 @@ export class TapFishingController {
       fishMarkerX: clamp((1 - this.displayProgress) * 100 + wobble, 0, 100),
       overTension: dangerMeter >= 85,
       progress: this.progress, displayProgress: this.displayProgress,
-      fish: this.fish, forces: { rodPower: this.rodPower, holdPullSpeed: this.holdPullSpeed, runSpeed: this.runSpeed }
+      fish: this.fish, forces: { rodPower: this.rodPower, holdPullSpeed: this.holdPullSpeed, pullStep: this.pullStep, runSpeed: this.runSpeed, fishPullSpeed: this.fishPullSpeed }
     };
   }
 }
