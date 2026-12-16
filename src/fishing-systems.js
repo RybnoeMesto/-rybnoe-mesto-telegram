@@ -62,7 +62,7 @@ export class FloatFightSimulation{
     this.fightTime=0;this.distanceToShore=0;this.displayDistance=0;
     this.fishMarkerX=this.config.targetCenter;this.markerVelocity=this.config.baseMarkerSpeed;
     this.markerDirection=1;this.struggleDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
-    this.struggleTimer=0;this.struggleCooldown=1.8;this.lastPullQuality=0;
+    this.struggleTimer=0;this.struggleCooldown=1.8;this.lastPullQuality=0;this.tapImpulse=0;
     this.targetCenter=this.config.targetCenter;this.targetHalfWidth=this.config.targetHalfWidth;
   }
   start(){
@@ -71,11 +71,13 @@ export class FloatFightSimulation{
     this.markerVelocity=this.config.baseMarkerSpeed*(.85+rand(this.random)*.3);
     this.markerDirection=1;this.struggleDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
     this.struggleTimer=0;this.struggleCooldown=1.1+rand(this.random)*1.2;
-    this.lastPullQuality=0;return this.getSnapshot();
+    this.lastPullQuality=0;this.tapImpulse=0;return this.getSnapshot();
   }
   setPulling(active){this.isPulling=Boolean(active)&&this.state==="reeling";}
   press(){
     if(this.state!=="reeling")return this.getSnapshot();
+    // A tap adds a short, eased pull impulse instead of teleporting the progress.
+    this.tapImpulse=clamp(this.tapImpulse+1,0,1.8);
     const distance=Math.abs(this.fishMarkerX-this.targetCenter);
     const normalized=clamp(1-distance/this.targetHalfWidth,0,1);
     const rodAssist=clamp(this.rodPower,.65,2.2);
@@ -122,7 +124,7 @@ export class FloatFightSimulation{
       }else if(this.struggleCooldown<=0)this.struggleCooldown=.7+rand(this.random)*1.1;
     }
     const powerFactor=clamp(Math.sqrt(this.fish.fightPower),.72,1.8);
-    const speed=(this.config.baseMarkerSpeed+this.weightFactor*this.config.weightSpeedFactor)*powerFactor;
+    const speed=(this.config.baseMarkerSpeed+this.weightFactor*this.config.weightSpeedFactor)*powerFactor*(this.isPulling?0.62:1);
     const surge=this.isStruggling?(1.55+this.weightFactor*.025)*powerFactor:1;
     const acceleration=(speed*surge-this.markerVelocity)*2.1;
     this.markerVelocity+=acceleration*dt;
@@ -130,11 +132,15 @@ export class FloatFightSimulation{
     if(this.fishMarkerX>=this.config.markerMax){this.fishMarkerX=this.config.markerMax;this.markerDirection=-1;this.struggleDirection=-1;this.markerVelocity*=.72;}
     else if(this.fishMarkerX<=this.config.markerMin){this.fishMarkerX=this.config.markerMin;this.markerDirection=1;this.struggleDirection=1;this.markerVelocity*=.72;}
     // A held pull gently controls the run, but does not replace well-timed pulls.
-    if(this.isPulling)this.markerVelocity=Math.max(8,this.markerVelocity-dt*3.2*this.rodPower);
+    if(this.isPulling)this.markerVelocity=Math.max(7,this.markerVelocity-dt*8*this.rodPower);
     this.dangerMeter=this.fishMarkerX;
-    const retreat=this.isStruggling?this.config.struggleRetreatPerSecond:this.config.calmRetreatPerSecond;
-    const retrieve=this.isPulling?(.42*this.rodPower*this.reelPower/Math.sqrt(this.weightFactor)):0;
-    this.distanceToShore=clamp(this.distanceToShore+(retrieve-retreat*this.fish.resistance)*dt,0,100);
+    const retreat=this.isStruggling
+      ? 5.5+this.fish.resistance*1.7+this.fish.fightPower*.45
+      : (this.isPulling?.65+this.fish.resistance*.35:2+this.fish.resistance*.9);
+    const retrieve=this.isPulling?(5.4*this.rodPower*this.reelPower/Math.sqrt(this.weightFactor)):0;
+    const tapForce=this.tapImpulse*22;
+    this.tapImpulse*=Math.exp(-dt/.12);
+    this.distanceToShore=clamp(this.distanceToShore+(retrieve+tapForce-retreat)*dt,0,100);
     if(this.fishMarkerX>76)this.lineStress+=(this.fishMarkerX-76)*this.config.dangerStressPerSecond*dt/this.lineStrength;
     else this.lineStress=Math.max(0,this.lineStress-this.config.stressRecoveryPerSecond*dt*this.rodPower);
     const smoothing=1-Math.exp(-7.5*dt);
