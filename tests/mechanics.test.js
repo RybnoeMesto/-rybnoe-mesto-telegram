@@ -172,34 +172,37 @@ test("large fish requires a faster tapping rhythm than a small fish", () => {
   assert.ok(make(30).getSnapshot().optimalTapInterval < make(0.5).getSnapshot().optimalTapInterval);
 });
 
-test("tap impulses and continuous gauge movement use fractional delta-time values", () => {
+test("a timed pull gives an immediate eased retrieval impulse and the gauge moves fractionally", () => {
   const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
     const reel = new ReelingMechanic({ weightKg: 3, struggleChance: 0 });
-    reel.start(); reel.press();
+    reel.start();
+    reel.fishMarkerX = 25;
+    reel.press();
+    assert.ok(reel.distanceToShore > 0);
+    const firstMarker = reel.fishMarkerX;
     reel.update(0.037);
-    const first = reel.distanceToShore;
-    reel.update(0.037);
-    assert.ok(reel.distanceToShore > first);
+    assert.notEqual(reel.fishMarkerX, firstMarker);
     assert.ok(!Number.isInteger(reel.dangerMeter));
     assert.ok(!Number.isInteger(reel.distanceToShore));
   } finally { Math.random = previousRandom; }
 });
 
 
-test("fish marker moves independently during a timed surge and settles when it ends", () => {
-  const previousRandom = Math.random; Math.random = () => 0.000001;
+test("a fish surge changes the movement of the single timing marker", () => {
+  const previousRandom = Math.random; Math.random = () => 0.999999;
   try {
-    const reel = new ReelingMechanic({ id: "marlin", weightKg: 80 });
-    reel.start();
-    // Задаём активный рывок напрямую: тестируем движение маркера,
-    // а не случайное расписание начала рывка.
-    reel.isStruggling = true;
-    reel.struggleTimer = 0.8;
-    const during = reel.update(0.025);
-    assert.ok(during.isStruggling, "the timed surge should remain active");
-    assert.ok(Math.abs(during.fishMarkerX - during.dangerMeter) > 0.1);
-    assert.ok(during.fishMarkerX >= 0 && during.fishMarkerX <= 100);
+    const calm = new ReelingMechanic({ id: "marlin", weightKg: 80, struggleChance: 0 });
+    const surge = new ReelingMechanic({ id: "marlin", weightKg: 80, struggleChance: 0 });
+    calm.start(); surge.start();
+    surge.isStruggling = true;
+    surge.struggleTimer = 0.8;
+    surge.struggleDirection = 1;
+    const calmResult = calm.update(0.025);
+    const surgeResult = surge.update(0.025);
+    assert.ok(surgeResult.isStruggling, "the timed surge should remain active");
+    assert.ok(Math.abs(surgeResult.fishMarkerX - calmResult.fishMarkerX) > 0.1);
+    assert.ok(surgeResult.fishMarkerX >= 0 && surgeResult.fishMarkerX <= 100);
   } finally { Math.random = previousRandom; }
 });
 
