@@ -18,7 +18,7 @@ export const FLOAT_FIGHT_DEFAULTS=Object.freeze({
 });
 
 export const FLOAT_BAIT_PROFILES=Object.freeze({
-  worms:{karas:1.35,plotva:1.2,okun:1.1,leshch:1.05,lin:1.2},
+  worms:{karas:1.35,plotva:1.2,okun:1.1,leshch:1.05,lin:1.2,karp:1.08},
   maggots:{plotva:1.4,karas:1.15,krasnoperka:1.25,leshch:1.1},
   bloodworms:{plotva:1.35,okun:1.15,leshch:1.2},
   corn:{karp:1.55,karas:1.2,krasnoperka:1.05},
