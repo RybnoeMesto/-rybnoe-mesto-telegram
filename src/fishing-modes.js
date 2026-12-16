@@ -1,5 +1,5 @@
 const SALTWATER_PATTERN=/сол[её]н|морск|океан|море|лагун|фьорд/i;
-const DEEP_WATER_PATTERN=/глубин|открыт|океан|море|фьорд/i;
+const DEEP_WATER_PATTERN=/глубин|открыт|океан|море|морск|фьорд/i;
 
 export const FISHING_MODES=Object.freeze({
   float:Object.freeze({id:"float",name:"Поплавочная ловля",family:"float",minBiteMs:4500,maxBiteMs:9000,water:"freshwater"}),
