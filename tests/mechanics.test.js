@@ -146,7 +146,8 @@ test("fish surges raise tension and can make the marker enter the danger zone", 
   try {
     const reel = new ReelingMechanic({ id: "marlin", weightKg: 80, struggleChance: 0 });
     reel.start(); reel.isStruggling = true; reel.struggleTimer = 2; reel.setPulling(true);
-    reel.dangerMeter = 84.99; // Проверяем пересечение порога 85 даже при малом шаге симуляции.
+    reel.fishMarkerX = 90;
+    reel.markerPhase = Math.PI / 2;
     const before = reel.dangerMeter;
     reel.update(0.05);
     assert.ok(reel.dangerMeter > before);
