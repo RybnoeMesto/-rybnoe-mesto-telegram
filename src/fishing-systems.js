@@ -63,6 +63,7 @@ export class FloatFightSimulation{
     this.fishMarkerX=this.config.targetCenter;this.markerVelocity=this.config.baseMarkerSpeed;
     this.markerDirection=1;this.struggleDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
     this.struggleTimer=0;this.struggleCooldown=1.8;this.lastPullQuality=0;this.tapImpulse=0;
+    this.lastPressTime=-Infinity;this.tapRhythm=1;this.spamPressure=0;
     this.targetCenter=this.config.targetCenter;this.targetHalfWidth=this.config.targetHalfWidth;
   }
   start(){
@@ -71,7 +72,7 @@ export class FloatFightSimulation{
     this.markerVelocity=this.config.baseMarkerSpeed*(.85+rand(this.random)*.3);
     this.markerDirection=1;this.struggleDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
     this.struggleTimer=0;this.struggleCooldown=1.1+rand(this.random)*1.2;
-    this.lastPullQuality=0;this.tapImpulse=0;return this.getSnapshot();
+    this.lastPullQuality=0;this.tapImpulse=0;this.lastPressTime=-Infinity;this.tapRhythm=1;this.spamPressure=0;return this.getSnapshot();
   }
   setPulling(active){this.isPulling=Boolean(active)&&this.state==="reeling";}
   press(){
@@ -80,9 +81,16 @@ export class FloatFightSimulation{
     // so the motion is animated instead of jumping on pointerdown.
     const distance=Math.abs(this.fishMarkerX-this.targetCenter);
     const normalized=clamp(1-distance/this.targetHalfWidth,0,1);
-    const timing=normalized>0?1+normalized*.6:distance < this.targetHalfWidth*2.3 ? .65 : .3;
-    this.tapImpulse=clamp(this.tapImpulse+timing,0,1.8);
-    this.lastPullQuality=normalized;
+    const interval=this.fightTime-this.lastPressTime;
+    // Reward deliberate, well-spaced inputs. Button mashing loses efficiency
+    // and adds pressure to the line instead of producing free progress.
+    const rhythm=interval===Infinity?1:interval<.18?.28:interval<.28?.62:interval<=.78?1:interval<=1.15?.82:.58;
+    this.tapRhythm+= (rhythm-this.tapRhythm)*.45;
+    this.spamPressure=interval<.18?clamp(this.spamPressure+.22,0,1):Math.max(0,this.spamPressure-.12);
+    this.lastPressTime=this.fightTime;
+    const timing=normalized>0?(1+normalized*.6):distance<this.targetHalfWidth*2.3?.65:.3;
+    this.tapImpulse=clamp(this.tapImpulse+timing*this.tapRhythm,0,1.55);
+    this.lastPullQuality=normalized*this.tapRhythm;
     return this.getSnapshot();
   }
   resolveOutcome(){
@@ -124,11 +132,14 @@ export class FloatFightSimulation{
       ? 5.5+this.fish.resistance*1.7+this.fish.fightPower*.45
       : (this.isPulling ? .65+this.fish.resistance*.35 : 2+this.fish.resistance*.9);
     const retrieve=this.isPulling?(5.4*this.rodPower*this.reelPower/Math.sqrt(this.weightFactor)):0;
-    const tapForce=this.tapImpulse*22;
+    const tapForce=this.tapImpulse*22*this.tapRhythm;
     this.tapImpulse*=Math.exp(-dt/.12);
+    this.tapRhythm+=(1-this.tapRhythm)*(1-Math.exp(-1.8*dt));
+    this.spamPressure=Math.max(0,this.spamPressure-dt*.16);
     this.distanceToShore=clamp(this.distanceToShore+(retrieve+tapForce-retreat)*dt,0,100);
     if(this.fishMarkerX>76)this.lineStress+=(this.fishMarkerX-76)*this.config.dangerStressPerSecond*dt/this.lineStrength;
     else this.lineStress=Math.max(0,this.lineStress-this.config.stressRecoveryPerSecond*dt*this.rodPower);
+    this.lineStress+=this.spamPressure*2.2*dt/this.lineStrength;
     const smoothing=1-Math.exp(-7.5*dt);
     this.displayDistance+=(this.distanceToShore-this.displayDistance)*smoothing;
     this.lineStress=clamp(this.lineStress,0,100);
@@ -138,7 +149,7 @@ export class FloatFightSimulation{
     return {state:this.state,isPulling:this.isPulling,isStruggling:this.isStruggling,struggleDirection:this.struggleDirection,
       distanceToShore:this.displayDistance,dangerMeter:this.dangerMeter,fishMarkerX:this.fishMarkerX,
       lineStress:this.lineStress,overTension:this.fishMarkerX>=82||this.lineStress>=75,
-      targetCenter:this.targetCenter,targetHalfWidth:this.targetHalfWidth,lastPullQuality:this.lastPullQuality,
+      targetCenter:this.targetCenter,targetHalfWidth:this.targetHalfWidth,lastPullQuality:this.lastPullQuality,tapRhythm:this.tapRhythm,spamPressure:this.spamPressure,
       fish:this.fish,forces:{rodPower:this.rodPower,reelPower:this.reelPower,lineStrength:this.lineStrength,hookStrength:this.hookStrength,weightFactor:this.weightFactor}};
   }
 }
