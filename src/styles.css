@@ -1485,3 +1485,9 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @keyframes gauge-fish-surge{from{translate:-1px 0}to{translate:1px 0}}
 @keyframes marker-fish-surge{from{translate:var(--surge-start,-1.5px) -1px}to{translate:var(--surge-end,1.5px) 1px}}
 @media(prefers-reduced-motion:reduce){.bottom .gauge-wrap.fish-struggling,.bottom .fish-marker.fish-struggling{animation:none}}
+
+/* Float fight: one continuous timing gauge with a fixed sweet spot. */
+.gauge{background:linear-gradient(90deg,#398e5c 0%,#8eae5c 35%,#e0bc50 68%,#c54e40 100%)}
+.gauge>i{display:none}
+.gauge:after{content:"";position:absolute;left:41%;top:-2px;width:18%;height:calc(100% + 4px);border:1px solid rgba(255,255,255,.9);border-radius:12px;background:rgba(255,255,255,.16);box-shadow:0 0 7px rgba(255,255,255,.24);pointer-events:none}
+.fish-marker{z-index:2;transition:none}
