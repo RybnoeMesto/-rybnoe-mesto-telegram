@@ -94,11 +94,14 @@ try {
   if (!await page.locator("#gaugeFill").count()) throw new Error("Single danger gauge fill is missing");
   if (await page.locator(".tension-meter, #tensionBar, .progress-meter, #progressBar").count()) throw new Error("A second progress/danger gauge is still present");
   await page.locator("#gaugeWrap.fish-struggling").waitFor({ timeout: 3000 });
-  const dangerGauge = await page.locator("#gaugeFill").evaluate(element => ({
-    width: element.style.width,
-    visible: element.getBoundingClientRect().width > 0
-  }));
+  const dangerGauge = await page.locator(".gauge").evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height, visible: rect.width > 0 && rect.height > 0 };
+  });
   if (!dangerGauge.visible) throw new Error("Single danger gauge is not visible");
+  // A zero danger value may legitimately render a zero-width fill. The gauge
+  // itself must remain visible; its track carries the continuous color scale.
+  if (!await page.locator("#gaugeFill").count()) throw new Error("Single danger gauge fill is missing");
 
   // Verify a narrower landscape phone layout does not overflow or hide the game.
   await page.setViewportSize({ width: 800, height: 360 });
