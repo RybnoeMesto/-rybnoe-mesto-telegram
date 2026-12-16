@@ -97,3 +97,25 @@ test("tap pulls are eased over time rather than applied as an instant progress j
   assert.ok(fight.distanceToShore>before);
   assert.ok(fight.distanceToShore<1);
 });
+
+
+test("rapid button mashing builds line pressure instead of unlimited pull power",()=>{
+  const fight=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1});
+  fight.start();fight.fishMarkerX=50;
+  fight.press();
+  fight.update(.08);
+  fight.press();
+  assert.ok(fight.getSnapshot().spamPressure>0);
+  assert.ok(fight.getSnapshot().tapRhythm<1);
+});
+
+test("deliberate taps recover rhythm after a short pause",()=>{
+  const fight=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1});
+  fight.start();fight.fishMarkerX=50;
+  fight.press();
+  fight.update(.1);
+  fight.press();
+  const rushed=fight.getSnapshot().tapRhythm;
+  fight.update(.8);
+  assert.ok(fight.getSnapshot().tapRhythm>rushed);
+});
