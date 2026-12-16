@@ -6,6 +6,7 @@ import { getBiteDelay, calculateCatch, partitionFishForSale, sortFishInventory, 
 import { FloatFightSimulation, validateFloatRig } from "./fishing-systems.js?v=float-fight-rebuild-20261216-1";
 import { FLOAT_TACKLE, getEquippedFloatTackle, buyTackleItem, normalizeTackle } from "./tackle.js?v=float-tackle-20261216-1";
 import { getFishFightProfile } from "./fish-fight-profiles.js?v=species-fight-profiles-20261216-1";
+import {FISHING_MODES,getAvailableFishingModes,getFishPoolForMode,getFishingModeBiteDelay,resolveFishingMode} from "./fishing-modes.js";
 import { getTelegramPlayerName, escapeHtml } from "./identity.js";
 import { REGIONS, LOCATIONS, getLocation } from "./locations.js";
 const $=id=>document.getElementById(id);
