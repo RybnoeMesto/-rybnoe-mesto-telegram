@@ -7,6 +7,12 @@ export const FISHING_MODES=Object.freeze({
   trolling:Object.freeze({id:"trolling",name:"Троллинг",family:"trolling",minBiteMs:5000,maxBiteMs:11000,water:"saltwater"})
 });
 
+const SALTWATER_SPECIES=new Set([
+  "marlin","tuna","barracuda","manta","angel_shark","herring_shark","halibut","spiny_dogfish","alfonsino",
+  "atlantic_wolffish","haddock","ling","mackerel","pollock","cod","seabass","grouper","moray","tiger_shark",
+  "blue_shark","sand_tiger_shark","blacktip_shark","basilosaurus","plesiosaur","platecarpus",
+  "temnodontosaurus","elasmosaurus","cryptoclidus","leptocleidus","kronosaurus","notosaurus","tylosaurus"
+]);
 const SPINNING_SPECIES=new Set([
   "okun","shchuka","zander","trout","grayling","piranha","arapaima","tuna","marlin","barracuda",
   "taimen","salmon","manta","angel_shark","herring_shark","halibut","spiny_dogfish","alfonsino",
@@ -40,7 +46,7 @@ export function isFishingModeAvailable(location,mode) {
 export function getFishPoolForMode(fishPool,mode) {
   if(!Array.isArray(fishPool)||!fishPool.length)return [];
   if(!FISHING_MODES[mode])return [];
-  if(mode==="float")return fishPool.filter(fish=>!TROLLING_SPECIES.has(fish.id));
+  if(mode==="float")return fishPool.filter(fish=>!SALTWATER_SPECIES.has(fish.id));
   const allowed=mode==="spinning"?SPINNING_SPECIES:TROLLING_SPECIES;
   return fishPool.filter(fish=>allowed.has(fish.id));
 }
