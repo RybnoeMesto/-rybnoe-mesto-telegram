@@ -1,8 +1,8 @@
 import {FishingScene} from "./scene.js?v=background-native-1to1-20261216-1";
-import {loadSave, SAVE_KEY} from "./save.js";
-import {FISH, chooseFish, LOCATION_FISH_WEIGHT_RANGES, FIXED_FISHING_DEPTH_METERS} from "./fish.js?v=fixed-depth-bait-selection-20261216-1";
+import {loadSave, SAVE_KEY} from "./save.js?v=groundbait-system-20261216-1";
+import {FISH, chooseFish, LOCATION_FISH_WEIGHT_RANGES, FIXED_FISHING_DEPTH_METERS} from "./fish.js?v=groundbait-system-20261216-1";
 import {getFishGuide} from "./fish-guide.js";
-import { getBiteDelay, calculateCatch, partitionFishForSale, sortFishInventory, ROD_FIGHT_CONFIG, REEL_FIGHT_CONFIG } from "./mechanics.js?v=single-danger-meter-20261216-2";
+import { getBiteDelay, calculateCatch, partitionFishForSale, sortFishInventory, ROD_FIGHT_CONFIG, REEL_FIGHT_CONFIG } from "./mechanics.js?v=groundbait-system-20261216-1";
 import { FloatFightSimulation, validateFloatRig } from "./fishing-systems.js?v=fixed-depth-bait-selection-20261216-1";
 import { FLOAT_TACKLE, getEquippedFloatTackle, buyTackleItem, normalizeTackle } from "./tackle.js?v=float-tackle-20261216-1";
 import { getFishFightProfile } from "./fish-fight-profiles.js?v=species-fight-profiles-20261216-1";
