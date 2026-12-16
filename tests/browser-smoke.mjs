@@ -126,14 +126,21 @@ try {
   }
   await page.screenshot({ path: "artifacts/game-mobile-reeling.png", fullPage: true });
 
-  // Continue the fight with deliberate taps. The updated mechanic is tap-driven;
-  // holding the button must not silently add continuous pulling force.
+  // Continue the fight by holding the pull button. A short press is covered
+  // by unit tests; the browser test verifies real pointer down/up behavior.
   const actionButton = page.locator("#action");
   const catchCard = page.locator("#catch.open");
   const deadline = Date.now() + 25000;
+  const actionBox = await actionButton.boundingBox();
+  if (!actionBox) throw new Error("Pull button has no clickable bounds");
+  const actionX = actionBox.x + actionBox.width / 2;
+  const actionY = actionBox.y + actionBox.height / 2;
   while (Date.now() < deadline && !(await catchCard.count())) {
-    await actionButton.click();
-    await page.waitForTimeout(160);
+    await page.mouse.move(actionX, actionY);
+    await page.mouse.down();
+    await page.waitForTimeout(350);
+    await page.mouse.up();
+    await page.waitForTimeout(80);
   }
   await catchCard.waitFor({ state: "visible", timeout: 1000 });
   const catchResult = await page.evaluate(() => ({
