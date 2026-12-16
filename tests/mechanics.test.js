@@ -7,6 +7,9 @@ test("bait shortens the bite wait without making it instantaneous", () => {
   assert.equal(getBiteDelay(true, () => 1), 5500);
   assert.equal(getBiteDelay(false, () => 0), 4500);
   assert.equal(getBiteDelay(false, () => 1), 9000);
+  assert.equal(getBiteDelay(true, () => 0, 1.25), 2400);
+  assert.equal(getBiteDelay(false, () => 1, 1.5), 6000);
+  assert.equal(getBiteDelay(true, () => 0, 0.5), 3000, "groundbait must not slow the normal bite window");
 });
 
 test("reeling progresses only while the player holds the action", () => {
