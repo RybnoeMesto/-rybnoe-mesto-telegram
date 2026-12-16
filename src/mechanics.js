@@ -320,7 +320,7 @@ export class ReelingMechanic {
       distanceToShore: this.distanceToShore,
       dangerMeter: this.dangerMeter,
       fishMarkerX: this.fishMarkerX,
-      overTension: this.dangerMeter >= REELING_INPUT_CONFIG.overTensionThreshold,
+      overTension: this.dangerMeter >= FISH_FIGHT_CONFIG.overTensionThreshold,
       fish: this.fish,
       forces: this.forces
     };
