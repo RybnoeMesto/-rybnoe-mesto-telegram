@@ -37,3 +37,4 @@ test("mode resolution falls back to a technique supported by the water",()=>{
   assert.equal(resolveFishingMode(salt,"trolling"),"trolling");
   assert.equal(resolveFishingMode({water:"Река · пресная вода"},"trolling"),"float");
 });
+
