@@ -326,6 +326,89 @@ export class ReelingMechanic {
     };
   }
 }
+
+export const FISHING_CONFIG = Object.freeze({
+  background: { nativeScale: true, centerX: 0.5, centerY: 0.5 },
+  rod: { anchorX: 0.57, anchorY: 0.98, lengthRatio: 0.44, baseAngle: -2.22, baseBend: 0.24, maxExtraBend: 0.35, castDuration: 0.42, castSwingAngle: 0.28 },
+  lineAndFloat: { waterY: 0.63, castTargetX: 0.36, shoreTargetX: 0.49, shoreTargetY: 0.67, floatLerpSpeed: 14, lineLerpSpeed: 16 },
+  reeling: { startProgress: 0.5, minProgress: 0, maxProgress: 1, progressLerpSpeed: 18, basePullPerTap: 0.075, minPullPerTap: 0.022, baseFishPullSpeed: 0.11, weightPullFactor: 0.032, maxFishPullSpeed: 0.55, calmDurationMin: 1.4, calmDurationMax: 2.8, surgeDurationMin: 0.75, surgeDurationMax: 1.45, baseSurgeMultiplier: 1.55, weightSurgeBonus: 0.08, maxSurgeMultiplier: 2.4 }
+});
+
+export class TapFishingController {
+  constructor(fishConfig = {}, tackleConfig = {}) {
+    this.fish = { id: fishConfig.id || "", name: fishConfig.name ?? "Карась", weightKg: Math.max(0.05, Number(fishConfig.weightKg) || 0.1) };
+    const level = Math.max(1, Number(tackleConfig.rodLevel) || 1);
+    this.rodPower = 1 + (level - 1) * 0.45 + Math.pow(Math.max(0, level - 1), 1.15) * 0.1;
+    const ratio = this.fish.weightKg / this.rodPower;
+    const cfg = FISHING_CONFIG.reeling;
+    this.pullStep = clamp(cfg.basePullPerTap / (1 + ratio * 0.65), cfg.minPullPerTap, cfg.basePullPerTap);
+    this.fishPullSpeed = clamp((cfg.baseFishPullSpeed + this.fish.weightKg * cfg.weightPullFactor) / Math.pow(this.rodPower, 0.55), 0.06, cfg.maxFishPullSpeed);
+    this.state = "idle";
+    this.progress = cfg.startProgress;
+    this.displayProgress = cfg.startProgress;
+    this.isStruggling = false;
+    this.struggleDirection = 1;
+    this.phaseTimer = 1.8;
+    this.surgeMultiplier = 1;
+    this.markerPhase = 0;
+  }
+  start() {
+    this.state = "reeling";
+    this.progress = FISHING_CONFIG.reeling.startProgress;
+    this.displayProgress = this.progress;
+    this.isStruggling = false;
+    this.markerPhase = 0;
+    this.setNextPhase(false);
+  }
+  setPulling(_active) {}
+  setNextPhase(surge) {
+    const cfg = FISHING_CONFIG.reeling;
+    this.isStruggling = surge;
+    this.phaseTimer = randomRange(surge ? cfg.surgeDurationMin : cfg.calmDurationMin, surge ? cfg.surgeDurationMax : cfg.calmDurationMax);
+    if (surge) {
+      this.struggleDirection = Math.random() < 0.5 ? -1 : 1;
+      this.surgeMultiplier = clamp(cfg.baseSurgeMultiplier + Math.min(this.fish.weightKg * cfg.weightSurgeBonus, 0.85), 1.2, cfg.maxSurgeMultiplier);
+    } else this.surgeMultiplier = 1;
+  }
+  press() {
+    if (this.state !== "reeling") return;
+    this.progress = clamp(this.progress + this.pullStep, 0, 1);
+    this.checkOutcome();
+  }
+  onPullTap() { this.press(); }
+  checkOutcome() {
+    if (this.progress >= 1) this.state = "caught";
+    else if (this.progress <= 0) this.state = "escaped";
+  }
+  update(dt) {
+    if (this.state !== "reeling") return this.getSnapshot();
+    const step = Math.min(Math.max(Number(dt) || 0, 0), 0.05);
+    if (!step) return this.getSnapshot();
+    this.phaseTimer -= step;
+    if (this.phaseTimer <= 0) this.setNextPhase(!this.isStruggling);
+    this.progress = clamp(this.progress - this.fishPullSpeed * this.surgeMultiplier * step, 0, 1);
+    this.checkOutcome();
+    const smooth = 1 - Math.exp(-FISHING_CONFIG.reeling.progressLerpSpeed * step);
+    this.displayProgress += (this.progress - this.displayProgress) * smooth;
+    this.markerPhase += step * (this.isStruggling ? 10 + this.fish.weightKg * 1.8 : 2.2);
+    return this.getSnapshot();
+  }
+  getSnapshot() {
+    const dangerMeter = (1 - this.progress) * 100;
+    const wobble = this.isStruggling ? Math.sin(this.markerPhase) * Math.min(7, 2 + this.fish.weightKg * 0.35) * this.struggleDirection : 0;
+    return {
+      state: this.state, isPulling: false, isStruggling: this.isStruggling,
+      struggleDirection: this.struggleDirection,
+      distanceToShore: this.displayProgress * 100,
+      dangerMeter,
+      fishMarkerX: clamp(this.displayProgress * 100 + wobble, 0, 100),
+      overTension: dangerMeter >= 85,
+      progress: this.progress, displayProgress: this.displayProgress,
+      fish: this.fish, forces: { rodPower: this.rodPower, fishPullSpeed: this.fishPullSpeed }
+    };
+  }
+}
+
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
