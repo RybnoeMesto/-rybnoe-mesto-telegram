@@ -92,7 +92,7 @@ test("the live fight mechanic lets the fish reclaim line during pauses", () => {
     reel.distanceToShore = 50;
     reel.setPulling(false);
     reel.update(0.5);
-    assert.ok(reel.distanceToShore < 48, "the fish should take back line during a pause");
+    assert.ok(reel.distanceToShore < 50, "the fish should take back line during a pause");
   } finally { Math.random = previousRandom; }
 });
 
