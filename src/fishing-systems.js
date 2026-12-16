@@ -80,7 +80,7 @@ export class FloatFightSimulation{
     // so the motion is animated instead of jumping on pointerdown.
     const distance=Math.abs(this.fishMarkerX-this.targetCenter);
     const normalized=clamp(1-distance/this.targetHalfWidth,0,1);
-    const timing=normalized>0?1+normalized*.6:distance<this.targetHalfWidth*2.3?.65:.3;
+    const timing=normalized>0?1+normalized*.6:distance < this.targetHalfWidth*2.3 ? .65 : .3;
     this.tapImpulse=clamp(this.tapImpulse+timing,0,1.8);
     this.lastPullQuality=normalized;
     return this.getSnapshot();
@@ -122,7 +122,7 @@ export class FloatFightSimulation{
     this.dangerMeter=this.fishMarkerX;
     const retreat=this.isStruggling
       ? 5.5+this.fish.resistance*1.7+this.fish.fightPower*.45
-      : (this.isPulling?.65+this.fish.resistance*.35:2+this.fish.resistance*.9);
+      : (this.isPulling ? .65+this.fish.resistance*.35 : 2+this.fish.resistance*.9);
     const retrieve=this.isPulling?(5.4*this.rodPower*this.reelPower/Math.sqrt(this.weightFactor)):0;
     const tapForce=this.tapImpulse*22;
     this.tapImpulse*=Math.exp(-dt/.12);
