@@ -339,13 +339,16 @@ export class TapFishingController {
     this.fish = { id: fishConfig.id || "", name: fishConfig.name ?? "Карась", weightKg: Math.max(0.05, Number(fishConfig.weightKg) || 0.1) };
     const level = Math.max(1, Number(tackleConfig.rodLevel) || 1);
     this.rodPower = 1 + (level - 1) * 0.45 + Math.pow(Math.max(0, level - 1), 1.15) * 0.1;
-    const ratio = this.fish.weightKg / this.rodPower;
-    const cfg = FISHING_CONFIG.reeling;
-    this.pullStep = clamp(cfg.basePullPerTap / (1 + ratio * 0.65), cfg.minPullPerTap, cfg.basePullPerTap);
-    this.fishPullSpeed = clamp((cfg.baseFishPullSpeed + this.fish.weightKg * cfg.weightPullFactor) / Math.pow(this.rodPower, 0.55), 0.06, cfg.maxFishPullSpeed);
+    const weight = this.fish.weightKg;
+    this.weightFactor = Math.sqrt(weight);
+    this.holdPullSpeed = clamp(0.30 * this.rodPower / Math.sqrt(weight), 0.09, 0.58);
+    this.tapPullAmount = clamp(0.075 * this.rodPower / (1 + weight * 0.22), 0.025, 0.13);
+    this.runSpeed = clamp(0.34 + weight * 0.018, 0.34, 0.95);
     this.state = "idle";
-    this.progress = cfg.startProgress;
-    this.displayProgress = cfg.startProgress;
+    this.progress = FISHING_CONFIG.reeling.startProgress;
+    this.displayProgress = this.progress;
+    this.isPulling = false;
+    this.tapTimer = 0;
     this.isStruggling = false;
     this.struggleDirection = 1;
     this.phaseTimer = 1.8;
@@ -356,11 +359,15 @@ export class TapFishingController {
     this.state = "reeling";
     this.progress = FISHING_CONFIG.reeling.startProgress;
     this.displayProgress = this.progress;
+    this.isPulling = false;
+    this.tapTimer = 0;
     this.isStruggling = false;
     this.markerPhase = 0;
     this.setNextPhase(false);
   }
-  setPulling(_active) {}
+  setPulling(active) {
+    if (this.state === "reeling") this.isPulling = Boolean(active);
+  }
   setNextPhase(surge) {
     const cfg = FISHING_CONFIG.reeling;
     this.isStruggling = surge;
@@ -372,11 +379,13 @@ export class TapFishingController {
   }
   press() {
     if (this.state !== "reeling") return;
-    this.progress = clamp(this.progress + this.pullStep, 0, 1);
-    this.checkOutcome();
+    // A short press is a distinct pull impulse; holding the pointer adds
+    // continuous force on top of this initial smooth impulse.
+    this.tapTimer = 0.26;
   }
   onPullTap() { this.press(); }
   checkOutcome() {
+    this.progress = clamp(this.progress, 0, 1);
     if (this.progress >= 1) this.state = "caught";
     else if (this.progress <= 0) this.state = "escaped";
   }
@@ -386,8 +395,19 @@ export class TapFishingController {
     if (!step) return this.getSnapshot();
     this.phaseTimer -= step;
     if (this.phaseTimer <= 0) this.setNextPhase(!this.isStruggling);
-    this.progress = clamp(this.progress - this.fishPullSpeed * this.surgeMultiplier * step, 0, 1);
+
+    const pulse = clamp(this.tapTimer / 0.26, 0, 1);
+    const pulseEase = pulse * pulse * (3 - 2 * pulse);
+    this.tapTimer = Math.max(0, this.tapTimer - step);
+    const surge = this.isStruggling ? this.surgeMultiplier : 1;
+    const fishRun = this.runSpeed * surge * (this.isPulling ? 0.42 : 1);
+    const continuousPull = this.isPulling ? this.holdPullSpeed : 0;
+    const tapPull = pulseEase * this.tapPullAmount * 3.2;
+    // When released, the fish takes line back quickly. Holding steadily
+    // counters most of that run; short taps create separate, eased pulls.
+    this.progress += (continuousPull + tapPull - fishRun) * step;
     this.checkOutcome();
+
     const smooth = 1 - Math.exp(-FISHING_CONFIG.reeling.progressLerpSpeed * step);
     this.displayProgress += (this.progress - this.displayProgress) * smooth;
     this.markerPhase += step * (this.isStruggling ? 10 + this.fish.weightKg * 1.8 : 2.2);
@@ -395,16 +415,16 @@ export class TapFishingController {
   }
   getSnapshot() {
     const dangerMeter = (1 - this.progress) * 100;
-    const wobble = this.isStruggling ? Math.sin(this.markerPhase) * Math.min(7, 2 + this.fish.weightKg * 0.35) * this.struggleDirection : 0;
+    const wobble = this.isStruggling ? Math.sin(this.markerPhase) * Math.min(8, 2 + this.fish.weightKg * 0.4) * this.struggleDirection : 0;
     return {
-      state: this.state, isPulling: false, isStruggling: this.isStruggling,
+      state: this.state, isPulling: this.isPulling, isStruggling: this.isStruggling,
       struggleDirection: this.struggleDirection,
       distanceToShore: this.displayProgress * 100,
       dangerMeter,
-      fishMarkerX: clamp(this.displayProgress * 100 + wobble, 0, 100),
+      fishMarkerX: clamp((1 - this.displayProgress) * 100 + wobble, 0, 100),
       overTension: dangerMeter >= 85,
       progress: this.progress, displayProgress: this.displayProgress,
-      fish: this.fish, forces: { rodPower: this.rodPower, fishPullSpeed: this.fishPullSpeed }
+      fish: this.fish, forces: { rodPower: this.rodPower, holdPullSpeed: this.holdPullSpeed, runSpeed: this.runSpeed }
     };
   }
 }
