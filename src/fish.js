@@ -124,7 +124,13 @@ export const FISH = [
  {id:"false_paddlefish",name:"Лжелопатонос",min:1,max:25,coins:900,rarity:"Очень редкая",chance:2},
 ];
 
-export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH, depthMeters = null) {
+const GROUNDBAIT_FISH_PROFILES=Object.freeze({
+  universal:{karas:1.08,plotva:1.08,okun:1.08,leshch:1.08,shchuka:1.08,karp:1.08,lin:1.08,krasnoperka:1.08},
+  peaceful:{karas:1.55,plotva:1.45,leshch:1.35,karp:1.3,lin:1.4,krasnoperka:1.3},
+  predator:{okun:1.45,shchuka:1.6,zander:1.45,piranha:1.35,barracuda:1.35,catfish:1.2,largemouth_bass:1.4}
+});
+
+export function chooseFish(random = Math.random, baitUsed = false, fishPool = FISH, depthMeters = null, groundbaitId = null) {
   const sourcePool = Array.isArray(fishPool) && fishPool.length ? fishPool : FISH;
   const baitId = typeof baitUsed === "string" ? baitUsed : null;
   // Omitted depth preserves legacy callers; the live game passes its fixed depth explicitly.
@@ -135,7 +141,8 @@ export function chooseFish(random = Math.random, baitUsed = false, fishPool = FI
   });
   const baitPool = baitId ? depthPool.filter(fish => baitAttraction(fish.id, baitId) > 0.35) : depthPool;
   const pool = baitPool.length ? baitPool : depthPool.length ? depthPool : sourcePool;
-  const weights = pool.map(fish => fish.chance * (baitId ? baitAttraction(fish.id, baitId) : baitUsed && fish.chance <= 10 ? 1.6 : 1));
+  const groundbaitProfile=GROUNDBAIT_FISH_PROFILES[groundbaitId]||{};
+  const weights = pool.map(fish => fish.chance * (baitId ? baitAttraction(fish.id, baitId) : baitUsed && fish.chance <= 10 ? 1.6 : 1) * (groundbaitProfile[fish.id]||1));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   const roll = Math.min(0.999999, Math.max(0, Number(random()) || 0)) * total;
   let boundary = 0;
