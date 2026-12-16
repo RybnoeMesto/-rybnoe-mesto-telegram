@@ -9,7 +9,9 @@ export function bindInput(canvas,store,m){
   });
   button.addEventListener("pointerdown",e=>{
     const phase=store.getState().fishing.phase;
-    if(phase==="REELING"){
+    if(phase==="IDLE"){
+      e.preventDefault();m.cast({x:.68,y:.62});
+    }else if(phase==="REELING"){
       e.preventDefault();pointerDown=true;
       try{button.setPointerCapture(e.pointerId)}catch{}
       m.setHold(true);
