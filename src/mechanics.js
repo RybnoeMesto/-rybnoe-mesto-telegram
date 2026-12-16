@@ -1,6 +1,8 @@
-export function getBiteDelay(baitUsed, random = Math.random) {
+export function getBiteDelay(baitUsed, random = Math.random, groundbaitBonus = 1) {
   const value = Math.max(0, Math.min(1, Number(random()) || 0));
-  return baitUsed ? 3000 + value * 2500 : 4500 + value * 4500;
+  const baseDelay = baitUsed ? 3000 + value * 2500 : 4500 + value * 4500;
+  const bonus = Math.max(1, Math.min(1.5, Number(groundbaitBonus) || 1));
+  return Math.round(baseDelay / bonus);
 }
 
 export function advanceReelProgress(progress, deltaSeconds, speed, holding) {
