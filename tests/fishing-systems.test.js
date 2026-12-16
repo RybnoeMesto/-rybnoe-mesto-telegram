@@ -48,3 +48,14 @@ test("simulation outcome and marker are stable across different frame rates",()=
   assert.ok(Math.abs(a.fishMarkerX-b.fishMarkerX)<.8);
   assert.ok(Math.abs(a.distanceToShore-b.distanceToShore)<.8);
 });
+
+test("fight snapshot exposes a finite marker direction for the rod animation",()=>{
+  const fight=new FloatFightSimulation({weightKg:1,struggleChance:0},{rodPower:1});
+  fight.start();
+  assert.ok([-1,1].includes(fight.getSnapshot().struggleDirection));
+  fight.fishMarkerX=96.9;
+  fight.markerVelocity=40;
+  fight.markerDirection=1;
+  fight.update(.05);
+  assert.equal(fight.getSnapshot().struggleDirection,-1);
+});
