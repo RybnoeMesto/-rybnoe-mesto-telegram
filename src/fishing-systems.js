@@ -60,7 +60,7 @@ export class FloatFightSimulation{
     this.state="idle";this.isPulling=false;this.isStruggling=false;
     this.fightTime=0;this.distanceToShore=0;this.displayDistance=0;
     this.fishMarkerX=this.config.targetCenter;this.markerVelocity=this.config.baseMarkerSpeed;
-    this.markerDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
+    this.markerDirection=1;this.struggleDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
     this.struggleTimer=0;this.struggleCooldown=1.8;this.lastPullQuality=0;
     this.targetCenter=this.config.targetCenter;this.targetHalfWidth=this.config.targetHalfWidth;
   }
@@ -68,7 +68,7 @@ export class FloatFightSimulation{
     this.state="reeling";this.isPulling=false;this.isStruggling=false;this.fightTime=0;
     this.distanceToShore=0;this.displayDistance=0;this.fishMarkerX=12;
     this.markerVelocity=this.config.baseMarkerSpeed*(.85+rand(this.random)*.3);
-    this.markerDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
+    this.markerDirection=1;this.struggleDirection=1;this.dangerMeter=this.fishMarkerX;this.lineStress=0;
     this.struggleTimer=0;this.struggleCooldown=1.1+rand(this.random)*1.2;
     this.lastPullQuality=0;return this.getSnapshot();
   }
@@ -125,8 +125,8 @@ export class FloatFightSimulation{
     const acceleration=(speed*surge-this.markerVelocity)*2.1;
     this.markerVelocity+=acceleration*dt;
     this.fishMarkerX+=this.markerDirection*this.markerVelocity*dt;
-    if(this.fishMarkerX>=this.config.markerMax){this.fishMarkerX=this.config.markerMax;this.markerDirection=-1;this.markerVelocity*=.72;}
-    else if(this.fishMarkerX<=this.config.markerMin){this.fishMarkerX=this.config.markerMin;this.markerDirection=1;this.markerVelocity*=.72;}
+    if(this.fishMarkerX>=this.config.markerMax){this.fishMarkerX=this.config.markerMax;this.markerDirection=-1;this.struggleDirection=-1;this.markerVelocity*=.72;}
+    else if(this.fishMarkerX<=this.config.markerMin){this.fishMarkerX=this.config.markerMin;this.markerDirection=1;this.struggleDirection=1;this.markerVelocity*=.72;}
     // A held pull gently controls the run, but does not replace well-timed pulls.
     if(this.isPulling)this.markerVelocity=Math.max(8,this.markerVelocity-dt*3.2*this.rodPower);
     this.dangerMeter=this.fishMarkerX;
@@ -141,7 +141,7 @@ export class FloatFightSimulation{
     this.resolveOutcome();
   }
   getSnapshot(){
-    return {state:this.state,isPulling:this.isPulling,isStruggling:this.isStruggling,
+    return {state:this.state,isPulling:this.isPulling,isStruggling:this.isStruggling,struggleDirection:this.struggleDirection,
       distanceToShore:this.displayDistance,dangerMeter:this.dangerMeter,fishMarkerX:this.fishMarkerX,
       lineStress:this.lineStress,overTension:this.fishMarkerX>=82||this.lineStress>=75,
       targetCenter:this.targetCenter,targetHalfWidth:this.targetHalfWidth,lastPullQuality:this.lastPullQuality,
