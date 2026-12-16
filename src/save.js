@@ -1,7 +1,7 @@
 import { normalizeTackle } from "./tackle.js";
 export const SAVE_KEY = "rybnoe_mesto_save_v1";
 export function createDefaultSave() {
- return {coins:250,caught:0,inventory:[],stats:{casts:0,bestWeight:0},daily:{date:"",caught:0,claimed:false},marketOrder:{date:"",fishId:"karas",location:"kamysh",claimed:false},equipment:{rod:"rod01",ownedRods:["rod01"],bait:0,selectedBait:"worms",baitStock:{maggots:0,bloodworms:0,corn:0},...normalizeTackle()},location:"kamysh",ownedLocations:["kamysh"]};
+ return {coins:250,caught:0,inventory:[],stats:{casts:0,bestWeight:0},daily:{date:"",caught:0,claimed:false},marketOrder:{date:"",fishId:"karas",location:"kamysh",claimed:false},equipment:{rod:"rod01",ownedRods:["rod01"],fishingMode:"float",bait:0,selectedBait:"worms",baitStock:{maggots:0,bloodworms:0,corn:0},...normalizeTackle()},location:"kamysh",ownedLocations:["kamysh"]};
 }
 const finiteNumber=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 export function normalizeSaveData(value){
@@ -19,6 +19,7 @@ export function normalizeSaveData(value){
   equipment:{
    rod:/^rod(0[1-9]|1[0-2])$/.test(old.rod||"")&&(old.rod==="rod01"||(Array.isArray(old.ownedRods)&&old.ownedRods.includes(old.rod)))?old.rod:"rod01",
    ownedRods:Array.isArray(old.ownedRods)?[...new Set(["rod01",...old.ownedRods.filter(x=>/^rod(0[1-9]|1[0-2])$/.test(x))])]:["rod01"],
+   fishingMode:["float","spinning","trolling"].includes(old.fishingMode)?old.fishingMode:"float",
    bait:Math.min(99,Math.max(0,Math.floor(finiteNumber(old.bait)))),selectedBait:["worms","maggots","bloodworms","corn"].includes(old.selectedBait)?old.selectedBait:"worms",
    baitStock:{maggots:Math.min(99,Math.max(0,Math.floor(finiteNumber(old.baitStock?.maggots)))),bloodworms:Math.min(99,Math.max(0,Math.floor(finiteNumber(old.baitStock?.bloodworms)))),corn:Math.min(99,Math.max(0,Math.floor(finiteNumber(old.baitStock?.corn))))},
    ...normalizeTackle(old)
