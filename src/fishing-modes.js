@@ -64,3 +64,7 @@ export function resolveFishingMode(location,requestedMode="float") {
   const available=getAvailableFishingModes(location);
   return available[0]||"float";
 }
+
+export function getFishingModeBiteDelay(mode,baitUsed=false,random=Math.random) {
+  return getModeBiteDelay(mode,random)*(baitUsed?0.88:1);
+}
